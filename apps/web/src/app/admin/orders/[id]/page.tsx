@@ -13,7 +13,7 @@ import { gstLabel } from "@/lib/gst";
 import { paise, paiseExact, uiItemStatus, uiOrderStatus, uiPaymentMethod, uiPaymentStatus } from "@/lib/api/format";
 import type { AdminOrderItem } from "@/lib/api/types";
 import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from "@/lib/status";
-import { formatDateShort, formatDateTime } from "@/lib/utils";
+import { externalHref, formatDateShort, formatDateTime } from "@/lib/utils";
 
 export async function generateMetadata(props: PageProps<"/admin/orders/[id]">) {
   const { id } = await props.params;
@@ -78,8 +78,8 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
                       {i.awb && <span className="font-mono">AWB {i.awb}</span>}
                       {i.courier && <span>{i.courier}</span>}
                       {i.trackingStatus && <span>Courier: {i.trackingStatus}</span>}
-                      {i.labelUrl && (
-                        <a href={i.labelUrl} target="_blank" rel="noreferrer" className="font-medium text-brand-700 hover:underline">
+                      {externalHref(i.labelUrl) && (
+                        <a href={externalHref(i.labelUrl)!} target="_blank" rel="noreferrer" className="font-medium text-brand-700 hover:underline">
                           Print label
                         </a>
                       )}
