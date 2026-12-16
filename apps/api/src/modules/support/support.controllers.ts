@@ -3,6 +3,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiProduces, ApiResponse, ApiTags, type ApiBodyOptions } from "@nestjs/swagger";
 import type { Response } from "express";
 import { z } from "zod";
+import { Throttle } from "../../common/throttle.guard.js";
 import { CurrentUser, StaffOnly, type AuthUser } from "../auth/auth.guard.js";
 import * as s from "./support.schemas.js";
 import { AuditService } from "../admin/audit.service.js";
@@ -199,6 +200,7 @@ export class CustomerSupportController {
     return this.svc.customerTickets(u.id);
   }
 
+  @Throttle({ name: "ticket", max: 10, window: 3600, message: "You have started a lot of conversations just now." })
   @Post("tickets")
   @ApiResponse({ status: 201, standardSchema: s.customerTicket })
   create(@CurrentUser() u: AuthUser, @Body({ schema: s.createTicketBody }) body: z.infer<typeof s.createTicketBody>) {
@@ -211,6 +213,7 @@ export class CustomerSupportController {
     return this.svc.customerTicket(u.id, id);
   }
 
+  @Throttle({ name: "ticket-reply", max: 60, window: 3600, message: "You have sent a lot of replies just now." })
   @Post("tickets/:id/messages")
   @HttpCode(200)
   @ApiResponse({ status: 200, standardSchema: s.customerTicket })
@@ -218,6 +221,7 @@ export class CustomerSupportController {
     return this.svc.customerReply(u.id, id, body.body, body.attachmentIds);
   }
 
+  @Throttle({ name: "upload", max: 40, window: 3600, message: "You have uploaded a lot of files just now." })
   @Post("tickets/:id/attachments")
   @ApiConsumes("multipart/form-data")
   @ApiBody(uploadSpec)

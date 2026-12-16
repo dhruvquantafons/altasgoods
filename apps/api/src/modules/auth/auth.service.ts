@@ -6,6 +6,7 @@ import { devToolsEnabled, env } from "../../config/env.js";
 import type { Db, Tx } from "../../db/client.js";
 import { users } from "../../db/schema.js";
 import { ApiError, conflict, forbidden, notFound, RateLimitError } from "../../common/errors.js";
+import { RateLimitService, waitMessage } from "../../common/rate-limit.service.js";
 import type { Clock } from "../../common/infra.module.js";
 import { CLOCK, DB, EMAIL_PROVIDER, REDIS } from "../../common/tokens.js";
 import type { EmailProvider } from "./email.provider.js";
@@ -46,27 +47,6 @@ const loginLimits = (email: string, ip: string) => [
 const SIGNUPS_PER_HOUR_PER_IP = 10;
 const CODE_REQUESTS_PER_HOUR_PER_IP = 20;
 
-/** INCR, then EXPIRE whenever the key has none (new, or left without one by a crash): atomic in Redis. */
-const COUNT_SCRIPT = `
-local count = redis.call("INCR", KEYS[1])
-if redis.call("TTL", KEYS[1]) < 0 then redis.call("EXPIRE", KEYS[1], ARGV[1]) end
-return count`;
-
-/** GET for each key (KEYS[i], window ARGV[i]); a key that exists without an expiry gets its window. */
-const PEEK_SCRIPT = `
-local out = {}
-for i, key in ipairs(KEYS) do
-  local v = redis.call("GET", key)
-  if v and redis.call("TTL", key) == -1 then redis.call("EXPIRE", key, ARGV[i]) end
-  out[i] = v or false
-end
-return out`;
-
-const waitMessage = (seconds: number) => {
-  const minutes = Math.max(1, Math.ceil(seconds / 60));
-  return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-};
-
 const hashCode = (challengeId: string, code: string) => createHash("sha256").update(`${challengeId}:${code}:${env().JWT_SECRET}`).digest("hex");
 const newCode = () => String(randomInt(0, 1_000_000)).padStart(6, "0");
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
@@ -90,28 +70,26 @@ export class AuthService {
     @Inject(TokensService) private readonly tokens: TokensService,
     @Inject(InvitesService) private readonly invites: InvitesService,
     @Inject(AccountDeletionService) private readonly deletion: AccountDeletionService,
+    @Inject(RateLimitService) private readonly rateLimits: RateLimitService,
   ) {}
 
   /** Counts a request against a window (15 minutes unless given) and refuses once it is over the limit. */
-  private async limit(key: string, max: number, message: string, code = "RATE_LIMITED", window = WINDOW_SECONDS) {
-    const count = await this.count(key, window);
-    if (count > max) throw new RateLimitError(code, message, await this.secondsLeft(key, window));
+  private limit(key: string, max: number, message: string, code = "RATE_LIMITED", window = WINDOW_SECONDS) {
+    return this.rateLimits.limit(key, max, message, code, window);
   }
 
   /** Adds one and makes sure the key expires, in one step, so a crash in between cannot leave a lock that never lifts. */
-  private async count(key: string, window: number) {
-    return Number(await this.redis.eval(COUNT_SCRIPT, 1, key, window));
+  private count(key: string, window: number) {
+    return this.rateLimits.count(key, window);
   }
 
-  private async secondsLeft(key: string, window: number) {
-    const ttl = await this.redis.ttl(key);
-    return ttl > 0 ? ttl : window;
+  private secondsLeft(key: string, window: number) {
+    return this.rateLimits.secondsLeft(key, window);
   }
 
   /** Reads limit counts, giving any key found without an expiry its window again (self healing). */
-  private async peek(limits: { key: string; window: number }[]) {
-    const counts = (await this.redis.eval(PEEK_SCRIPT, limits.length, ...limits.map((l) => l.key), ...limits.map((l) => l.window))) as (string | null)[];
-    return counts.map(Number);
+  private peek(limits: { key: string; window: number }[]) {
+    return this.rateLimits.peek(limits);
   }
 
   /** Refuses a sign in attempt while any of its failure counts is at its limit. */

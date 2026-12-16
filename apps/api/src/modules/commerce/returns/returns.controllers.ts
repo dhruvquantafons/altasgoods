@@ -5,6 +5,7 @@ import type { Response } from "express";
 import { z } from "zod";
 import { forbidden } from "../../../common/errors.js";
 import { isProduction } from "../../../config/env.js";
+import { Throttle } from "../../../common/throttle.guard.js";
 import { CurrentUser, StaffOnly, type AuthUser } from "../../auth/auth.guard.js";
 import * as s from "./returns.schemas.js";
 import { AuditService } from "../../admin/audit.service.js";
@@ -35,6 +36,7 @@ export class CustomerReturnsController {
     return this.svc.mine(u.id);
   }
 
+  @Throttle({ name: "return", max: 30, window: 3600, message: "You have opened a lot of returns just now." })
   @Post("returns")
   @ApiResponse({ status: 201, standardSchema: s.returnSchema })
   create(@CurrentUser() u: AuthUser, @Body({ schema: s.createReturnBody }) body: z.infer<typeof s.createReturnBody>) {
@@ -73,6 +75,8 @@ export class CustomerReturnsController {
     sendFile(res, await this.svc.photo(id, photoId, { userId: u.id }));
   }
 
+  /** Each photo is 4 MB of stored bytes, so how many one shopper may add is capped (see also the per-account quota in ReturnsService.upload). */
+  @Throttle({ name: "upload", max: 40, window: 3600, message: "You have uploaded a lot of photos just now." })
   @Post("uploads")
   @ApiConsumes("multipart/form-data")
   @ApiBody(photoSpec)

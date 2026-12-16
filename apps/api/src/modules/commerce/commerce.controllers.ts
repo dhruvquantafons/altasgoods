@@ -6,6 +6,8 @@ import { z } from "zod";
 import { forbidden } from "../../common/errors.js";
 import { REDIS } from "../../common/tokens.js";
 import { env, isProduction } from "../../config/env.js";
+import { RATE_LIMIT_PREFIX } from "../../common/rate-limit.service.js";
+import { Throttle } from "../../common/throttle.guard.js";
 import { CurrentUser, Public, StaffOnly, type AuthUser } from "../auth/auth.guard.js";
 import { AddressesService } from "./addresses.service.js";
 import { CartService } from "./cart.service.js";
@@ -128,6 +130,8 @@ export class OrdersController {
     @Inject(PaymentsService) private readonly payments: PaymentsService,
   ) {}
 
+  /** Prices a basket, and tells the caller whether a coupon code exists: cap it so codes cannot be guessed in bulk. */
+  @Throttle({ name: "quote", max: 120, message: "You are checking prices very quickly." })
   @Post("checkout/quote")
   @HttpCode(200)
   @ApiResponse({ status: 200, standardSchema: s.quoteSchema })
@@ -135,6 +139,7 @@ export class OrdersController {
     return this.orders.quote(u.id, body);
   }
 
+  @Throttle({ name: "order", max: 30, window: 3600, message: "You have placed a lot of orders just now." })
   @Post("orders")
   @ApiResponse({ status: 201, standardSchema: s.placeOrderResponse })
   place(@CurrentUser() u: AuthUser, @Body({ schema: s.placeOrderBody }) body: z.infer<typeof s.placeOrderBody>, @Headers("idempotency-key") key?: string) {
@@ -399,6 +404,8 @@ export class StorefrontPincodesController {
   constructor(@Inject(ServiceabilityService) private readonly serviceability: ServiceabilityService) {}
 
   /** Whether we deliver to a pincode, whether cash on delivery works there, and any extra days. */
+  /** May call the courier, which costs us a request, so it is capped per address. */
+  @Throttle({ name: "pincode", max: 120, window: 3600, message: "You have checked a lot of pincodes." })
   @Public()
   @Get("pincodes/:pin")
   @ApiResponse({ status: 200, standardSchema: s.pincodeCheckSchema })
@@ -447,7 +454,8 @@ export class DevController {
     if (isProduction()) throw forbidden("Development endpoints are disabled in production");
     const prefix = this.redis.options.keyPrefix ?? "";
     let cleared = 0;
-    for (const pattern of ["login:fail:*", "login:fail-ip:*", "signup:ip:*", "pwreset:req:*", "pwreset:req-ip:*", "pwchange:fail:*", "email-otp:req:*", "kyc:*"]) {
+    // `rl:*` is every @Throttle bucket (see common/throttle.guard.ts)
+    for (const pattern of ["login:fail:*", "login:fail-ip:*", "signup:ip:*", "pwreset:req:*", "pwreset:req-ip:*", "pwchange:fail:*", "email-otp:req:*", "kyc:*", `${RATE_LIMIT_PREFIX}:*`]) {
       const keys: string[] = [];
       const stream = this.redis.scanStream({ match: `${prefix}${pattern}`, count: 200 });
       for await (const batch of stream) keys.push(...(batch as string[]));
