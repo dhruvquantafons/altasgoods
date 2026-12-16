@@ -7,6 +7,7 @@ import { Public } from "../auth/auth.guard.js";
 import { JobsService } from "../jobs/jobs.service.js";
 import { PaymentsService } from "./payments/payments.service.js";
 import { RefundsService } from "./payments/refunds.service.js";
+import { ReturnsService } from "./returns/returns.service.js";
 import { ShippingService } from "./shipping/shipping.service.js";
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
@@ -34,6 +35,7 @@ export class CronController {
     @Inject(PaymentsService) private readonly payments: PaymentsService,
     @Inject(RefundsService) private readonly refunds: RefundsService,
     @Inject(ShippingService) private readonly shipping: ShippingService,
+    @Inject(ReturnsService) private readonly returns: ReturnsService,
   ) {}
 
   @Public()
@@ -56,7 +58,8 @@ export class CronController {
     await this.jobs.runDue();
     await this.jobs.idle();
     const jobsPruned = await this.jobs.prune();
-    this.logger.log(`Cron tick: ${JSON.stringify({ ...result, jobsPruned })}`);
-    return { ...result, jobsPruned };
+    const photosPruned = await this.returns.pruneAbandonedUploads();
+    this.logger.log(`Cron tick: ${JSON.stringify({ ...result, jobsPruned, photosPruned })}`);
+    return { ...result, jobsPruned, photosPruned };
   }
 }
