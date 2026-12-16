@@ -25,7 +25,13 @@ const CHANGE_PASSWORD = "/account/profile?change=1";
 /**
  * Where the proxy reaches the API. On Vercel (services mode) ALTASGOODS_API_URL is a binding,
  * and bindings do not exist in middleware, so the proxy goes through this site's own public
- * /v1 route instead (vercel.json sends /v1/* to the api service).
+ * route instead.
+ *
+ * vercel.json does NOT publish the whole API: only the two provider webhooks, the cron tick and
+ * /v1/auth/refresh reach the api service from the internet. Everything else is called by this
+ * app over the private binding, so the API is not an internet-facing surface.
+ * Drop /v1/auth/refresh from that allowlist and token refresh here stops working; widen it back
+ * to /v1/(.*) and the whole authenticated API is exposed again. Keep the two in step.
  */
 const apiUrl = (origin: string) =>
   process.env.ALTASGOODS_API_URL ?? process.env.BLUBUY_API_URL ?? (process.env.VERCEL ? origin : "http://localhost:4000");
