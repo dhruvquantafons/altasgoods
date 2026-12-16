@@ -217,8 +217,20 @@ export class TokensService {
     return null;
   }
 
+  /**
+   * Signs one device out. The access token it already holds is stateless, so the
+   * revoked-all flag goes up for this user as well: until every access token issued
+   * before now has expired, verify() checks each one’s session against the database
+   * and turns away the one just signed out. Without it a stolen access token kept
+   * working for up to ACCESS_TTL_SECONDS after the shopper pressed "sign out".
+   */
   async revoke(refreshToken: string) {
-    await this.db.update(sessions).set({ revokedAt: this.clock.now() }).where(and(eq(sessions.refreshHash, sha256(refreshToken)), isNull(sessions.revokedAt)));
+    const ended = await this.db
+      .update(sessions)
+      .set({ revokedAt: this.clock.now() })
+      .where(and(eq(sessions.refreshHash, sha256(refreshToken)), isNull(sessions.revokedAt)))
+      .returning({ userId: sessions.userId });
+    if (ended[0]) await this.redis.set(revokedAll(ended[0].userId), "1", "EX", ACCESS_TTL_SECONDS);
   }
 
   /** Ends every session of a user, access tokens already handed out included, for example after a password change. */
