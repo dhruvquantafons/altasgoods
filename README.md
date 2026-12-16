@@ -134,9 +134,9 @@ Copy it from [`apps/api/.env.example`](apps/api/.env.example), which lists every
 |---|---|---|
 | `NODE_ENV` | yes | `development`, `test` or `production`. There is no default. `npm start` sets `production`. The `db:*` and `admin:create` commands read `.env`, so set it there on a server too |
 | `PORT` | no | Default `4000` |
-| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_URL` | yes | PostgreSQL connection string. In production a database on another host must carry `?sslmode=verify-full` (or at least `?sslmode=require`): startup refuses a remote database reached in the clear |
 | `TEST_DATABASE_URL` | dev only | Wiped on every test run. Never point it at real data |
-| `REDIS_URL` | yes | For example `redis://localhost:6379/5` |
+| `REDIS_URL` | yes | For example `redis://localhost:6379/5`. In production a Redis on another host must use `rediss://` |
 | `JWT_SECRET` | yes | 32+ random characters: `openssl rand -base64 48` |
 | `PAYMENTS_WEBHOOK_SECRET` | yes | 16+ random characters. Used by the sandbox provider |
 | `WEB_ORIGIN` | yes | The web app's public address, for CORS and links in emails and payments. For example `https://altasgoods.com` |
@@ -321,8 +321,9 @@ If you get this wrong, either anyone can bypass the limits by naming their own I
 
 ### Other production notes
 
-- **Webhook paths.** The only API routes outside callers need are `/v1/payments/webhooks/razorpay` and `/v1/logistics/webhooks/tracking`. You can expose just those, or route them through the proxy.
-- **API docs.** `/docs` (Swagger) is also served in production. Block it at the proxy if you don't want it public.
+- **Webhook paths.** The only API routes outside callers need are `/v1/payments/webhooks/razorpay` and `/v1/logistics/webhooks/tracking`. You can expose just those, or route them through the proxy. On Vercel, `vercel.json` publishes exactly those two, plus `/v1/cron/tick` for Vercel Cron and `/v1/auth/refresh`, which the browser calls directly because middleware cannot read the private API binding. Everything else reaches the API over that binding only.
+- **API docs.** `/docs` (Swagger) is served in development only; `npm start` leaves it off.
+- **Per-route limits.** Beyond the sign-in limits above, search, quotes, order placement, pincode lookups, photo uploads, return requests, support tickets, ticket replies and reviews are each capped per signed-in account (per IP for guests). Store staff are not counted. See `apps/api/src/common/throttle.guard.ts`.
 - **Health check.** `GET /health` on the API.
 - **Several API instances.** The job queue is safe across instances (`FOR UPDATE SKIP LOCKED`). The payment sweeper and tracking poller run in every instance, which duplicates gateway calls but is harmless. One API instance is simplest to start with.
 - **Settings cache.** Settings are cached for 15 seconds per instance, so changes reach other instances within that time.
