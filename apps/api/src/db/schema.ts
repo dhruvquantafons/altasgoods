@@ -450,6 +450,8 @@ export const coupons = pgTable("coupons", {
   fundedBy: text("funded_by").notNull().default("STORE").$type<"STORE" | "BANK">(),
   usageLimit: integer("usage_limit"),
   usageCount: integer("usage_count").notNull().default(0),
+  /** How many times one shopper may redeem this code. Null lifts the per-shopper cap entirely. */
+  perCustomerLimit: integer("per_customer_limit").default(1),
   /** listed on the storefront (cart, checkout, deals); hidden codes still work when typed */
   showOnStorefront: boolean("show_on_storefront").notNull().default(true),
   createdAt: createdAt(),

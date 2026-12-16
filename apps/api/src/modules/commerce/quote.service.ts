@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Clock } from "../../common/infra.module.js";
 import { CLOCK, DB } from "../../common/tokens.js";
 import type { Db, Tx } from "../../db/client.js";
-import { coupons, offers, products, type PaymentMethod } from "../../db/schema.js";
+import { coupons, offers, orders, products, type PaymentMethod } from "../../db/schema.js";
 import { SettingsService } from "../admin/settings.service.js";
 import { SalesService } from "./sales.service.js";
 import { ServiceabilityService, type ServiceabilityResult } from "./serviceability.service.js";
@@ -18,6 +18,8 @@ export interface QuoteLineInput {
 export interface QuoteInput {
   lines: QuoteLineInput[];
   couponCode?: string;
+  /** Who is buying, for the coupon’s per-shopper limit. Without it only the store-wide limit applies. */
+  userId?: string;
   paymentMethod?: PaymentMethod;
   /**
    * Where it is going and whether we can deliver there, from `destination()`. Looked up
@@ -49,6 +51,19 @@ export class QuoteService {
     const weight = new Map(rows.map((r) => [r.id, r.weightGrams]));
     const weightGrams = lines.reduce((a, l) => a + (weight.get(l.offerId) ?? 0) * l.qty, 0);
     return { pincode, area: await this.serviceability.check(pincode, { weightGrams: weightGrams || undefined }) };
+  }
+
+  /**
+   * How many orders this shopper has placed with a code. Cancelled and abandoned
+   * orders release the coupon (payments.service expireStale), so they do not count.
+   */
+  private async redemptions(tx: Tx, userId: string | undefined, code: string) {
+    if (!userId) return 0;
+    const [row] = await tx
+      .select({ n: sql<number>`count(*)::int` })
+      .from(orders)
+      .where(and(eq(orders.userId, userId), eq(orders.couponCode, code), notInArray(orders.status, ["CANCELLED", "ABANDONED"])));
+    return row?.n ?? 0;
   }
 
   async build(tx: Tx, input: QuoteInput) {
@@ -114,10 +129,12 @@ export class QuoteService {
     let coupon: { code: string; applied: boolean; message: string } | null = null;
     let couponDiscountPaise = 0;
     if (input.couponCode) {
-      const [c] = await tx.select().from(coupons).where(eq(coupons.code, input.couponCode));
+      // locked when placing an order, so two orders of the same shopper cannot both pass the limits
+      const codeQuery = tx.select().from(coupons).where(eq(coupons.code, input.couponCode));
+      const [c] = input.lock ? await codeQuery.for("update") : await codeQuery;
       if (!c) coupon = { code: input.couponCode, applied: false, message: "This coupon code is not valid" };
       else {
-        const r = couponDiscount(c, subtotal, now);
+        const r = couponDiscount(c, subtotal, now, await this.redemptions(tx, input.userId, c.code));
         couponDiscountPaise = r.discountPaise;
         coupon = { code: c.code, applied: r.discountPaise > 0, message: r.message };
       }

@@ -9859,6 +9859,7 @@ export interface operations {
                         status: "ACTIVE" | "PAUSED";
                         usageLimit: number | null;
                         usageCount: number;
+                        perCustomerLimit: number | null;
                         showOnStorefront: boolean;
                         /** @enum {string} */
                         state: "LIVE" | "SCHEDULED" | "ENDED" | "PAUSED" | "USED_UP";
@@ -9897,6 +9898,8 @@ export interface operations {
                     status?: "ACTIVE" | "PAUSED";
                     /** @default null */
                     usageLimit?: number | null;
+                    /** @default 1 */
+                    perCustomerLimit?: number | null;
                     /** @default true */
                     showOnStorefront?: boolean;
                     code: string;
@@ -9925,6 +9928,7 @@ export interface operations {
                         status: "ACTIVE" | "PAUSED";
                         usageLimit: number | null;
                         usageCount: number;
+                        perCustomerLimit: number | null;
                         showOnStorefront: boolean;
                         /** @enum {string} */
                         state: "LIVE" | "SCHEDULED" | "ENDED" | "PAUSED" | "USED_UP";
@@ -9978,6 +9982,7 @@ export interface operations {
                     /** @enum {string} */
                     status?: "ACTIVE" | "PAUSED";
                     usageLimit?: number | null;
+                    perCustomerLimit?: number | null;
                     showOnStorefront?: boolean;
                 };
             };
@@ -10004,6 +10009,7 @@ export interface operations {
                         status: "ACTIVE" | "PAUSED";
                         usageLimit: number | null;
                         usageCount: number;
+                        perCustomerLimit: number | null;
                         showOnStorefront: boolean;
                         /** @enum {string} */
                         state: "LIVE" | "SCHEDULED" | "ENDED" | "PAUSED" | "USED_UP";

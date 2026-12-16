@@ -1,0 +1,1 @@
+ALTER TABLE "coupons" ADD COLUMN "per_customer_limit" integer DEFAULT 1;

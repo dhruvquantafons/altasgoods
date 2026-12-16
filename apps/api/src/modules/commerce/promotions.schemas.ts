@@ -72,6 +72,8 @@ const couponBase = z.object({
   endsAt: z.iso.datetime({ offset: true }),
   status: z.enum(["ACTIVE", "PAUSED"]),
   usageLimit: z.number().int().positive().nullable(),
+  /** Redemptions allowed per shopper; null lifts the per-shopper cap. */
+  perCustomerLimit: z.number().int().positive().nullable(),
   showOnStorefront: z.boolean(),
 });
 
@@ -91,6 +93,7 @@ export const couponInput = couponBase
     minOrderPaise: couponBase.shape.minOrderPaise.default(0),
     status: couponBase.shape.status.default("ACTIVE"),
     usageLimit: couponBase.shape.usageLimit.default(null),
+    perCustomerLimit: couponBase.shape.perCustomerLimit.default(1),
     showOnStorefront: couponBase.shape.showOnStorefront.default(true),
   })
   .refine(endsAfterStart, windowMessage)
@@ -109,6 +112,7 @@ export const couponSchema = z.object({
   status: z.enum(["ACTIVE", "PAUSED"]),
   usageLimit: z.number().int().nullable(),
   usageCount: z.number().int(),
+  perCustomerLimit: z.number().int().nullable(),
   showOnStorefront: z.boolean(),
   state: z.enum(["LIVE", "SCHEDULED", "ENDED", "PAUSED", "USED_UP"]),
 });
