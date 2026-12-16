@@ -21,13 +21,23 @@ export interface CouponRule {
   status: "ACTIVE" | "PAUSED";
   usageLimit: number | null;
   usageCount: number;
+  /** How many times one shopper may redeem it; null lifts the per-shopper cap. */
+  perCustomerLimit: number | null;
 }
 
-/** Discount for a coupon on an order subtotal, or the reason it does not apply. */
-export function couponDiscount(c: CouponRule, subtotalPaise: number, now: Date): { discountPaise: number; message: string } {
+/**
+ * Discount for a coupon on an order subtotal, or the reason it does not apply.
+ * `redeemedByCustomer` is how many orders this shopper has already placed with
+ * the code: without it a single-use welcome coupon could be spent on every
+ * order until the store-wide limit, if any, ran out.
+ */
+export function couponDiscount(c: CouponRule, subtotalPaise: number, now: Date, redeemedByCustomer = 0): { discountPaise: number; message: string } {
   if (c.status !== "ACTIVE" || now < c.startsAt) return { discountPaise: 0, message: "This coupon is not active yet" };
   if (now > c.endsAt) return { discountPaise: 0, message: "This coupon has expired" };
   if (c.usageLimit !== null && c.usageCount >= c.usageLimit) return { discountPaise: 0, message: "This coupon has been fully redeemed" };
+  if (c.perCustomerLimit !== null && redeemedByCustomer >= c.perCustomerLimit) {
+    return { discountPaise: 0, message: c.perCustomerLimit === 1 ? "You have already used this coupon" : `You have already used this coupon ${c.perCustomerLimit} times` };
+  }
   if (subtotalPaise < c.minOrderPaise) return { discountPaise: 0, message: `Add items worth ₹${Math.ceil((c.minOrderPaise - subtotalPaise) / 100)} more to use this coupon` };
   const raw = c.type === "PERCENT" ? Math.floor((subtotalPaise * c.value) / 100) : c.value;
   const capped = c.maxDiscountPaise !== null ? Math.min(raw, c.maxDiscountPaise) : raw;

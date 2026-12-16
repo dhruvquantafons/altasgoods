@@ -12,6 +12,17 @@ export const SHIPROCKET_TIMEOUT_MS = 15_000;
 
 export const SHIPROCKET_TOKEN_HEADER = "x-api-key";
 
+/** A courier-supplied URL, kept only when it is http(s): staff open it, so nothing else may be stored. */
+export function httpUrl(value: string | undefined | null) {
+  if (!value) return null;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface ShiprocketConfig {
   email: string;
   password: string;
@@ -156,9 +167,14 @@ export class ShiprocketLogisticsProvider implements LogisticsProvider {
     if (!labelUrl) {
       try {
         const label = await this.call<{ label_url?: string }>("POST", "/courier/generate/label", { shipment_id: [Number(shipmentRef)] });
-        if (label.label_url) {
-          labelUrl = label.label_url;
+        // the label is handed to staff as a link: only http(s) is stored, so a
+        // javascript: or data: URL from the courier can never reach an href
+        const url = httpUrl(label.label_url);
+        if (url) {
+          labelUrl = url;
           await save({ labelUrl });
+        } else if (label.label_url) {
+          this.logger.warn(`Shiprocket returned a label URL that is not http(s) for shipment ${shipmentRef}`);
         }
       } catch (e) {
         this.logger.warn(`Label for shipment ${shipmentRef} failed: ${(e as Error).message}`);

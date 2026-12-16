@@ -263,6 +263,7 @@ type CouponForm = {
   startsAt: string;
   endsAt: string;
   usageLimit: string;
+  perCustomerLimit: string;
   showOnStorefront: boolean;
 };
 
@@ -276,6 +277,7 @@ const blankCoupon = (): CouponForm => ({
   startsAt: toLocalInput(new Date().toISOString()),
   endsAt: toLocalInput(inDays(30, 23)),
   usageLimit: "",
+  perCustomerLimit: "1",
   showOnStorefront: true,
 });
 
@@ -289,6 +291,7 @@ const fromCoupon = (c: AdminCoupon): CouponForm => ({
   startsAt: toLocalInput(c.startsAt),
   endsAt: toLocalInput(c.endsAt),
   usageLimit: c.usageLimit === null ? "" : String(c.usageLimit),
+  perCustomerLimit: c.perCustomerLimit === null ? "" : String(c.perCustomerLimit),
   showOnStorefront: c.showOnStorefront,
 });
 
@@ -320,6 +323,7 @@ export function CouponEditor({ coupon }: { coupon?: AdminCoupon }) {
       startsAt: fromLocalInput(f.startsAt),
       endsAt: fromLocalInput(f.endsAt),
       usageLimit: f.usageLimit ? Number(f.usageLimit) : null,
+      perCustomerLimit: f.perCustomerLimit ? Number(f.perCustomerLimit) : null,
       showOnStorefront: f.showOnStorefront,
     };
     setBusy(true);
@@ -388,6 +392,9 @@ export function CouponEditor({ coupon }: { coupon?: AdminCoupon }) {
           </Field>
           <Field label="Total uses allowed" htmlFor="cp-limit" error={errors.usageLimit} hint="Leave empty for no limit">
             <Input id="cp-limit" inputMode="numeric" value={f.usageLimit} onChange={(e) => set("usageLimit", e.target.value.replace(/\D/g, ""))} />
+          </Field>
+          <Field label="Uses per shopper" htmlFor="cp-per-customer" error={errors.perCustomerLimit} hint="Leave empty to let one shopper use it on every order">
+            <Input id="cp-per-customer" inputMode="numeric" value={f.perCustomerLimit} onChange={(e) => set("perCustomerLimit", e.target.value.replace(/\D/g, ""))} />
           </Field>
           <Field label="Starts" htmlFor="cp-start" required error={errors.startsAt}>
             <Input id="cp-start" type="datetime-local" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} />

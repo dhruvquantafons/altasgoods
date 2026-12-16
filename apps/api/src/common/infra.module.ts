@@ -3,6 +3,7 @@ import { Redis } from "ioredis";
 import type pg from "pg";
 import { env } from "../config/env.js";
 import { createDb } from "../db/client.js";
+import { RateLimitService } from "./rate-limit.service.js";
 import { CLOCK, DB, DB_POOL, REDIS } from "./tokens.js";
 
 export interface Clock {
@@ -20,8 +21,9 @@ export interface Clock {
       useFactory: () => new Redis(env().REDIS_URL, { lazyConnect: false, maxRetriesPerRequest: 2, keyPrefix: env().NODE_ENV === "test" ? "bbtest:" : "bb:" }),
     },
     { provide: CLOCK, useValue: { now: () => new Date() } satisfies Clock },
+    RateLimitService,
   ],
-  exports: [DB, REDIS, CLOCK, DB_POOL],
+  exports: [DB, REDIS, CLOCK, DB_POOL, RateLimitService],
 })
 export class InfraModule implements OnApplicationShutdown {
   constructor(

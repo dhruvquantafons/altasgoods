@@ -33,3 +33,23 @@ describe("TRUST_PROXY", () => {
     for (const bad of ["yes", "10.0.0.0/33", "10.0.0", "loopback,", "fd00::/129", "-1"]) expect(() => trust(bad), bad).toThrow(/TRUST_PROXY/);
   });
 });
+
+describe("datastore TLS in production", () => {
+  const prod = (extra: Record<string, string>) =>
+    parseEnv({ ...base, NODE_ENV: "production", EMAIL_PROVIDER: "smtp", SMTP_HOST: "smtp.example.com", EMAIL_FROM: "AltasGoods <no-reply@altasgoods.in>", ...extra });
+
+  it("refuses a remote database reached in the clear", () => {
+    expect(() => prod({ DATABASE_URL: "postgres://user:pw@db.example.com:5432/altasgoods" })).toThrow(/DATABASE_URL/);
+  });
+  it("accepts a remote database with sslmode", () => {
+    expect(prod({ DATABASE_URL: "postgres://user:pw@db.example.com:5432/altasgoods?sslmode=verify-full" }).DATABASE_URL).toMatch(/verify-full/);
+    expect(prod({ DATABASE_URL: "postgres://user:pw@db.example.com:5432/altasgoods?sslmode=require" }).DATABASE_URL).toMatch(/require/);
+  });
+  it("leaves a datastore on this host alone", () => {
+    expect(prod({ DATABASE_URL: "postgres://localhost:5432/altasgoods", REDIS_URL: "redis://127.0.0.1:6379/0" }).REDIS_URL).toBe("redis://127.0.0.1:6379/0");
+  });
+  it("refuses a remote Redis reached in the clear, and accepts rediss://", () => {
+    expect(() => prod({ DATABASE_URL: "postgres://localhost:5432/altasgoods", REDIS_URL: "redis://cache.example.com:6379/0" })).toThrow(/REDIS_URL/);
+    expect(prod({ DATABASE_URL: "postgres://localhost:5432/altasgoods", REDIS_URL: "rediss://cache.example.com:6379/0" }).REDIS_URL).toMatch(/^rediss:/);
+  });
+});

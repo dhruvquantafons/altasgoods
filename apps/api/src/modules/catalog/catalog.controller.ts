@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, Param, Query } from "@nestjs/common";
 import { ApiResponse, ApiTags } from "@nestjs/swagger";
 import { z } from "zod";
+import { Throttle } from "../../common/throttle.guard.js";
 import { Public } from "../auth/auth.guard.js";
 import { slugRedirect } from "./admin-catalog.schemas.js";
 import { categoryNode, productDetail, productList, productQuery, storefrontCatalog, type ProductQuery } from "./catalog.schemas.js";
@@ -31,6 +32,8 @@ export class CatalogController {
     return this.catalog.redirectFor(slug);
   }
 
+  /** Full text search, trigram similarity and four facet counts per call, so it is worth capping. */
+  @Throttle({ name: "search", max: 300, message: "You are searching very quickly." })
   @Get("products")
   @ApiResponse({ status: 200, standardSchema: productList })
   list(@Query({ schema: productQuery }) query: ProductQuery) {

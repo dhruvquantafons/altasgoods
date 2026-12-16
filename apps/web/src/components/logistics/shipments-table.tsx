@@ -7,7 +7,7 @@ import { Table, TableContainer, TBody, TD, TH, THead, TR } from "@/components/ui
 import { uiItemStatus } from "@/lib/api/format";
 import type { AdminItem, ApiOrderItemStatus } from "@/lib/api/types";
 import { ORDER_STATUS } from "@/lib/status";
-import { cn, formatDateShort, formatDateTime } from "@/lib/utils";
+import { cn, externalHref, formatDateShort, formatDateTime } from "@/lib/utils";
 
 /** Still with the courier: tracking can be refreshed, and the promised date can slip. */
 const MOVING: ApiOrderItemStatus[] = ["READY_TO_SHIP", "SHIPPED", "OUT_FOR_DELIVERY", "RTO_IN_TRANSIT"];
@@ -78,8 +78,8 @@ export function ShipmentsTable({ items, now, simulated }: { items: AdminItem[]; 
                 </TD>
                 <TD align="right">
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    {i.labelUrl && (
-                      <a href={i.labelUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50">
+                    {externalHref(i.labelUrl) && (
+                      <a href={externalHref(i.labelUrl)!} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50">
                         <FileText size={13} aria-hidden="true" /> Label
                       </a>
                     )}

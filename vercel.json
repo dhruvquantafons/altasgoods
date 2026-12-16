@@ -22,7 +22,25 @@
   },
   "rewrites": [
     {
-      "source": "/v1/(.*)",
+      "source": "/v1/payments/webhooks/:path*",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/v1/logistics/webhooks/:path*",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/v1/cron/tick",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/v1/auth/refresh",
       "destination": {
         "service": "api"
       }

@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { basename } from "node:path";
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { ApiError, conflict, notFound, unprocessable } from "../../../common/errors.js";
 import type { Clock } from "../../../common/infra.module.js";
@@ -25,6 +25,20 @@ const INSTANT_REFUND_LIMIT_PAISE = 500_000;
 const HIGH_RISK = ["cat-mobiles"];
 const OPEN: ReturnStatus[] = ["REQUESTED", "PENDING_REVIEW", "APPROVED", "PICKUP_SCHEDULED", "OUT_FOR_PICKUP", "PICKUP_FAILED", "PICKED_UP", "IN_TRANSIT", "RECEIVED", "QC_PASSED", "QC_FAILED"];
 const CUSTOMER_CANCELLABLE: ReturnStatus[] = ["REQUESTED", "PENDING_REVIEW", "APPROVED", "PICKUP_SCHEDULED"];
+/** How many uploaded photos one shopper may hold without a return to attach them to. */
+const UNATTACHED_UPLOAD_LIMIT = 25;
+/** How long an uploaded photo nobody attached to a return is kept before it is swept up. */
+const ABANDONED_UPLOAD_MS = 7 * DAY;
+/**
+ * Whether the `customer_uploads` row in the surrounding query is listed in the
+ * photos of one of that shopper's returns. `photos` is a jsonb array of
+ * { id, name }, and jsonb containment matches an object by part, so comparing
+ * against [{ "id": ... }] alone is enough.
+ */
+const attachedToAReturn = sql`
+  select 1 from returns r
+  where r.user_id = ${customerUploads.userId}
+    and r.photos @> jsonb_build_array(jsonb_build_object('id', ${customerUploads.id}::text))`;
 /** A pickup date (YYYY-MM-DD, a calendar day in India) as people read it, such as 3 Oct. */
 const pickupDay = (date: string) => new Date(`${date}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
@@ -57,6 +71,8 @@ export type PickupScan = "OUT_FOR_PICKUP" | "PICKED_UP" | "PICKUP_FAILED" | "IN_
 /** Customer returns (spec 2.7, 9.1.5, 11.3): request, pickup, the store's check and the resolution. */
 @Injectable()
 export class ReturnsService {
+  private readonly logger = new Logger("Returns");
+
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -377,16 +393,64 @@ export class ReturnsService {
     return v;
   }
 
-  /** A return photo, stored until it is attached to a return. */
+  /**
+   * A return photo, stored until it is attached to a return.
+   *
+   * Photos live in the database, so a shopper is also held to a total: without
+   * one, uploading and never opening a return grows the store's storage with
+   * nothing to show for it. The cap counts photos not yet attached to a return,
+   * so ordinary use (a few photos per claim, then submit) never meets it, while
+   * uploading in a loop stops at 25. Attached photos are kept with their return
+   * and do not count; unattached ones are swept up by pruneAbandonedUploads().
+   */
   async upload(userId: string, file: { originalname: string; buffer: Buffer; size: number } | undefined) {
     if (!file?.buffer?.length) throw unprocessable("FILE_REQUIRED", "Choose a photo");
     if (file.size > 4 * 1024 * 1024) throw new ApiError(413, "FILE_TOO_LARGE", "Photos can be up to 4 MB");
     const mime = sniffMime(file.buffer);
     if (mime !== "image/png" && mime !== "image/jpeg") throw unprocessable("FILE_TYPE", "Add a PNG or JPG photo");
+    const [held] = await this.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(customerUploads)
+      .where(and(eq(customerUploads.userId, userId), sql`not exists (${attachedToAReturn})`));
+    if ((held?.n ?? 0) >= UNATTACHED_UPLOAD_LIMIT) {
+      throw conflict("TOO_MANY_PHOTOS", `You have ${held!.n} photos waiting on a return request. Submit or cancel that request before adding more.`);
+    }
     const fileId = await this.files.put(file.buffer, mime);
     const name = basename(file.originalname || "photo").replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "photo";
     const [row] = await this.db.insert(customerUploads).values({ userId, fileId, name, mimeType: mime, sizeBytes: file.size }).returning();
     return { id: row!.id, name: row!.name, mimeType: row!.mimeType, sizeBytes: row!.sizeBytes };
+  }
+
+  /**
+   * Deletes photos uploaded over a week ago that were never attached to a
+   * return: a shopper who starts a claim, uploads, then gives up leaves bytes
+   * behind that nothing will ever read. The file row goes with them, unless
+   * another upload still points at it.
+   * Idempotent, so the cron tick and the timer can both run it. Returns how
+   * many photos it removed.
+   */
+  async pruneAbandonedUploads(batch = 200) {
+    const before = new Date(this.clock.now().getTime() - ABANDONED_UPLOAD_MS);
+    let removed = 0;
+    for (;;) {
+      const stale = await this.db
+        .select({ id: customerUploads.id, fileId: customerUploads.fileId })
+        .from(customerUploads)
+        .where(and(sql`${customerUploads.createdAt} < ${before}`, sql`not exists (${attachedToAReturn})`))
+        .limit(batch);
+      if (!stale.length) break;
+      await this.db.delete(customerUploads).where(inArray(customerUploads.id, stale.map((u) => u.id)));
+      for (const { fileId } of stale) {
+        // guarded in case the store ever shares one file row between uploads; a file another
+        // row still points at is left alone, and a failed delete never stops the sweep
+        const [used] = await this.db.select({ n: sql<number>`count(*)::int` }).from(customerUploads).where(eq(customerUploads.fileId, fileId));
+        if (!used?.n) await this.files.remove(fileId).catch((e: Error) => this.logger.warn(`Photo file ${fileId} not removed: ${e.message}`));
+      }
+      removed += stale.length;
+      if (stale.length < batch) break;
+    }
+    if (removed) this.logger.log(`Removed ${removed} abandoned return photo${removed === 1 ? "" : "s"}`);
+    return removed;
   }
 
   /** A return photo for its customer, or for store staff (no userId). */

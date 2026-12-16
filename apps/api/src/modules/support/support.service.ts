@@ -29,11 +29,14 @@ import type { actionBody, createTicketBody, listQuery, messageBody, staffCreateB
 import type { z } from "zod";
 
 type Ticket = typeof supportTickets.$inferSelect;
+type Message = typeof supportMessages.$inferSelect;
 type Staff = { id: string; name: string; roles: string[] };
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 const METHOD_LABEL: Record<string, string> = { UPI: "UPI", CARD: "Credit or debit card", NETBANKING: "Net banking", EMI: "EMI", PAY_LATER: "Pay Later", COD: "Cash on delivery" };
 const MB = 1024 * 1024;
+/** How many of a shopper’s tickets one list reply carries, newest activity first. */
+const CUSTOMER_TICKET_PAGE = 100;
 
 /** Care Desk tickets (spec 9.4, 11.11): queue, conversation, audit trail and order actions. */
 @Injectable()
@@ -549,9 +552,32 @@ export class SupportService {
     return this.detail(me, id);
   }
 
+  /**
+   * The shopper’s tickets, newest activity first, with their messages. Two queries
+   * whatever the count: reading each ticket on its own turned one request into one
+   * query per ticket, which an account with hundreds of tickets could lean on.
+   * Capped at CUSTOMER_TICKET_PAGE so one reply can never grow without bound.
+   */
   async customerTickets(userId: string) {
-    const rows = await this.db.select({ id: supportTickets.id }).from(supportTickets).where(eq(supportTickets.userId, userId)).orderBy(desc(supportTickets.updatedAt));
-    return Promise.all(rows.map((r) => this.customerTicket(userId, r.id)));
+    const rows = await this.db
+      .select()
+      .from(supportTickets)
+      .where(eq(supportTickets.userId, userId))
+      .orderBy(desc(supportTickets.updatedAt))
+      .limit(CUSTOMER_TICKET_PAGE);
+    if (!rows.length) return [];
+    const messages = await this.db
+      .select()
+      .from(supportMessages)
+      .where(and(inArray(supportMessages.ticketId, rows.map((t) => t.id)), inArray(supportMessages.kind, ["CUSTOMER", "AGENT", "SYSTEM"])))
+      .orderBy(asc(supportMessages.at), asc(supportMessages.id));
+    const byTicket = new Map<string, typeof messages>();
+    for (const m of messages) {
+      const list = byTicket.get(m.ticketId);
+      if (list) list.push(m);
+      else byTicket.set(m.ticketId, [m]);
+    }
+    return rows.map((t) => this.customerView(t, byTicket.get(t.id) ?? []));
   }
 
   async customerTicket(userId: string, id: string) {
@@ -562,6 +588,11 @@ export class SupportService {
       .from(supportMessages)
       .where(and(eq(supportMessages.ticketId, id), inArray(supportMessages.kind, ["CUSTOMER", "AGENT", "SYSTEM"])))
       .orderBy(asc(supportMessages.at), asc(supportMessages.id));
+    return this.customerView(t, messages);
+  }
+
+  /** What a shopper sees of one of their own tickets. */
+  private customerView(t: Ticket, messages: Message[]) {
     return {
       id: t.id,
       subject: t.subject,

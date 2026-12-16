@@ -23020,6 +23020,12 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991
                       },
+                      "perCustomerLimit": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
                       "showOnStorefront": {
                         "type": "boolean"
                       },
@@ -23046,6 +23052,7 @@
                       "status",
                       "usageLimit",
                       "usageCount",
+                      "perCustomerLimit",
                       "showOnStorefront",
                       "state"
                     ],
@@ -23128,6 +23135,14 @@
                   },
                   "usageLimit": {
                     "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "perCustomerLimit": {
+                    "default": 1,
                     "nullable": true,
                     "type": "integer",
                     "minimum": 0,
@@ -23222,6 +23237,12 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "perCustomerLimit": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "showOnStorefront": {
                       "type": "boolean"
                     },
@@ -23248,6 +23269,7 @@
                     "status",
                     "usageLimit",
                     "usageCount",
+                    "perCustomerLimit",
                     "showOnStorefront",
                     "state"
                   ],
@@ -23344,6 +23366,13 @@
                     "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
+                  "perCustomerLimit": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
                   "showOnStorefront": {
                     "type": "boolean"
                   }
@@ -23417,6 +23446,12 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "perCustomerLimit": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "showOnStorefront": {
                       "type": "boolean"
                     },
@@ -23443,6 +23478,7 @@
                     "status",
                     "usageLimit",
                     "usageCount",
+                    "perCustomerLimit",
                     "showOnStorefront",
                     "state"
                   ],

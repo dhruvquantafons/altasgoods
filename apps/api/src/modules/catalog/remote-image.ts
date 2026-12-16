@@ -35,13 +35,31 @@ for (const [net, prefix] of [
   ["fc00::", 7],
   ["fe80::", 10],
   ["ff00::", 8],
+  ["100::", 64], // discard-only
+  ["2001::", 32], // Teredo
+  ["2001:db8::", 32], // documentation
+  // these carry an IPv4 address inside an IPv6 one: a host on a NAT64 or 6to4 network
+  // could reach 127.0.0.1 or the cloud metadata service through them
+  ["64:ff9b::", 96], // NAT64, well-known prefix
+  ["64:ff9b:1::", 48], // NAT64, local-use prefixes
+  ["2002::", 16], // 6to4
 ] as const)
   internal.addSubnet(net, prefix, "ipv6");
 
+/** The IPv4 address inside an IPv4-mapped IPv6 one, written either way (::ffff:127.0.0.1, ::ffff:7f00:1). */
+function mappedIPv4(address: string) {
+  const dotted = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
+  if (dotted) return dotted[1]!;
+  const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(address);
+  if (!hex) return null;
+  const n = (parseInt(hex[1]!, 16) << 16) | parseInt(hex[2]!, 16);
+  return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+}
+
 /** Loopback, private, link-local, multicast and reserved addresses, including IPv4 written as IPv6. */
 export function isInternalAddress(address: string) {
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
-  if (mapped) return internal.check(mapped[1]!, "ipv4");
+  const mapped = mappedIPv4(address);
+  if (mapped) return internal.check(mapped, "ipv4");
   const family = isIP(address);
   if (!family) return true;
   return internal.check(address, family === 4 ? "ipv4" : "ipv6");

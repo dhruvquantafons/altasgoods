@@ -161,6 +161,8 @@ export async function seed(db: Db) {
       status: (c.status === "paused" ? "PAUSED" : "ACTIVE") as "ACTIVE" | "PAUSED",
       fundedBy: c.fundedBy === "bank" ? ("BANK" as const) : ("STORE" as const),
       usageLimit: c.limit,
+      // open seasonal promos: anyone may use them on every order until the store-wide limit runs out
+      perCustomerLimit: null,
       usageCount: c.usage,
     })),
   );

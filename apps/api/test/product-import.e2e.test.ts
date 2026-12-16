@@ -44,7 +44,8 @@ describe("csv reader", () => {
   });
 
   it("knows which addresses are internal", () => {
-    for (const a of ["127.0.0.1", "10.1.2.3", "192.168.0.10", "169.254.169.254", "::1", "::ffff:10.0.0.1", "fd00::1"]) expect(isInternalAddress(a)).toBe(true);
+    // the last four reach an IPv4 host from an IPv6 address: hex-written IPv4-mapped, NAT64, NAT64 local-use and 6to4
+    for (const a of ["127.0.0.1", "10.1.2.3", "192.168.0.10", "169.254.169.254", "::1", "::ffff:10.0.0.1", "fd00::1", "::ffff:7f00:1", "64:ff9b::a9fe:a9fe", "64:ff9b:1::1", "2002:7f00:1::1"]) expect(isInternalAddress(a)).toBe(true);
     for (const a of ["8.8.8.8", "142.250.183.14", "2606:4700::1111"]) expect(isInternalAddress(a)).toBe(false);
   });
 });

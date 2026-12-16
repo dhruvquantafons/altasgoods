@@ -1,6 +1,21 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+/**
+ * An http(s) link, or null. Addresses that reach the browser from outside the store
+ * (a courier's shipping label, for one) go through this before they become an href,
+ * so a javascript: or data: URL can never be one click away for staff.
+ */
+export function externalHref(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const u = new URL(value, "https://invalid.example");
+    return u.protocol === "https:" || u.protocol === "http:" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

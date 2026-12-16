@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Qu
 import { ApiBearerAuth, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { z } from "zod";
 import { AuditService, diff } from "../admin/audit.service.js";
+import { Throttle } from "../../common/throttle.guard.js";
 import { CurrentUser, Public, StaffOnly, type AuthUser } from "../auth/auth.guard.js";
 import * as s from "./reviews.schemas.js";
 import { ReviewsService } from "./reviews.service.js";
@@ -36,6 +37,7 @@ export class ReviewsController {
   }
 
   @ApiBearerAuth()
+  @Throttle({ name: "review", max: 30, window: 3600, message: "You have written a lot of reviews just now." })
   @Post("me/reviews")
   @ApiResponse({ status: 201, standardSchema: s.myReview })
   create(@CurrentUser() u: AuthUser, @Body({ schema: s.reviewInput }) body: z.infer<typeof s.reviewInput>) {
