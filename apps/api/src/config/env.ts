@@ -33,6 +33,30 @@ export function parseTrustProxy(raw: string): TrustProxy {
   return items;
 }
 
+/** A datastore on this machine, reached over loopback or a unix socket: its traffic never leaves the host. */
+function onThisHost(url: string) {
+  try {
+    const host = new URL(url).hostname;
+    return host === "" || host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a Postgres URL asks for TLS. node-postgres reads sslmode from the
+ * connection string; without one it connects in the clear, so credentials and
+ * every row would cross the network readable by anything on the path.
+ */
+function postgresUsesTls(url: string) {
+  try {
+    const mode = new URL(url).searchParams.get("sslmode");
+    return mode === "require" || mode === "verify-ca" || mode === "verify-full";
+  } catch {
+    return false;
+  }
+}
+
 const schema = z.object({
   /** Required, no default: a forgotten value must fail startup, not quietly run as development. */
   NODE_ENV: z.enum(["development", "test", "production"], "NODE_ENV must be set to development, test or production"),
@@ -101,6 +125,15 @@ const schema = z.object({
   } else if (v.NODE_ENV === "production") {
     // the console provider would write password reset codes to the log
     ctx.addIssue({ code: "custom", path: ["EMAIL_PROVIDER"], message: "Use smtp in production" });
+  }
+  if (v.NODE_ENV === "production") {
+    // a managed Postgres or Redis is reached across a network: plaintext there hands over the whole store
+    if (!onThisHost(v.DATABASE_URL) && !postgresUsesTls(v.DATABASE_URL)) {
+      ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "Add ?sslmode=verify-full (or at least ?sslmode=require) to reach a remote database over TLS" });
+    }
+    if (!onThisHost(v.REDIS_URL) && !v.REDIS_URL.startsWith("rediss://")) {
+      ctx.addIssue({ code: "custom", path: ["REDIS_URL"], message: "Use rediss:// to reach a remote Redis over TLS" });
+    }
   }
   if (v.LOGISTICS_PROVIDER === "shiprocket") {
     for (const key of ["SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD", "SHIPROCKET_PICKUP_LOCATION"] as const) {
