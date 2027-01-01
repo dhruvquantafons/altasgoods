@@ -149,7 +149,7 @@ test("a pincode prefix blocked in Settings is refused at checkout with a clear m
     await page.locator("#buy-actions").getByRole("button", { name: "Add to cart" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Added to your cart" })).toBeVisible();
     await page.goto("/cart");
-    await page.getByRole("link", { name: "Place order" }).click();
+    await page.getByRole("link", { name: "Proceed to checkout" }).click();
     await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
     await expect(page.getByText("Not deliverable to this pincode yet")).toBeVisible();
     await expect(page.getByRole("button", { name: "Deliver to this address" })).toBeDisabled();

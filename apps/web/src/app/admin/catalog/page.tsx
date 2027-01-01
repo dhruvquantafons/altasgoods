@@ -29,6 +29,8 @@ const VIEWS = [
   { key: "out", label: "Out of stock" },
 ] as const;
 
+const stockTone = (stock: number) => (stock === 0 ? "font-medium text-danger-700" : stock <= 10 ? "font-medium text-warning-700" : "text-ink-800");
+
 export default async function ProductsPage(props: PageProps<"/admin/catalog">) {
   const params = await props.searchParams;
   const view = VIEWS.find((v) => v.key === sp(params, "view"))?.key ?? "all";
@@ -94,8 +96,8 @@ export default async function ProductsPage(props: PageProps<"/admin/catalog">) {
                 <TR>
                   <TH>Product</TH>
                   <TH className="hidden md:table-cell">Category</TH>
-                  <TH align="right">Price</TH>
-                  <TH align="right">Stock</TH>
+                  <TH align="right" className="hidden sm:table-cell">Price</TH>
+                  <TH align="right" className="hidden sm:table-cell">Stock</TH>
                   <TH className="hidden lg:table-cell">Updated</TH>
                   <TH>On sale</TH>
                 </TR>
@@ -103,7 +105,7 @@ export default async function ProductsPage(props: PageProps<"/admin/catalog">) {
               <TBody>
                 {data.items.map((p) => (
                   <TR key={p.id}>
-                    <TD>
+                    <TD className="whitespace-normal">
                       <div className="flex max-w-[360px] items-center gap-3">
                         <ProductImage src={p.image} alt="" size={44} rounded="md" />
                         <span className="min-w-0">
@@ -111,6 +113,10 @@ export default async function ProductsPage(props: PageProps<"/admin/catalog">) {
                             {p.title}
                           </Link>
                           <span className="block font-mono text-xs text-ink-500">{p.sku}</span>
+                          {/* phones: price and stock sit under the title instead of off screen */}
+                          <span className="mt-0.5 block text-xs text-ink-700 tabular-nums sm:hidden">
+                            {paise(p.pricePaise)}, <span className={stockTone(p.stock)}>{p.stock === 0 ? "out of stock" : `${p.stock} in stock`}</span>
+                          </span>
                         </span>
                       </div>
                     </TD>
@@ -120,11 +126,11 @@ export default async function ProductsPage(props: PageProps<"/admin/catalog">) {
                         {p.subcategory}, {p.brand.name}
                       </p>
                     </TD>
-                    <TD align="right">
+                    <TD align="right" className="hidden sm:table-cell">
                       <p className="font-medium text-ink-900">{paise(p.pricePaise)}</p>
                       {p.mrpPaise > p.pricePaise && <p className="text-xs text-ink-400 line-through">{paise(p.mrpPaise)}</p>}
                     </TD>
-                    <TD align="right" className={cn("tabular-nums", p.stock === 0 ? "font-medium text-danger-700" : p.stock <= 10 ? "font-medium text-warning-700" : "text-ink-800")}>
+                    <TD align="right" className={cn("hidden tabular-nums sm:table-cell", stockTone(p.stock))}>
                       {p.stock === 0 ? "Out" : p.stock}
                     </TD>
                     <TD className="hidden text-[13px] text-ink-600 lg:table-cell">{formatDateShort(p.updatedAt)}</TD>

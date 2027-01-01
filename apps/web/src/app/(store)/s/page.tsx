@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingView, parseFilters, didYouMean } from "@/components/store/listing";
 import { searchCatalog } from "@/lib/api/catalog";
+import { bestSellers } from "@/lib/mock/store-extra";
 import { getStoreCatalog } from "@/lib/store-catalog";
 
 export async function generateMetadata(props: PageProps<"/s">): Promise<Metadata> {
@@ -35,6 +36,7 @@ export default async function SearchPage(props: PageProps<"/s">) {
     <ListingView
       base={base}
       ranked={ranked}
+      popular={base.length ? [] : bestSellers(products).slice(0, 6)}
       filters={f}
       basePath="/s"
       mode="search"

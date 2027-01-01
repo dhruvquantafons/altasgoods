@@ -34,6 +34,8 @@ export default async function HomePage() {
 
   return (
     <div className="pb-16 lg:pb-24">
+      <h1 className="sr-only">AltasGoods: shop electronics, fashion, home and more</h1>
+
       {/* Hero */}
       <Section className="pt-4 lg:pt-6">
         <HeroCarousel slides={banners.hero} />
@@ -56,8 +58,8 @@ export default async function HomePage() {
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight lg:text-[30px]">{sale.name}</h2>
                 <p className="mt-1.5 text-sm text-brand-100 lg:text-[15px]">
-                  {sale.headline || `${sale.discountPercent}% off while the sale lasts.`}
-                  {coupon ? ` Plus ${coupon.description.toLowerCase()} with code ${coupon.code}.` : ""}
+                  {(sale.headline || `${sale.discountPercent}% off while the sale lasts`).replace(/\.$/, "")}
+                  {coupon ? `. Plus ${coupon.description.toLowerCase()} with code ${coupon.code}.` : ""}
                 </p>
               </div>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center lg:gap-6">
@@ -168,10 +170,10 @@ export default async function HomePage() {
 
       {/* Recommended */}
       <Section className="mt-12 lg:mt-16" labelledBy="home-rec">
-        <SectionTitle id="home-rec" title="Recommended for you" description="Picked from what you have browsed and bought, Ananya" />
+        <SectionTitle id="home-rec" title="Picked for you" description="Hand-picked favourites from across the store" />
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
-          {recommended.map((p) => (
-            <ProductCard key={p.id} product={p} sizes="(min-width: 1024px) 16vw, (min-width: 640px) 30vw, 45vw" />
+          {recommended.map((p, i) => (
+            <ProductCard key={p.id} product={p} className={i >= 6 ? "hidden sm:flex" : undefined} sizes="(min-width: 1024px) 16vw, (min-width: 640px) 30vw, 45vw" />
           ))}
         </div>
       </Section>

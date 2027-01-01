@@ -1,5 +1,5 @@
-import type { Address, Order, OrderEvent, OrderItem, Refund, ReturnRequest } from "../types";
-import type { OrderStatus, PaymentMethod, PaymentStatus, RefundStatus, ReturnStatus } from "../status";
+import type { Address, Order, OrderEvent, OrderItem } from "../types";
+import type { OrderStatus, PaymentMethod, PaymentStatus } from "../status";
 import { addDays, between, MOCK_EPOCH, pick, seeded } from "../utils";
 import { products } from "./catalog";
 import { CURRENT_CUSTOMER, customerAddresses, customers } from "./people";
@@ -177,78 +177,3 @@ export function getOrder(id: string) {
 }
 
 export const myOrders = orders.filter((o) => o.customerId === CURRENT_CUSTOMER.id);
-
-/** Order lines that belong to one seller, flattened with their parent order. */
-export function sellerOrderLines(sellerId: string) {
-  return orders.flatMap((o) => o.items.filter((it) => it.sellerId === sellerId).map((item) => ({ order: o, item })));
-}
-
-/* ------------------------------ Returns ------------------------------ */
-
-const returnReasons = [
-  "Size too small", "Item damaged in transit", "Received a different item", "Quality not as expected",
-  "Product not working", "Missing parts or accessories", "No longer needed", "Colour differs from image",
-];
-
-const returnFlow: ReturnStatus[] = ["requested", "approved", "pickup_scheduled", "picked_up", "received", "qc_passed", "refund_initiated", "completed"];
-
-const rr = seeded(77);
-const delivered = orders.filter((o) => ["delivered", "return_requested", "returned"].includes(o.status));
-
-export const returns: ReturnRequest[] = delivered.slice(0, 34).map((o, i) => {
-  const item = o.items[0]!;
-  let status: ReturnStatus;
-  if (o.status === "returned") status = "completed";
-  else if (o.status === "return_requested") status = pick(rr, ["requested", "approved", "pickup_scheduled"] as ReturnStatus[]);
-  else {
-    const r = rr();
-    status = r < 0.08 ? "rejected" : r < 0.13 ? "qc_failed" : r < 0.18 ? "replacement_shipped" : r < 0.22 ? "cancelled" : returnFlow[Math.floor(rr() * returnFlow.length)]!;
-  }
-  // a return is requested after delivery but never in the future
-  const delivered = new Date(o.deliveredAt ?? o.placedAt);
-  const room = Math.max(0, Math.floor((MOCK_EPOCH.getTime() - delivered.getTime()) / 86400_000) - 1);
-  const requestedAt = addDays(delivered, Math.min(between(rr, 1, 5), room));
-  return {
-    id: `RT-${String(30412 + i * 13)}`,
-    orderId: o.id,
-    itemId: item.id,
-    productTitle: item.title,
-    image: item.image,
-    customerName: o.customerName,
-    sellerId: item.sellerId,
-    reason: pick(rr, returnReasons),
-    type: status === "replacement_shipped" || rr() < 0.25 ? "replacement" : "refund",
-    status,
-    amount: item.price * item.quantity,
-    requestedAt: requestedAt.toISOString(),
-    updatedAt: new Date(Math.min(addDays(requestedAt, between(rr, 0, 4)).getTime(), MOCK_EPOCH.getTime() - 3600_000)).toISOString(),
-  };
-});
-
-/* ------------------------------ Refunds ------------------------------ */
-
-export const refunds: Refund[] = [
-  ...orders
-    .filter((o) => o.status === "cancelled" && o.payment.method !== "cod")
-    .map((o, i) => ({
-      id: `RF-${80211 + i * 7}`,
-      orderId: o.id,
-      customerName: o.customerName,
-      amount: o.total,
-      method: o.payment.method,
-      status: (i % 7 === 3 ? "processing" : "completed") as RefundStatus,
-      initiatedAt: o.timeline.at(-1)!.at,
-    })),
-  ...returns
-    .filter((r) => r.status === "refund_initiated" || r.status === "completed")
-    .map((r, i) => ({
-      id: `RF-${81502 + i * 11}`,
-      orderId: r.orderId,
-      returnId: r.id,
-      customerName: r.customerName,
-      amount: r.amount,
-      method: (i % 3 === 0 ? "bluwallet" : "upi") as Refund["method"],
-      status: (r.status === "completed" ? "completed" : i % 5 === 1 ? "failed" : "initiated") as RefundStatus,
-      initiatedAt: r.updatedAt,
-    })),
-].sort((a, b) => +new Date(b.initiatedAt) - +new Date(a.initiatedAt));

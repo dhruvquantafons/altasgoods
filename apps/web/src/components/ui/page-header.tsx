@@ -56,26 +56,3 @@ export function PageHeader({
     </div>
   );
 }
-
-/** Heading for a section inside a page. */
-export function SectionHeading({
-  title,
-  description,
-  action,
-  className,
-}: {
-  title: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("mb-3 flex items-end justify-between gap-4", className)}>
-      <div>
-        <h2 className="text-base font-semibold text-ink-900">{title}</h2>
-        {description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}

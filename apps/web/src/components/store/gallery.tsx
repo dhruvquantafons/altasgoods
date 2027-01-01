@@ -60,25 +60,28 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
 
   return (
     <div className="flex flex-col-reverse gap-3 lg:flex-row lg:gap-4">
-      <div className="flex gap-2.5 overflow-x-auto scrollbar-none lg:flex-col lg:overflow-visible" role="tablist" aria-label="Product images">
-        {views.map((t, i) => (
-          <button
-            key={i}
-            type="button"
-            role="tab"
-            aria-selected={i === index}
-            aria-label={`Show image ${i + 1} of ${views.length}`}
-            onClick={() => pick(i)}
-            onMouseEnter={() => setIndex(i)}
-            className={cn(
-              "relative size-16 shrink-0 overflow-hidden rounded-xl bg-ink-50 transition-shadow lg:size-[72px]",
-              i === index ? "ring-2 ring-ink-900 ring-offset-2" : "ring-1 ring-line hover:ring-ink-300",
-            )}
-          >
-            <Image src={t.src} alt="" fill sizes="80px" loading="eager" className="object-cover" style={viewStyle(t)} />
-          </button>
-        ))}
-      </div>
+      {/* a single photo has nothing to pick from */}
+      {views.length > 1 && (
+        <div className="flex gap-2.5 overflow-x-auto p-1 scrollbar-none lg:flex-col lg:overflow-visible" role="tablist" aria-label="Product images">
+          {views.map((t, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Show image ${i + 1} of ${views.length}`}
+              onClick={() => pick(i)}
+              onMouseEnter={() => setIndex(i)}
+              className={cn(
+                "relative size-16 shrink-0 overflow-hidden rounded-xl bg-ink-50 transition-shadow lg:size-[72px]",
+                i === index ? "ring-2 ring-ink-900 ring-offset-2" : "ring-1 ring-line hover:ring-ink-300",
+              )}
+            >
+              <Image src={t.src} alt="" fill sizes="80px" loading="eager" className="object-cover" style={viewStyle(t)} />
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="relative min-w-0 flex-1">
         {/* Desktop: hover zoom */}
@@ -116,10 +119,12 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
             </button>
           ))}
         </div>
-        <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-ink-900/70 px-2.5 py-1 text-xs font-medium text-white tabular-nums lg:hidden">
-          {index + 1} / {views.length}
-        </span>
-        {badge && <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-ink-900 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white">{badge}</span>}
+        {views.length > 1 && (
+          <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-ink-900/70 px-2.5 py-1 text-xs font-medium text-white tabular-nums lg:hidden">
+            {index + 1} / {views.length}
+          </span>
+        )}
+        {badge && <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-ink-900 px-2 py-0.5 text-xs font-semibold tracking-wide text-white">{badge}</span>}
       </div>
 
       {/* portalled to the body: the sticky gallery column would otherwise trap it under the buy box */}

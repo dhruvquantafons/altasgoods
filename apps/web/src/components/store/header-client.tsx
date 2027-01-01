@@ -331,7 +331,7 @@ function StaffLinks({ links, onNavigate, compact }: { links: StaffLink[]; onNavi
   if (!links.length) return null;
   return (
     <div className={cn("border-t border-line", compact ? "mt-1.5 pt-1.5" : "px-2 py-3")}>
-      <p className={cn("text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase", compact ? "px-3 pt-1 pb-1" : "px-2 pb-1")}>Workspaces</p>
+      <p className={cn("text-xs font-semibold tracking-[0.06em] text-ink-400 uppercase", compact ? "px-3 pt-1 pb-1" : "px-2 pb-1")}>Workspaces</p>
       {links.map((l) => {
         const meta = STAFF_LINK_META[l.key];
         return (
@@ -526,7 +526,7 @@ export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: Add
                 >
                   <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-900">
                     {a.name}
-                    <span className="rounded bg-ink-100 px-1.5 py-px text-[10px] font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
+                    <span className="rounded bg-ink-100 px-1.5 py-px text-xs font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-ink-500">
                     {a.line1}, {a.city} {a.pincode}

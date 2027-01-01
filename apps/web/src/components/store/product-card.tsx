@@ -4,7 +4,6 @@ import { Truck } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AddToCartButton, WishlistButton } from "./cart-buttons";
-import { DealTimer } from "./countdown";
 import { promiseDays, promiseLabel } from "./delivery";
 import { DeliveryText } from "./store-settings";
 import { AssuredMark, PriceRow, RatingChip } from "./price";
@@ -22,7 +21,7 @@ export function cardBadge(p: Product, deal?: boolean): { label: string; classNam
 }
 
 /** "Free delivery by Sat, 3 Oct" at the usual pace; the exact date for a pincode is shown once it is known. */
-export function deliveryLine(p: Product) {
+function deliveryLine(p: Product) {
   const offer = featuredOffer(p);
   // only rendered on the server (never imported by a client component), so Date.now() is request time
   const now = Date.now();
@@ -34,10 +33,10 @@ function variantSummary(p: Product) {
   const colour = p.variants.find((v) => v.name === "Colour");
   const size = p.variants.find((v) => v.name === "Size");
   const storage = p.variants.find((v) => v.name === "Storage");
-  if (storage) return `${storage.values.length} storage options, ${colour?.values.length ?? 1} colours`;
+  const colours = colour ? `${colour.values.length} colour${colour.values.length === 1 ? "" : "s"}` : null;
+  if (storage) return [`${storage.values.length} storage option${storage.values.length === 1 ? "" : "s"}`, colours].filter(Boolean).join(", ");
   if (size) return `Sizes ${size.values[0]!.label} to ${size.values.at(-1)!.label}`;
-  if (colour) return `${colour.values.length} colours`;
-  return null;
+  return colours;
 }
 
 export function ProductCard({
@@ -56,8 +55,7 @@ export function ProductCard({
   const brand = p.brandName;
   const offer = featuredOffer(p);
   const available = offer.stock > 0;
-  const deal = p.sale;
-  const badge = cardBadge(p, !!deal);
+  const badge = cardBadge(p, !!p.sale);
   const delivery = deliveryLine(p);
   const lowStock = available && offer.stock > 0 && offer.stock <= 8;
   const vs = variantSummary(p);
@@ -74,7 +72,7 @@ export function ProductCard({
           className={cn("object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]", !available && "opacity-60 grayscale-[30%]")}
         />
         {badge && (
-          <span className={cn("absolute top-2.5 left-2.5 rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide", badge.className)}>{badge.label}</span>
+          <span className={cn("absolute top-2.5 left-2.5 rounded-md px-2 py-0.5 text-xs font-semibold tracking-wide", badge.className)}>{badge.label}</span>
         )}
         <WishlistButton productId={p.id} title={p.title} className="absolute top-2 right-2" />
         {!available && (
@@ -90,16 +88,11 @@ export function ProductCard({
           </Link>
         </h3>
         {vs && <p className="mt-1 truncate text-xs text-ink-500">{vs}</p>}
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <RatingChip rating={p.rating} count={p.ratingCount} />
           {p.assured && <AssuredMark />}
         </div>
         <PriceRow price={offer.price} mrp={offer.mrp} className="mt-1.5" />
-        {deal ? (
-          <p className="mt-1 text-xs font-medium text-accent-800">
-            <DealTimer endsAt={deal.endsAt} compact />
-          </p>
-        ) : null}
         {available ? (
           <p className="mt-1 flex items-start gap-1.5 text-xs leading-snug text-ink-700">
             <Truck size={14} strokeWidth={1.8} className="shrink-0 text-ink-500" aria-hidden="true" />

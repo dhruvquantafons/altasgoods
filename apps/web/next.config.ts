@@ -14,6 +14,9 @@ import type { NextConfig } from "next";
  * <base> rewriting, no cross-origin form posts, and scripts only from this
  * origin. Payments widen this on their own route alone (see below).
  */
+// React's development build uses eval for its debugging tools; production never does
+const DEV_EVAL = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+
 const CSP = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -21,7 +24,7 @@ const CSP = [
   "frame-ancestors 'none'",
   "frame-src 'none'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${DEV_EVAL}`,
   "style-src 'self' 'unsafe-inline'",
   // uploaded product images are served same-origin from /media; data: and blob: cover inline previews
   "img-src 'self' data: blob:",
@@ -42,7 +45,7 @@ const CHECKOUT_CSP = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `script-src 'self' 'unsafe-inline' ${RAZORPAY}`,
+  `script-src 'self' 'unsafe-inline'${DEV_EVAL} ${RAZORPAY}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https:`,
   `font-src 'self' data: ${RAZORPAY}`,

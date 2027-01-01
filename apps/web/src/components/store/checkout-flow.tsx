@@ -79,6 +79,8 @@ export function CheckoutFlow({
 
   const address = addresses.find((a) => a.id === addressId) ?? addresses[0];
   const { info, loading: checkingPin } = usePincodeInfo(address?.pincode);
+  // the address step cannot finish without a saved address the store delivers to
+  const addressBlocked = address ? checkingPin || (!!info && !info.serviceable) : adding;
   const localTotals = computeTotals(lines, catalog, { couponCode: cart.coupon, coupons, method, rules });
 
   // The API prices the order; its quote is the authority for every amount shown.
@@ -183,10 +185,13 @@ export function CheckoutFlow({
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   };
 
+  const confirmAddress = () => (address ? next() : setAdding(true));
+  const addressLabel = address ? "Deliver to this address" : "Add delivery address";
+
   const ctaLabel =
     step < 4
       ? step === 1
-        ? "Deliver to this address"
+        ? addressLabel
         : step === 2
           ? "Continue"
           : "Continue to payment"
@@ -220,7 +225,7 @@ export function CheckoutFlow({
             title="Signed in"
             done
             icon={UserRound}
-            summary={`${customer.name}, ${customer.phone}`}
+            summary={[customer.name, customer.phone].filter(Boolean).join(", ")}
             action={
               <Link href="/login?next=/checkout" className="text-[13px] font-semibold text-brand-700 hover:underline">
                 Change
@@ -255,7 +260,7 @@ export function CheckoutFlow({
                       <span className="min-w-0 flex-1 text-sm">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-ink-900">{a.name}</span>
-                          <span className="rounded bg-ink-100 px-1.5 py-px text-[10px] font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
+                          <span className="rounded bg-ink-100 px-1.5 py-px text-xs font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
                           {a.isDefault && <span className="text-xs text-ink-500">Default</span>}
                         </span>
                         <span className="mt-1 block text-ink-700">
@@ -296,6 +301,8 @@ export function CheckoutFlow({
                 name={customer.name}
                 phone={customer.phone}
               />
+            ) : !address ? (
+              <p className="text-sm text-ink-600">Add the address this order should go to.</p>
             ) : (
               <button
                 type="button"
@@ -308,11 +315,11 @@ export function CheckoutFlow({
             <StepActions>
               <button
                 type="button"
-                disabled={checkingPin || (!!info && !info.serviceable)}
-                onClick={next}
+                disabled={addressBlocked}
+                onClick={confirmAddress}
                 className="h-11 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 disabled:bg-brand-300"
               >
-                Deliver to this address
+                {addressLabel}
               </button>
             </StepActions>
           </StepCard>
@@ -394,7 +401,7 @@ export function CheckoutFlow({
             icon={Building2}
             done={step > 3}
             active={step === 3}
-            summary={step > 3 ? `${totals.itemCount} items, ${formatINR(totals.total)}` : undefined}
+            summary={step > 3 ? `${totals.itemCount} item${totals.itemCount === 1 ? "" : "s"}, ${formatINR(totals.total)}` : undefined}
             action={step > 3 ? <EditButton onClick={() => setStep(3)} /> : null}
           >
             <ul className="divide-y divide-line rounded-xl border border-line">
@@ -409,7 +416,7 @@ export function CheckoutFlow({
                       {l.line.variant ? `${l.line.variant}, ` : ""}Qty {l.line.qty}
                     </p>
                     <p className="mt-1 text-xs text-ink-600">
-                      {l.offer.returnWindowDays ? `${l.offer.returnWindowDays} day return policy` : "Not returnable, damage covered"}
+                      {l.offer.returnPolicy}
                       {l.offer.assured && (
                         <span className="ml-2 inline-flex items-center gap-0.5 font-medium text-brand-700">
                           <BadgeCheck size={12} aria-hidden="true" /> Assured
@@ -513,8 +520,8 @@ export function CheckoutFlow({
         </div>
         <button
           type="button"
-          disabled={placing || (step === 1 && (checkingPin || (!!info && !info.serviceable)))}
-          onClick={step === 4 ? place : next}
+          disabled={placing || (step === 1 && addressBlocked)}
+          onClick={step === 4 ? place : step === 1 ? confirmAddress : next}
           className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white disabled:bg-brand-400"
         >
           {placing && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
@@ -621,7 +628,6 @@ function PayOption({
   );
 }
 
-/** Saves the address; resolves to an error message, or null once saved. */
 /** Whether the store delivers to an address's pincode, asked of the API. */
 function AddressReach({ pincode }: { pincode: string }) {
   const { info, loading } = usePincodeInfo(pincode);
@@ -636,6 +642,7 @@ function AddressReach({ pincode }: { pincode: string }) {
   );
 }
 
+/** `onSave` resolves to an error message, or null once saved. */
 function AddressForm({
   onSave,
   onCancel,

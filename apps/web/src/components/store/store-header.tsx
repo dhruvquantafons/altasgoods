@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { HelpCircle, Package, Smartphone } from "lucide-react";
+import { HelpCircle, Package } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { AccountMenu, CartButton, DeliverTo, MobileNav, SearchBox, SearchBoxFallback, WishlistLink, type StaffLink } from "./header-client";
 import { MegaMenu } from "./mega-menu";
@@ -31,15 +31,10 @@ export function StoreHeader({
         <div className={`${STORE_CONTAINER} flex h-9 items-center justify-between`}>
           <DeliverTo addresses={addresses} name={customer.firstName} />
           <nav aria-label="Utility" className="flex items-center gap-1 text-[13px] text-ink-600">
-            {[
-              { href: "/help", label: "Help", icon: HelpCircle },
-              { href: "#app-download", label: "Download app", icon: Smartphone },
-            ].map((l) => (
-              <Link key={l.label} href={l.href} className="flex h-7 items-center gap-1.5 rounded-md px-2 transition-colors hover:bg-ink-100 hover:text-ink-900">
-                <l.icon size={14} strokeWidth={1.9} aria-hidden="true" />
-                {l.label}
-              </Link>
-            ))}
+            <Link href="/help" className="flex h-7 items-center gap-1.5 rounded-md px-2 transition-colors hover:bg-ink-100 hover:text-ink-900">
+              <HelpCircle size={14} strokeWidth={1.9} aria-hidden="true" />
+              Help
+            </Link>
           </nav>
         </div>
       </div>

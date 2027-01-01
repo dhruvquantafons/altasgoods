@@ -54,7 +54,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             )}
             {children}
           </main>
-          <StoreFooter company={settings.company} grievance={settings.grievance} />
+          <StoreFooter company={settings.company} grievance={settings.grievance} codEnabled={settings.cod.enabled} />
         </div>
       </CartProvider>
     </StoreSettingsProvider>

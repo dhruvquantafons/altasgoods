@@ -55,7 +55,7 @@ export function PolicyArticle({ policy }: { policy: StorePolicy }) {
 export function PolicyNav({ active, policies }: { active: string; policies: StorePolicyCard[] }) {
   return (
     <nav aria-label="Policies" className="flex flex-col gap-0.5">
-      <p className="mb-2 px-3 text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase">Policies</p>
+      <p className="mb-2 px-3 text-xs font-semibold tracking-[0.06em] text-ink-400 uppercase">Policies</p>
       {policies.map((p) => (
         <Link
           key={p.slug}

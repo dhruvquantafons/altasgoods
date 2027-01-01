@@ -9,7 +9,6 @@ export const IST = "Asia/Kolkata";
 export const ORDER_CUTOFF_HOUR = 14;
 
 const promiseFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: IST });
-const longFmt = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: IST });
 const timeFmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: IST });
 const dayMonthFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: IST });
 const dayMonthYearFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: IST });
@@ -17,10 +16,6 @@ const dayMonthYearFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month
 /** "Sat, 3 Oct" for delivery promises. */
 export function formatPromise(d: Date | string | number) {
   return promiseFmt.format(new Date(d));
-}
-/** "Saturday, 3 October" */
-export function formatPromiseLong(d: Date | string | number) {
-  return longFmt.format(new Date(d));
 }
 /** "11:59 pm" */
 export function formatTime(d: Date | string | number) {

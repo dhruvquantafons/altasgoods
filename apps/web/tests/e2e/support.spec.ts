@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { apiAs, apiSession, ACCOUNTS, signedIn, watchErrors } from "./support";
+import { apiAs, apiSession, ACCOUNTS, paidOrder, signedIn, watchErrors } from "./support";
 
 /** Care Desk changes are saved: everything an agent does survives a reload. */
 
@@ -8,12 +8,12 @@ const S = "/v1/support";
 
 async function freshTicket() {
   const customer = apiAs(await apiSession(ACCOUNTS.shopper));
-  const orders = await customer.get<{ items: { id: string; paymentStatus: string }[] }>("/v1/me/orders?pageSize=50");
-  const paid = orders.items.find((o) => o.paymentStatus === "CAPTURED" || o.paymentStatus === "PARTIALLY_REFUNDED") ?? orders.items[0]!;
+  // its own order: the other tests refund theirs, and a refunded order has nothing left to refund
+  const { orderId } = await paidOrder(customer, "speaker-boom");
   const t = await customer.post<{ id: string }>("/v1/me/support/tickets", {
     subject: "Speaker crackles at high volume",
     category: "Product quality",
-    orderId: paid.id,
+    orderId,
     body: "The left speaker crackles above half volume.",
     channel: "CHAT",
   });
