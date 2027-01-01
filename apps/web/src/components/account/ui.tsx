@@ -76,7 +76,7 @@ export function ProductRail({ children, className }: { children: ReactNode; clas
   return (
     <div
       className={cn(
-        "-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-1 scrollbar-none sm:-mx-6 sm:px-6",
+        "relative -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-1 scrollbar-none sm:-mx-6 sm:px-6",
         "[&>*]:w-[42%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-[28%] md:[&>*]:w-[22%] xl:grid xl:grid-cols-6 xl:overflow-visible xl:[&>*]:w-auto",
         className,
       )}
@@ -137,7 +137,7 @@ export function StepList({ items, className }: { items: { label: string; at?: st
           <span
             className={cn(
               "relative mt-0.5 flex size-[19px] shrink-0 items-center justify-center rounded-full",
-              it.done ? (i === lastDone ? "bg-brand-600 text-white ring-4 ring-brand-50" : "bg-brand-100 text-brand-700") : "border border-dashed border-ink-300 bg-white",
+              it.done ? (i === lastDone ? "bg-brand-600 text-white ring-4 ring-brand-50" : "bg-brand-100 text-brand-700") : "border border-dashed border-ink-300 bg-surface",
             )}
             aria-hidden="true"
           >

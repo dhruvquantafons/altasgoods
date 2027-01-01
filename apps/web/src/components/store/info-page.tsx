@@ -24,7 +24,7 @@ export function InfoHero({
   className?: string;
 }) {
   return (
-    <div className={cn("border-b border-line bg-gradient-to-b from-brand-50/70 to-white", className)}>
+    <div className={cn("border-b border-line", className)}>
       <div className={cn(STORE_CONTAINER, "py-10 lg:py-14")}>
         {crumbs && <Breadcrumbs items={crumbs} className="mb-5" />}
         {eyebrow && <p className="text-sm font-semibold text-brand-700">{eyebrow}</p>}
@@ -76,7 +76,7 @@ export function PolicyNav({ active, policies }: { active: string; policies: Stor
 /** Card linking to another policy. */
 export function PolicyCard({ policy, className }: { policy: StorePolicyCard; className?: string }) {
   return (
-    <Link href={`/policies/${policy.slug}`} className={cn("group flex flex-col rounded-2xl border border-line bg-white p-5 transition-shadow hover:shadow-raised", className)}>
+    <Link href={`/policies/${policy.slug}`} className={cn("group flex flex-col rounded-2xl border border-line bg-surface p-5 transition-shadow hover:shadow-raised", className)}>
       <p className="text-[15px] font-semibold text-ink-900 group-hover:text-brand-700">{policy.title}</p>
       <p className="mt-1 flex-1 text-sm leading-relaxed text-ink-500">{policy.summary}</p>
       <p className="mt-4 flex items-center justify-between text-xs text-ink-400">
@@ -96,10 +96,10 @@ export function HelpBand({ title = "Still need help?", body = "Our team is here 
         <p className="mt-1 text-sm text-brand-100">{body}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link href="/account/support" className="inline-flex h-10 items-center rounded-lg bg-white px-4 text-sm font-medium text-ink-900 hover:bg-brand-50">
+        <Link href="/account/support" className="inline-flex h-10 items-center rounded-lg bg-surface px-4 text-sm font-medium text-ink-900 hover:bg-brand-50">
           Get help with an order
         </Link>
-        <Link href="/contact" className="inline-flex h-10 items-center rounded-lg border border-white/25 px-4 text-sm font-medium text-white hover:bg-white/10">
+        <Link href="/contact" className="inline-flex h-10 items-center rounded-lg border border-white/25 px-4 text-sm font-medium text-white hover:bg-veil/10">
           Contact us
         </Link>
       </div>

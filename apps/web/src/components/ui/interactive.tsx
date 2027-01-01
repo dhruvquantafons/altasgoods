@@ -54,7 +54,7 @@ export function Modal({
           aria-modal="true"
           tabIndex={-1}
           className={cn(
-            "flex w-full flex-col bg-white shadow-pop outline-none animate-fade-in",
+            "flex w-full flex-col bg-surface shadow-pop outline-none animate-fade-in",
             width,
             side === "right" ? "h-full" : "max-h-[90vh] rounded-2xl",
           )}
@@ -117,7 +117,7 @@ export function Switch({
         on ? "bg-brand-600" : "bg-ink-200",
       )}
     >
-      <span className={cn("inline-block size-4 rounded-full bg-white shadow-xs transition-transform", on ? "translate-x-[18px]" : "translate-x-0.5")} />
+      <span className={cn("inline-block size-4 rounded-full bg-veil shadow-xs transition-transform", on ? "translate-x-[18px]" : "translate-x-0.5")} />
     </button>
   );
   if (!label) return btn;
@@ -172,7 +172,7 @@ export function Popover({
       {open && (
         <div
           className={cn(
-            "absolute top-full z-40 mt-2 min-w-56 rounded-xl border border-line bg-white p-1.5 shadow-pop animate-fade-in",
+            "absolute top-full z-40 mt-2 min-w-56 rounded-xl border border-line bg-surface p-1.5 shadow-pop animate-fade-in",
             align === "end" ? "right-0" : "left-0",
             className,
           )}

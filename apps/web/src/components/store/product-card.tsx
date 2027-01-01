@@ -61,15 +61,15 @@ export function ProductCard({
   const vs = variantSummary(p);
 
   return (
-    <article className={cn("group relative flex flex-col", className)}>
-      <div className="relative aspect-square overflow-hidden rounded-xl bg-ink-50">
+    <article className={cn("group lit flex flex-col rounded-[20px] border border-line bg-surface p-2 sm:p-2.5", className)}>
+      <div className="relative aspect-square overflow-hidden rounded-[13px] bg-ink-50">
         <Image
           src={p.image}
           alt={p.title}
           fill
           sizes={sizes}
           loading={priority ? "eager" : undefined}
-          className={cn("object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]", !available && "opacity-60 grayscale-[30%]")}
+          className={cn("object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]", !available && "opacity-60 grayscale-[30%]")}
         />
         {badge && (
           <span className={cn("absolute top-2.5 left-2.5 rounded-md px-2 py-0.5 text-xs font-semibold tracking-wide", badge.className)}>{badge.label}</span>
@@ -80,10 +80,10 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="mt-3 flex flex-1 flex-col px-0.5">
+      <div className="mt-3 flex flex-1 flex-col px-1 pb-1.5">
         <p className="truncate text-[13px] font-semibold text-ink-900">{brand}</p>
         <h3 className="mt-0.5 text-sm leading-5 font-normal text-ink-700">
-          <Link href={`/p/${p.slug}`} title={p.title} className="line-clamp-2 after:absolute after:inset-0 after:z-[1] after:rounded-xl hover:text-ink-900">
+          <Link href={`/p/${p.slug}`} title={p.title} className="line-clamp-2 after:absolute after:inset-0 after:z-[1] after:rounded-[20px] hover:text-ink-900">
             {p.title}
           </Link>
         </h3>

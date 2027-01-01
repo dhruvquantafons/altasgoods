@@ -103,7 +103,7 @@ export function AccountSidebar({ name, memberSince, counts }: AccountNavProps) {
                           <span
                             className={cn(
                               "min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums",
-                              active ? "bg-white text-brand-700" : "bg-ink-100 text-ink-600",
+                              active ? "bg-surface text-brand-700" : "bg-ink-100 text-ink-600",
                             )}
                           >
                             {count}
@@ -133,7 +133,7 @@ export function AccountMobileNav({ counts }: Pick<AccountNavProps, "counts">) {
   }, [pathname]);
   return (
     <nav aria-label="Your account" className="relative -mx-4 mb-6 sm:-mx-6 lg:hidden">
-      <div ref={ref} className="flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:px-6">
+      <div ref={ref} className="flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] scrollbar-none sm:px-6">
         {flat.map((it) => {
           const active = isActive(it.href);
           const count = it.count ? counts[it.count] : undefined;
@@ -149,12 +149,11 @@ export function AccountMobileNav({ counts }: Pick<AccountNavProps, "counts">) {
             >
               <it.icon size={15} strokeWidth={1.9} aria-hidden="true" />
               {it.short}
-              {count ? <span className={cn("text-[11px] font-semibold tabular-nums", active ? "text-ink-300" : "text-ink-400")}>{count}</span> : null}
+              {count ? <span className={cn("text-[11px] font-semibold tabular-nums", active ? "text-white/75" : "text-ink-400")}>{count}</span> : null}
             </Link>
           );
         })}
       </div>
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-canvas" aria-hidden="true" />
     </nav>
   );
 }

@@ -41,6 +41,25 @@ All three load the `latin-ext` subset because the rupee sign lives there.
 
 Chart categorical slots, validated for colour vision deficiency in this order: `#2358e0, #eb6834, #1baf7a, #eda100, #e87ba4, #008300, #4a3aa7, #e34948`.
 
+## Glass theme (customer store)
+
+The store, checkout, sign-in and the not-found page are dark and frosted; staff screens keep the light values above. A layout opts in with `data-theme="glass"`, and the block `:root:has([data-theme="glass"])` in `globals.css` redefines the same tokens, so components keep using the same class names.
+
+| Piece | Use |
+|---|---|
+| `bg-surface` | Cards. A veil of white in the store, plain white for staff |
+| `bg-white` | Something that must hide what is behind it. Solid navy in the store |
+| `bg-veil`, `ring-backdrop` | White in every theme; the page colour behind a ring |
+| `glass`, `glass-bar` | Floating panels; bars that contain menus (the frost sits on a pseudo element) |
+| `lit` | Cards that lift on hover and catch light at the pointer |
+| `dock` | The category row that magnifies like the macOS Dock |
+| `ribbon` | The blue to marigold light in the hero and behind pages |
+| `data-reveal`, `data-reveal="each"`, `data-drift` | Scroll motion, run by `StoreMotion` in the store layout |
+| `SelectMenu` | Mounted once per layout; shows the glass list for every `<select>` in the store. Keep using `Select` or a plain `<select>` |
+| `glass:` variant | A one-off difference for the store only |
+
+Text and solid fills have their own tokens (`--text-color-*`, `--background-color-*`) because the theme lightens `text-brand-700` but keeps `bg-brand-700` dark. Under `prefers-reduced-motion` nothing rises, drifts or loops.
+
 ## Shape and elevation
 
 | Token | Value |

@@ -28,7 +28,7 @@ export function PriceDetails({
   const payable = Math.max(0, totals.total - extraOff);
   const savings = totals.savings + extraOff;
   return (
-    <section aria-label="Price details" className={cn("rounded-2xl border border-line bg-white", className)}>
+    <section aria-label="Price details" className={cn("rounded-2xl border border-line bg-surface", className)}>
       <h2 className="border-b border-line px-5 py-3.5 text-xs font-semibold tracking-wider text-ink-500 uppercase">Price details</h2>
       <dl className="flex flex-col gap-3 px-5 py-4 text-sm">
         <Row label={`Price (${totals.itemCount} item${totals.itemCount === 1 ? "" : "s"})`} value={formatINR(totals.mrpTotal)} hint="Sum of M.R.P." />

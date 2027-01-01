@@ -50,7 +50,7 @@ export function SaleCountdown({ endsAt, tone = "dark", size = "lg" }: { endsAt: 
           className={cn(
             "flex flex-col items-center justify-center rounded-xl tabular-nums",
             size === "lg" ? "min-w-16 px-3 py-2.5" : "min-w-12 px-2 py-1.5",
-            tone === "dark" ? "bg-white/10 text-white ring-1 ring-white/15" : "bg-white text-ink-900 ring-1 ring-line",
+            tone === "dark" ? "bg-veil/10 text-white ring-1 ring-white/15" : "bg-surface text-ink-900 ring-1 ring-line",
           )}
         >
           <span className={cn("font-display leading-none font-semibold", size === "lg" ? "text-[26px]" : "text-lg")}>{pad(Math.max(0, p.v))}</span>

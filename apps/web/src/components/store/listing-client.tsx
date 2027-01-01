@@ -24,7 +24,7 @@ export function SortSelect({ options, value, className }: { options: { key: stri
             const o = options.find((x) => x.key === e.target.value);
             if (o) router.push(o.href, { scroll: false });
           }}
-          className="h-9 cursor-pointer appearance-none rounded-lg border border-line-strong bg-white pr-8 pl-8 text-[13px] font-medium text-ink-800 shadow-xs hover:border-ink-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
+          className="h-9 cursor-pointer appearance-none rounded-lg border border-line-strong bg-surface pr-8 pl-8 text-[13px] font-medium text-ink-800 shadow-xs transition-colors duration-200 hover:border-ink-400 hover:bg-ink-100 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
         >
           {options.map((o) => (
             <option key={o.key} value={o.key}>
@@ -67,7 +67,7 @@ export function FilterSheet({ children, activeCount, resultCount, stateKey, clea
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 text-[13px] font-medium text-ink-800 shadow-xs lg:hidden"
+        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-800 shadow-xs lg:hidden"
       >
         <SlidersHorizontal size={15} aria-hidden="true" />
         Filters
@@ -76,7 +76,7 @@ export function FilterSheet({ children, activeCount, resultCount, stateKey, clea
       {open && (
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
           <div className="absolute inset-0 bg-ink-950/40 animate-fade-in" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-2xl bg-white shadow-pop animate-fade-in">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-2xl bg-surface shadow-pop animate-fade-in">
             <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
               <p className="font-display text-base font-semibold text-ink-900">Filters</p>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close filters" className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100">

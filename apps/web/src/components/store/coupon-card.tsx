@@ -11,7 +11,7 @@ export function CouponCard({ coupon: c }: { coupon: CouponLite }) {
   const { coupon, applyCoupon, notify } = useCart();
   const on = coupon === c.code;
   return (
-    <div className={cn("relative flex overflow-hidden rounded-2xl border bg-white", on ? "border-success-500/50" : "border-line")}>
+    <div className={cn("relative flex overflow-hidden rounded-2xl border bg-surface", on ? "border-success-500/50" : "border-line")}>
       <div className={cn("flex w-24 shrink-0 flex-col items-center justify-center px-2 text-center", on ? "bg-success-50 text-success-700" : "bg-accent-50 text-accent-900")}>
         <span className="font-display text-xl leading-none font-semibold">{c.type === "percent" ? `${c.value}%` : formatINR(c.value)}</span>
         <span className="mt-1 text-xs font-semibold tracking-wide uppercase">off</span>

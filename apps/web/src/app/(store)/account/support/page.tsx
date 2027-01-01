@@ -106,7 +106,7 @@ export default async function SupportPage(props: PageProps<"/account/support">) 
                           <Link
                             key={q}
                             href={q === "Return or replace" ? `/account/orders/${o.id}/return` : q === "Cancel an item" || q === "Where is my order?" ? `/account/orders/${o.id}` : `/account/support?order=${o.id}&chat=1`}
-                            className="inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[12.5px] font-medium text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+                            className="inline-flex h-8 items-center rounded-full border border-line bg-surface px-3 text-[12.5px] font-medium text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
                           >
                             {q}
                           </Link>
@@ -191,7 +191,7 @@ export default async function SupportPage(props: PageProps<"/account/support">) 
               <p className="mt-1.5 text-sm text-brand-100">Average wait right now is under a minute.</p>
               <div className="mt-4 flex flex-col gap-2">
                 <ChatButton orderLabel={focus?.id} firstName={firstName} conversation={chat} variant="secondary" className="w-full" />
-                {user?.phone && callBackAvailable(company) && <CallBackButton phone={formatPhone(user.phone)} className="w-full text-white hover:bg-white/10" />}
+                {user?.phone && callBackAvailable(company) && <CallBackButton phone={formatPhone(user.phone)} className="w-full text-white hover:bg-veil/10" />}
                 {user?.phone && !callBackAvailable(company) && (
                   <p className="flex flex-wrap items-center justify-center gap-2 text-xs text-brand-100">
                     Call backs: <Placeholder>{PLACEHOLDER_TEXT}</Placeholder>

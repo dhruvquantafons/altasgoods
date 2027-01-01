@@ -130,7 +130,7 @@ export function Price({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-white px-1 font-sans text-[11px] font-medium text-ink-500">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-surface px-1 font-sans text-[11px] font-medium text-ink-500">
       {children}
     </kbd>
   );
@@ -160,8 +160,8 @@ export function Stepper({ steps, current, className }: { steps: Step[]; current:
             )}
             <span
               className={cn(
-                "relative z-10 flex size-7 items-center justify-center rounded-full text-xs font-semibold ring-4 ring-white",
-                done ? "bg-brand-600 text-white" : active ? "bg-white text-brand-700 ring-brand-100 border-2 border-brand-600" : "bg-ink-100 text-ink-500",
+                "relative z-10 flex size-7 items-center justify-center rounded-full text-xs font-semibold ring-4 ring-backdrop glass:ring-transparent",
+                done ? "bg-brand-600 text-white" : active ? "bg-white text-brand-700 ring-brand-100 border-2 border-brand-600" : "bg-ink-100 text-ink-500 glass:bg-white",
               )}
             >
               {done ? <Check size={14} strokeWidth={2.6} aria-hidden="true" /> : i + 1}
@@ -194,7 +194,7 @@ export function Timeline({ items, className }: { items: TimelineItem[]; classNam
           {i < items.length - 1 && <span className="absolute top-5 left-[7px] h-full w-px bg-line-strong" aria-hidden="true" />}
           <span
             className={cn(
-              "relative mt-1 size-[15px] shrink-0 rounded-full border-[3px] border-white ring-1",
+              "relative mt-1 size-[15px] shrink-0 rounded-full border-[3px] border-white ring-1 glass:border-[#1b2338]",
               it.done === false ? "bg-white ring-line-strong" : it.tone ? `${barTone[it.tone]} ring-transparent` : "bg-brand-600 ring-transparent",
             )}
             aria-hidden="true"

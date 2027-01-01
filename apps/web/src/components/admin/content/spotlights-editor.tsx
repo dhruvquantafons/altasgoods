@@ -91,7 +91,7 @@ function SpotlightEditor({ item, readOnly, onClose, onSaved }: { item?: ContentS
         <Field label="Brand name" htmlFor="sp-brand" required error={errors.brand}>
           <Input id="sp-brand" value={brand} onChange={(e) => setBrand(e.target.value)} />
         </Field>
-        <Field label="Card colour" htmlFor="sp-tone" error={errors.tone} hint="Background of the card">
+        <Field label="Card colour" htmlFor="sp-tone" error={errors.tone} hint="Tints the glass card">
           <div className="flex items-center gap-2">
             <input id="sp-tone" type="color" value={tone} onChange={(e) => setTone(e.target.value)} className="h-10 w-12 cursor-pointer rounded-lg border border-line-strong bg-white p-1" />
             <Input value={tone} onChange={(e) => setTone(e.target.value)} aria-label="Card colour code" className="flex-1" />

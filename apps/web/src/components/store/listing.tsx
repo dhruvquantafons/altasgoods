@@ -212,10 +212,10 @@ function Option({ href, active, label, count, type = "checkbox" }: { href: strin
         className={cn(
           "flex size-4 shrink-0 items-center justify-center border transition-colors",
           type === "radio" ? "rounded-full" : "rounded",
-          active ? "border-brand-600 bg-brand-600 text-white" : "border-line-strong bg-white",
+          active ? "border-brand-600 bg-brand-600 text-white" : "border-line-strong bg-surface",
         )}
       >
-        {active && (type === "radio" ? <span className="size-1.5 rounded-full bg-white" /> : <Check size={11} strokeWidth={3} />)}
+        {active && (type === "radio" ? <span className="size-1.5 rounded-full bg-surface" /> : <Check size={11} strokeWidth={3} />)}
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {active && <span className="sr-only">(selected)</span>}
@@ -339,7 +339,7 @@ function FilterPanel({ base, f, basePath, mode }: { base: Product[]; f: Filters;
             Max
             <input name="max" inputMode="numeric" defaultValue={f.max} placeholder="Any" className="h-9 w-full rounded-lg border border-line-strong px-2.5 text-sm text-ink-900 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none" />
           </label>
-          <button type="submit" className="h-9 shrink-0 rounded-lg border border-line-strong bg-white px-3 text-[13px] font-medium text-ink-800 hover:bg-ink-50">
+          <button type="submit" className="h-9 shrink-0 rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-800 hover:bg-ink-50">
             Go
           </button>
         </Form>
@@ -502,7 +502,7 @@ export function ListingView({
                   key={`${c.label}|${c.href}`}
                   href={c.href}
                   scroll={false}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-white pr-2 pl-3 text-[13px] font-medium text-ink-800 transition-colors hover:border-ink-400"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface pr-2 pl-3 text-[13px] font-medium text-ink-800 transition-colors hover:border-ink-400"
                 >
                   {c.label}
                   <X size={14} className="text-ink-500" aria-hidden="true" />
@@ -516,7 +516,7 @@ export function ListingView({
           )}
 
           {pageItems.length ? (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4 xl:grid-cols-4" data-reveal="each">
               {pageItems.map((p, i) => (
                 <li key={p.id} className="flex">
                   <ProductCard
@@ -549,7 +549,7 @@ export function ListingView({
               <h2 id="popular-heading" className="mb-5 text-xl font-semibold tracking-tight text-ink-900">
                 Popular right now
               </h2>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
+              <ul className="grid grid-cols-2 gap-3 *:*:h-full sm:grid-cols-3 lg:grid-cols-6">
                 {popular.map((p) => (
                   <li key={p.id}>
                     <ProductCard product={p} sizes="(min-width: 1024px) 16vw, (min-width: 640px) 30vw, 46vw" />

@@ -172,7 +172,7 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
               aria-current={n === page ? "page" : undefined}
               className={cn(
                 "inline-flex size-9 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors",
-                n === page ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-white hover:text-ink-900",
+                n === page ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-surface hover:text-ink-900",
               )}
             >
               {n}

@@ -94,7 +94,7 @@ export default async function AccountOverviewPage() {
                         <div className="relative shrink-0">
                           <ProductImage src={first.image} alt="" size={60} rounded="lg" />
                           {o.items.length > 1 && (
-                            <span className="absolute -right-1.5 -bottom-1.5 rounded-full border-2 border-white bg-ink-900 px-1.5 text-[10px] leading-4 font-semibold text-white">
+                            <span className="absolute -right-1.5 -bottom-1.5 rounded-full border-2 border-backdrop bg-ink-900 px-1.5 text-[10px] leading-4 font-semibold text-white">
                               +{o.items.length - 1}
                             </span>
                           )}

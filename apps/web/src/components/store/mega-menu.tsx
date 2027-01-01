@@ -84,7 +84,8 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
         </button>
         <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden="true" />
         <div className="relative min-w-0 flex-1">
-          <ul className="flex items-center gap-0.5 overflow-x-auto pr-6 scrollbar-none">
+          {/* the faded edge hints at more categories when the row scrolls (narrow desktops) */}
+          <ul className="flex items-center gap-0.5 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] scrollbar-none">
             {categories.map((c) => (
               <li key={c.slug} className="shrink-0">
                 <Link
@@ -104,8 +105,6 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
               </li>
             ))}
           </ul>
-          {/* fade edge hints at more categories when the row scrolls (narrow desktops) */}
-          <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent" aria-hidden="true" />
         </div>
         <Link
           href="/deals"
@@ -119,7 +118,7 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
       {open && cat && (
         <div
           id="mega-menu-panel"
-          className="absolute inset-x-0 top-full z-40 -mt-px overflow-hidden rounded-b-2xl border border-line bg-white shadow-pop animate-fade-in"
+          className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-[22px] border border-line bg-surface shadow-pop animate-fade-in"
           onMouseEnter={stay}
         >
           <div className="grid grid-cols-[15rem_1fr]">
@@ -134,7 +133,7 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
                     aria-current={active === c.slug ? "true" : undefined}
                     className={cn(
                       "flex w-full items-center gap-3 px-5 py-2 text-left text-[13px] font-medium transition-colors",
-                      active === c.slug ? "bg-white text-brand-700 shadow-[inset_2px_0_0_var(--color-brand-600)]" : "text-ink-700 hover:text-ink-900",
+                      active === c.slug ? "bg-surface text-brand-700 shadow-[inset_2px_0_0_var(--color-brand-600)]" : "text-ink-700 hover:text-ink-900",
                     )}
                   >
                     <NamedIcon name={c.icon} size={16} className={active === c.slug ? "text-brand-600" : "text-ink-400"} />

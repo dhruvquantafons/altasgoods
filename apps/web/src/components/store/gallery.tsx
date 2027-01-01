@@ -74,7 +74,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
               onMouseEnter={() => setIndex(i)}
               className={cn(
                 "relative size-16 shrink-0 overflow-hidden rounded-xl bg-ink-50 transition-shadow lg:size-[72px]",
-                i === index ? "ring-2 ring-ink-900 ring-offset-2" : "ring-1 ring-line hover:ring-ink-300",
+                i === index ? "ring-2 ring-ink-900 ring-offset-2 ring-offset-backdrop" : "ring-1 ring-line hover:ring-ink-300",
               )}
             >
               <Image src={t.src} alt="" fill sizes="80px" loading="eager" className="object-cover" style={viewStyle(t)} />
@@ -130,7 +130,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
       {/* portalled to the body: the sticky gallery column would otherwise trap it under the buy box */}
       {viewer &&
         createPortal(
-        <div className="fixed inset-0 z-[80] flex flex-col bg-white animate-fade-in" role="dialog" aria-modal="true" aria-label="Image viewer">
+        <div className="fixed inset-0 z-[80] flex flex-col bg-surface animate-fade-in" role="dialog" aria-modal="true" aria-label="Image viewer">
           <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
             <p className="text-sm font-medium text-ink-700 tabular-nums">
               Image {index + 1} of {views.length}
@@ -150,7 +150,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
               type="button"
               onClick={() => setIndex((i) => (i - 1 + views.length) % views.length)}
               aria-label="Previous image"
-              className="absolute left-4 flex size-11 items-center justify-center rounded-full bg-white shadow-raised hover:bg-ink-50"
+              className="absolute left-4 flex size-11 items-center justify-center rounded-full bg-surface shadow-raised hover:bg-ink-50"
             >
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
@@ -158,7 +158,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
               type="button"
               onClick={() => setIndex((i) => (i + 1) % views.length)}
               aria-label="Next image"
-              className="absolute right-4 flex size-11 items-center justify-center rounded-full bg-white shadow-raised hover:bg-ink-50"
+              className="absolute right-4 flex size-11 items-center justify-center rounded-full bg-surface shadow-raised hover:bg-ink-50"
             >
               <ChevronRight size={20} aria-hidden="true" />
             </button>
@@ -174,7 +174,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
                 onClick={() => setIndex(i)}
                 aria-label={`Show image ${i + 1}`}
                 aria-current={i === index ? "true" : undefined}
-                className={cn("relative size-14 overflow-hidden rounded-lg bg-ink-50", i === index ? "ring-2 ring-ink-900 ring-offset-2" : "ring-1 ring-line")}
+                className={cn("relative size-14 overflow-hidden rounded-lg bg-ink-50", i === index ? "ring-2 ring-ink-900 ring-offset-2 ring-offset-backdrop" : "ring-1 ring-line")}
               >
                 <Image src={t.src} alt="" fill sizes="64px" className="object-cover" style={viewStyle(t)} />
               </button>

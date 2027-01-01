@@ -52,7 +52,7 @@ const anySet = (...values: string[]) => values.some((v) => realText(v));
 
 export function StoreFooter({ company, grievance, codEnabled }: FooterProps) {
   return (
-    <footer className="mt-auto bg-brand-950 text-brand-100">
+    <footer className="mt-auto border-t border-line bg-ink-950/60 text-brand-100">
       <div className={`${STORE_CONTAINER} grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-[1.3fr_repeat(3,1fr)]`}>
         <div className="col-span-2 max-w-sm lg:col-span-1">
           <Logo inverted />
@@ -62,7 +62,7 @@ export function StoreFooter({ company, grievance, codEnabled }: FooterProps) {
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <p className="text-xs font-semibold tracking-wider text-brand-300 uppercase">{col.title}</p>
+            <p className="text-sm font-semibold text-white">{col.title}</p>
             <ul className="mt-4 flex flex-col gap-2.5">
               {col.links.map((l) => (
                 <li key={l.label}>

@@ -9,7 +9,7 @@ type Size = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm";
 const variants: Record<Variant, string> = {
   primary: "bg-brand-600 text-white shadow-xs hover:bg-brand-700 active:bg-brand-800 disabled:bg-brand-300",
   dark: "bg-ink-900 text-white shadow-xs hover:bg-ink-800 active:bg-ink-950 disabled:bg-ink-400",
-  secondary: "bg-white text-ink-800 border border-line-strong shadow-xs hover:bg-ink-50 active:bg-ink-100 disabled:text-ink-400",
+  secondary: "bg-surface text-ink-800 border border-line-strong shadow-xs hover:bg-ink-50 active:bg-ink-100 disabled:text-ink-400",
   outline: "bg-transparent text-brand-700 border border-brand-200 hover:bg-brand-50 active:bg-brand-100 disabled:opacity-50",
   ghost: "bg-transparent text-ink-700 hover:bg-ink-100 active:bg-ink-200 disabled:opacity-50",
   soft: "bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200 disabled:opacity-50",

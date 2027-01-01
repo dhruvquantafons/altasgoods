@@ -61,7 +61,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
           <div className="flex min-w-0 flex-col gap-5">
             {(() => {
               const days = promiseDays(totals.deliveryDays, info, now);
@@ -153,7 +153,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
 
       {/* Mobile sticky checkout bar */}
       {!empty && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/70 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl lg:hidden">
           <div>
             <p className="text-lg font-semibold text-ink-900 tabular-nums">{formatINR(totals.total)}</p>
             {totals.savings > 0 && <p className="text-xs font-medium text-success-700">You save {formatINR(totals.savings)}</p>}
@@ -252,7 +252,7 @@ function CouponBox({ coupons, lines }: { coupons: CouponLite[]; lines: PricedLin
   };
 
   return (
-    <section aria-labelledby="coupon-heading" className="rounded-2xl border border-line bg-white p-5">
+    <section aria-labelledby="coupon-heading" className="rounded-2xl border border-line bg-surface p-5">
       <h2 id="coupon-heading" className="flex items-center gap-2 text-sm font-semibold text-ink-900">
         <Tag size={16} className="text-ink-500" aria-hidden="true" /> Coupons
       </h2>
@@ -262,7 +262,7 @@ function CouponBox({ coupons, lines }: { coupons: CouponLite[]; lines: PricedLin
             <p className="font-mono text-[13px] font-semibold text-success-700">{applied.code}</p>
             <p className="truncate text-xs text-ink-600">{applied.description}</p>
           </div>
-          <button type="button" onClick={() => cart.applyCoupon(null)} aria-label={`Remove coupon ${applied.code}`} className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-white">
+          <button type="button" onClick={() => cart.applyCoupon(null)} aria-label={`Remove coupon ${applied.code}`} className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-surface">
             <X size={16} aria-hidden="true" />
           </button>
         </div>

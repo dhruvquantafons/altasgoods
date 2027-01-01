@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, Lock, Truck, Undo2 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { StoreBackdrop } from "@/components/store/store-motion";
 import { companyLegalName } from "@/lib/legal";
+import { serverNow } from "@/lib/clock";
 import { getStoreSettings } from "@/lib/store-settings";
 
 export const metadata: Metadata = {
@@ -15,10 +17,10 @@ const TILES = ["headphones-studio", "dress-summer", "vase-ceramic", "sneakers-wh
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const legalName = companyLegalName((await getStoreSettings()).company);
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-brand-950 text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
-        <div className="pointer-events-none absolute -top-40 -right-24 size-[34rem] rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-40 -left-20 size-96 rounded-full bg-accent-400/15 blur-3xl" aria-hidden="true" />
+    <div data-theme="glass" className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+      <StoreBackdrop />
+      <aside className="relative hidden overflow-hidden border-r border-line bg-ink-950/50 text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+        <div className="ribbon pointer-events-none absolute -bottom-[14%] left-[-30%] h-[48%] w-[160%] opacity-55" aria-hidden="true" />
         <Logo inverted className="relative" />
         <div className="relative">
           <div className="grid max-w-md grid-cols-3 gap-3" aria-hidden="true">
@@ -28,7 +30,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               </span>
             ))}
           </div>
-          <h1 className="mt-14 max-w-md font-display text-4xl leading-tight font-semibold tracking-tight">Shop calmly. Pay honestly. Return easily.</h1>
+          <h1 className="mt-14 max-w-md font-display text-5xl leading-[1.05] font-medium tracking-[-0.04em]">Shop calmly. Pay honestly. Return easily.</h1>
           <ul className="mt-6 flex flex-col gap-3 text-[15px] text-brand-100">
             {[
               { icon: Truck, t: "Real delivery dates for your pincode" },
@@ -56,7 +58,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <div className="w-full max-w-[400px]">{children}</div>
         </div>
         <p className="text-center text-xs text-ink-500">
-          © 2026 {legalName ?? "AltasGoods"}.{" "}
+          © {new Date(serverNow()).getFullYear()} {legalName ?? "AltasGoods"}.{" "}
           <Link href="/policies/terms" className="hover:text-ink-800">
             Terms
           </Link>{" "}

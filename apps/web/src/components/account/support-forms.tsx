@@ -83,7 +83,7 @@ function FilePicker({ files, setFiles }: { files: File[]; setFiles: (f: File[]) 
       {files.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="inline-flex items-center gap-1 rounded-lg border border-line bg-white py-1 pr-1 pl-2 text-xs text-ink-800">
+            <li key={`${f.name}-${i}`} className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface py-1 pr-1 pl-2 text-xs text-ink-800">
               {f.name}
               <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="rounded p-0.5 text-ink-400 hover:bg-ink-100">
                 <X size={12} aria-hidden="true" />

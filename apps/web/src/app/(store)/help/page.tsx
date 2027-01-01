@@ -37,7 +37,7 @@ export default async function HelpPage(props: PageProps<"/help">) {
 
   return (
     <div className="pb-16 lg:pb-24">
-      <div className="border-b border-line bg-gradient-to-b from-brand-50/70 to-white">
+      <div className="border-b border-line">
         <div className={cn(STORE_CONTAINER, "py-10 lg:py-14")}>
           <p className="text-sm font-semibold text-brand-700">AltasGoods help centre</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink-900 lg:text-[40px]">How can we help{first ? `, ${first}` : ""}?</h1>
@@ -52,7 +52,7 @@ export default async function HelpPage(props: PageProps<"/help">) {
                 name="q"
                 defaultValue={q}
                 placeholder="Search for refunds, cancellation, COD, OTP..."
-                className="h-12 w-full rounded-xl border border-line-strong bg-white pr-4 pl-11 text-[15px] shadow-xs focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
+                className="h-12 w-full rounded-xl border border-line-strong bg-surface pr-4 pl-11 text-[15px] shadow-xs focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
               />
             </div>
             <button type="submit" className="h-12 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">

@@ -217,7 +217,7 @@ export function CheckoutFlow({
       </div>
       <Stepper steps={STEPS} current={step} className="mt-6 hidden max-w-3xl sm:flex" />
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-4">
           {/* 1. Sign in */}
           <StepCard
@@ -349,7 +349,7 @@ export function CheckoutFlow({
                       </p>
                       <div className="flex -space-x-2">
                         {totals.lines.map((l) => (
-                          <span key={l.line.key} className="relative size-9 overflow-hidden rounded-lg bg-ink-50 ring-2 ring-white">
+                          <span key={l.line.key} className="relative size-9 overflow-hidden rounded-lg bg-ink-50 ring-2 ring-backdrop">
                             <Image src={l.product.image} alt={l.product.title} fill sizes="36px" className="object-cover" />
                           </span>
                         ))}
@@ -503,7 +503,7 @@ export function CheckoutFlow({
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
           <PriceDetails totals={totals} totalLabel={step === 4 ? "Amount payable" : "Order total"} />
-          <div className="rounded-2xl border border-line bg-white p-4 text-[13px] text-ink-600">
+          <div className="rounded-2xl border border-line bg-surface p-4 text-[13px] text-ink-600">
             <p className="flex items-center gap-2 font-semibold text-ink-900">
               <ShieldCheck size={15} className="text-success-600" aria-hidden="true" /> AltasGoods Guarantee
             </p>
@@ -513,7 +513,7 @@ export function CheckoutFlow({
       </div>
 
       {/* Mobile action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/70 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl sm:hidden">
         <div>
           <p className="text-xs text-ink-500">{step === 4 ? "Amount payable" : "Order total"}</p>
           <p className="text-lg font-semibold text-ink-900 tabular-nums">{formatINR(step === 4 ? payable : totals.total)}</p>
@@ -554,7 +554,7 @@ function StepCard({
   children?: ReactNode;
 }) {
   return (
-    <section aria-label={title} className={cn("rounded-2xl border bg-white", active ? "border-line-strong shadow-raised" : "border-line")}>
+    <section aria-label={title} className={cn("rounded-2xl border bg-surface", active ? "border-line-strong shadow-raised" : "border-line")}>
       <div className="flex items-start gap-3 px-5 py-4">
         <span
           className={cn(
@@ -615,7 +615,7 @@ function PayOption({
     <div className={cn(!last && "border-b border-line", on && "bg-ink-25")}>
       <label className={cn("flex items-center gap-3 px-4 py-3.5", disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer")}>
         <input type="radio" name="pay" checked={on} disabled={disabled} onChange={() => setMethod(id)} className="size-4 shrink-0 accent-brand-600" />
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-ink-700 ring-1 ring-line">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-700 ring-1 ring-line">
           <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
