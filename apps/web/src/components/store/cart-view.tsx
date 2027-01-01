@@ -106,7 +106,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
                     href="/checkout"
                     className="hidden h-12 w-full items-center justify-center rounded-xl bg-brand-600 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700 lg:flex"
                   >
-                    Place order
+                    Proceed to checkout
                   </Link>
                   <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500">
                     <Lock size={13} aria-hidden="true" /> Safe and secure payments. Easy returns.
@@ -151,7 +151,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
 
       {children}
 
-      {/* Mobile sticky place-order bar */}
+      {/* Mobile sticky checkout bar */}
       {!empty && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur lg:hidden">
           <div>
@@ -159,7 +159,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
             {totals.savings > 0 && <p className="text-xs font-medium text-success-700">You save {formatINR(totals.savings)}</p>}
           </div>
           <Link href="/checkout" className="inline-flex h-11 items-center rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white">
-            Place order
+            Checkout
           </Link>
         </div>
       )}
@@ -187,7 +187,7 @@ function CartLineRow({ l }: { l: PricedLine }) {
             {l.line.variant && <p className="mt-1 text-[13px] text-ink-500">{l.line.variant}</p>}
             <p className={cn("mt-1 text-xs font-medium", oos ? "text-danger-700" : l.offer.stock <= 8 ? "text-warning-700" : "text-success-700")}>
               {oos ? "Out of stock" : l.offer.stock <= 8 ? `Only ${l.offer.stock} left` : "In stock"}
-              <span className="font-normal text-ink-500">, {l.offer.returnWindowDays ? `${l.offer.returnWindowDays} day returns` : "not returnable"}</span>
+              <span className="font-normal text-ink-500">, {l.offer.returnPolicy}</span>
             </p>
           </div>
           <div className="shrink-0 sm:text-right">

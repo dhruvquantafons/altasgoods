@@ -47,6 +47,8 @@ async function snapshot(page: Page) {
       scroll: [...document.querySelectorAll("*")].reduce((n, e) => n + (e.scrollLeft > 0 ? Math.round(e.scrollLeft) : 0), 0),
       inputs: [...document.querySelectorAll("input,textarea,select")].map((i) => ((i as HTMLInputElement).checked ? "1" : "0") + (i as HTMLInputElement).value).join("|"),
       focus: document.activeElement?.tagName ?? "",
+      // digits are masked in the text, so a quantity stepper shows up as its minus button becoming usable
+      disabled: [...document.querySelectorAll("button")].map((b) => (b.disabled ? "1" : "0")).join(""),
       signals: (window as unknown as { __signals: number }).__signals ?? 0,
     };
   });
@@ -54,7 +56,7 @@ async function snapshot(page: Page) {
 
 type Snap = Awaited<ReturnType<typeof snapshot>>;
 const responded = (a: Snap, b: Snap, textIsStable: boolean) =>
-  a.url !== b.url || a.dialogs !== b.dialogs || a.states !== b.states || a.labels !== b.labels || a.scroll !== b.scroll || a.inputs !== b.inputs || a.signals !== b.signals || (textIsStable && a.text !== b.text);
+  a.url !== b.url || a.dialogs !== b.dialogs || a.states !== b.states || a.labels !== b.labels || a.scroll !== b.scroll || a.inputs !== b.inputs || a.disabled !== b.disabled || a.signals !== b.signals || (textIsStable && a.text !== b.text);
 
 /** Distinct button names visible in a region, in page order. */
 async function buttonNames(page: Page, within?: string) {

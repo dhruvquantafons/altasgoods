@@ -20,7 +20,7 @@ test("a shopper adds to cart, checks out with UPI and pays", async ({ browser })
   await expect(page.getByRole("status").filter({ hasText: "Added to your cart" })).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Your cart", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Place order" }).click();
+  await page.getByRole("link", { name: "Proceed to checkout" }).click();
 
   await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
   await page.getByRole("button", { name: "Deliver to this address" }).click();

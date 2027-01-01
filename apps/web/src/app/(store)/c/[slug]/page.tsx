@@ -3,11 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListingView, parseFilters, toQuery } from "@/components/store/listing";
-import { ProductCard } from "@/components/store/product-card";
 import { Rail, RailItem } from "@/components/store/rail";
 import { SectionTitle } from "@/components/store/section";
 import { inStock, isBrowsable, PRICE_BANDS, topBrandsIn } from "@/lib/mock/store-extra";
-import { featuredOffer } from "@/components/store/product-card";
+import { featuredOffer, ProductCard } from "@/components/store/product-card";
 import { getStoreCatalog } from "@/lib/store-catalog";
 
 export async function generateMetadata(props: PageProps<"/c/[slug]">): Promise<Metadata> {
@@ -17,7 +16,7 @@ export async function generateMetadata(props: PageProps<"/c/[slug]">): Promise<M
 }
 
 const BLURB: Record<string, string> = {
-  mobiles: "5G phones, tablets and the accessories that go with them, with 7 day replacement and no cost EMI.",
+  mobiles: "5G phones, tablets and the accessories that go with them, with 7 day replacement.",
   electronics: "Laptops, audio, cameras and wearables from verified brands, backed by brand warranty.",
   fashion: "Everyday cotton, festive ethnic wear and footwear, with free 10 day exchange.",
   home: "Furniture, lighting and kitchenware from independent studios across India.",
@@ -53,7 +52,7 @@ export default async function CategoryPage(props: PageProps<"/c/[slug]">) {
         {cat.image && <Image src={cat.image} alt="" fill loading="eager" sizes="100vw" className="object-cover opacity-60" />}
         <div className="absolute inset-0 bg-gradient-to-r from-ink-950/85 via-ink-950/50 to-transparent" aria-hidden="true" />
         <div className="relative max-w-xl px-6 py-10 text-white lg:px-12 lg:py-14">
-          <p className="text-xs font-semibold tracking-wider text-white/70 uppercase">{live.length} products, {brandsHere.length} brands</p>
+          <p className="text-xs font-semibold tracking-wider text-white/70 uppercase">{live.length} product{live.length === 1 ? "" : "s"}, {brandsHere.length} brand{brandsHere.length === 1 ? "" : "s"}</p>
           <p className="mt-2 font-display text-3xl font-semibold tracking-tight lg:text-[40px] lg:leading-tight">{cat.name}</p>
           {BLURB[cat.slug] && <p className="mt-2 text-[15px] leading-relaxed text-white/80">{BLURB[cat.slug]}</p>}
         </div>
@@ -89,7 +88,7 @@ export default async function CategoryPage(props: PageProps<"/c/[slug]">) {
                   href={`${basePath}?price=${b.key}`}
                   className="flex h-full flex-col rounded-xl bg-ink-50 px-4 py-3 transition-colors hover:bg-brand-50"
                 >
-                  <span className="text-[11px] font-semibold tracking-wide text-ink-500 uppercase">Budget</span>
+                  <span className="text-xs font-semibold tracking-wide text-ink-500 uppercase">Budget</span>
                   <span className="mt-0.5 text-sm font-semibold text-ink-900">{b.label}</span>
                 </Link>
               </li>

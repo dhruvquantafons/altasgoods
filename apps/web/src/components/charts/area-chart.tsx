@@ -50,7 +50,7 @@ export function AreaChart({
   const iw = Math.max(10, width - pad.left - pad.right);
   const ih = height - pad.top - pad.bottom;
   const max = Math.max(1, ...data.flatMap((d) => series.map((s) => numeric(d[s.key]) ?? 0)));
-  const ticks = niceTicks(max, 4);
+  const ticks = niceTicks(max, 4, format !== "percent");
   const top = ticks.at(-1)!;
   const n = data.length;
   const x = (i: number) => pad.left + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw);

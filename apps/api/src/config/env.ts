@@ -185,13 +185,5 @@ export const onVercel = () => !!process.env.VERCEL;
 /** One-time codes in API responses and the dev endpoints' extras: development only, never test or production. */
 export const devToolsEnabled = () => env().NODE_ENV === "development";
 
-/**
- * Demo data is made with the payment sandbox and the simulated courier, so
- * seeding never charges a card or books a real parcel. For seed scripts only.
- */
-export function useDemoProviders() {
-  cached = { ...env(), PAYMENTS_PROVIDER: "sandbox", LOGISTICS_PROVIDER: "simulated" };
-}
-
 /** The database this process should use (tests always use the test database). */
 export const databaseUrl = () => (env().NODE_ENV === "test" ? env().TEST_DATABASE_URL : env().DATABASE_URL);

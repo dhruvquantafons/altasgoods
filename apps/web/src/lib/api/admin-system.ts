@@ -3,14 +3,12 @@ import { api, unwrap } from "./server";
 import type { paths } from "./schema";
 
 export type AdminSettings = paths["/v1/admin/settings"]["get"]["responses"][200]["content"]["application/json"];
-export type AuditList = paths["/v1/admin/audit"]["get"]["responses"][200]["content"]["application/json"];
 export type AuditQuery = NonNullable<paths["/v1/admin/audit"]["get"]["parameters"]["query"]>;
 
 export const loadSettings = async () => unwrap(await (await api()).GET("/v1/admin/settings"));
 
 export const loadAudit = async (query: Partial<AuditQuery>) => unwrap(await (await api()).GET("/v1/admin/audit", { params: { query: query as AuditQuery } }));
 
-export type AdminOverview = paths["/v1/admin/overview"]["get"]["responses"][200]["content"]["application/json"];
 type PaymentsQuery = NonNullable<paths["/v1/admin/payments"]["get"]["parameters"]["query"]>;
 type RefundsQuery = NonNullable<paths["/v1/admin/refunds"]["get"]["parameters"]["query"]>;
 
@@ -34,7 +32,6 @@ export const loadCoupons = async () => unwrap(await (await api()).GET("/v1/admin
 export type AdminBanner = paths["/v1/admin/banners"]["get"]["responses"][200]["content"]["application/json"][number];
 export const loadBanners = async () => unwrap(await (await api()).GET("/v1/admin/banners"));
 
-export type AdminReviewList = paths["/v1/admin/reviews"]["get"]["responses"][200]["content"]["application/json"];
 type ReviewsQuery = NonNullable<paths["/v1/admin/reviews"]["get"]["parameters"]["query"]>;
 export const loadAdminReviews = async (query: Partial<ReviewsQuery>) => unwrap(await (await api()).GET("/v1/admin/reviews", { params: { query: query as ReviewsQuery } }));
 

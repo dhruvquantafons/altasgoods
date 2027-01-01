@@ -124,25 +124,6 @@ export function KeyValue({ label, value, strong, tone, className }: { label: Rea
   );
 }
 
-const tileTone: Record<Tone, string> = {
-  neutral: "bg-ink-100 text-ink-600",
-  info: "bg-info-50 text-info-600",
-  brand: "bg-brand-50 text-brand-600",
-  success: "bg-success-50 text-success-600",
-  warning: "bg-warning-50 text-warning-600",
-  danger: "bg-danger-50 text-danger-600",
-  accent: "bg-accent-50 text-accent-700",
-};
-
-/** Round icon chip used in lists. */
-export function IconDot({ icon: Icon, tone = "neutral", className }: { icon: LucideIcon; tone?: Tone; className?: string }) {
-  return (
-    <span className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full", tileTone[tone], className)}>
-      <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-    </span>
-  );
-}
-
 /** Vertical event list where future steps are hollow (returns, tickets). */
 export function StepList({ items, className }: { items: { label: string; at?: string; note?: string; done: boolean }[]; className?: string }) {
   const lastDone = items.map((i) => i.done).lastIndexOf(true);

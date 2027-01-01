@@ -29,46 +29,6 @@ const barTone: Record<Tone, string> = {
   danger: "bg-danger-500",
   accent: "bg-accent-500",
 };
-const trackTone: Record<Tone, string> = {
-  neutral: "bg-ink-100",
-  info: "bg-info-100",
-  brand: "bg-brand-100",
-  success: "bg-success-100",
-  warning: "bg-warning-100",
-  danger: "bg-danger-100",
-  accent: "bg-accent-100",
-};
-
-/** Meter: the fill carries the state, the track is a lighter step of the same hue. */
-export function Progress({
-  value,
-  max = 100,
-  tone = "brand",
-  size = "md",
-  className,
-  label,
-}: {
-  value: number;
-  max?: number;
-  tone?: Tone;
-  size?: "sm" | "md";
-  className?: string;
-  label?: string;
-}) {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
-  return (
-    <div
-      role="progressbar"
-      aria-valuenow={Math.round(pct)}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-label={label}
-      className={cn("w-full overflow-hidden rounded-full", size === "sm" ? "h-1.5" : "h-2", trackTone[tone], className)}
-    >
-      <div className={cn("h-full rounded-full transition-[width] duration-500", barTone[tone])} style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
 
 /* ----------------------------- Empty state ---------------------------- */
 

@@ -55,27 +55,3 @@ export function StatusBadge({ meta, size, className }: { meta: StatusMeta; size?
     </Badge>
   );
 }
-
-export function toneText(tone: Tone) {
-  return {
-    neutral: "text-ink-600",
-    info: "text-info-700",
-    brand: "text-brand-700",
-    success: "text-success-700",
-    warning: "text-warning-700",
-    danger: "text-danger-700",
-    accent: "text-accent-700",
-  }[tone];
-}
-
-export function toneBg(tone: Tone) {
-  return {
-    neutral: "bg-ink-100 text-ink-600",
-    info: "bg-info-50 text-info-600",
-    brand: "bg-brand-50 text-brand-600",
-    success: "bg-success-50 text-success-600",
-    warning: "bg-warning-50 text-warning-600",
-    danger: "bg-danger-50 text-danger-600",
-    accent: "bg-accent-50 text-accent-600",
-  }[tone];
-}

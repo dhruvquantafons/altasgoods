@@ -174,7 +174,7 @@ export function VariantPicker() {
                     )}
                   >
                     {x.label}
-                    {x.price !== undefined && <span className={cn("mt-0.5 text-[11px] font-normal tabular-nums", on ? "text-white/75" : "text-ink-500")}>{formatINR(x.price)}</span>}
+                    {x.price !== undefined && <span className={cn("mt-0.5 text-xs font-normal tabular-nums", on ? "text-white/75" : "text-ink-500")}>{formatINR(x.price)}</span>}
                   </button>
                 );
               })}

@@ -54,7 +54,7 @@ export function SaleCountdown({ endsAt, tone = "dark", size = "lg" }: { endsAt: 
           )}
         >
           <span className={cn("font-display leading-none font-semibold", size === "lg" ? "text-[26px]" : "text-lg")}>{pad(Math.max(0, p.v))}</span>
-          <span className={cn("mt-1 text-[11px] font-medium", tone === "dark" ? "text-white/70" : "text-ink-500")}>{p.l}</span>
+          <span className={cn("mt-1 text-xs font-medium", tone === "dark" ? "text-white/70" : "text-ink-500")}>{p.l}</span>
         </div>
       ))}
     </div>
