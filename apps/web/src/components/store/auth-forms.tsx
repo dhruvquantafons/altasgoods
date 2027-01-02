@@ -232,7 +232,7 @@ export function LoginForm({ next, audience = "shopper", denied = false, signedIn
         <div>
           <PasswordField id="login-password" label="Password" autoComplete="current-password" value={f.password} onChange={(password) => setF((x) => ({ ...x, password }))} error={errors.password} />
           <div className="mt-2 text-right">
-            <Link href={forgotHref} className="text-sm font-medium text-brand-700 hover:underline">
+            <Link href={forgotHref} className="inline-block text-sm pointer-coarse:py-2 font-medium text-brand-700 hover:underline">
               Forgot password?
             </Link>
           </div>

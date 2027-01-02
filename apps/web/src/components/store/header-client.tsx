@@ -24,6 +24,7 @@ import {
 import { followsLink } from "@/components/ui/follow-link";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
+import { PhoneTabBar } from "./phone-nav";
 import { useCart, usePincode, useWishlist } from "./cart-context";
 import { isValidPincode } from "./delivery";
 import { NamedIcon } from "./icons";
@@ -492,7 +493,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
 
 /* ------------------------------- Deliver to ----------------------------- */
 
-export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: AddressLite[]; name: string; variant?: "bar" | "line" }) {
+export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: AddressLite[]; name: string; variant?: "bar" | "chip" }) {
   const { pincode, setPincode } = usePincode();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -523,27 +524,29 @@ export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: Add
   };
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={cn("relative", variant === "chip" && "lg:hidden")}>
       <button
         type="button"
         aria-expanded={open}
+        aria-label={variant === "chip" ? `Deliver to ${pincode}` : undefined}
         onClick={() => {
           setError(null);
           setOpen((o) => !o);
         }}
         className={cn(
           "flex items-center gap-1.5 rounded-md text-left transition-colors",
-          variant === "bar" ? "h-7 px-1.5 text-[13px] text-ink-600 hover:bg-ink-100 hover:text-ink-900" : "w-full py-2 text-[13px] text-ink-700",
+          variant === "bar" ? "h-7 px-1.5 text-[13px] text-ink-600 hover:bg-ink-100 hover:text-ink-900" : "h-11 px-2 text-[13px] text-ink-700",
         )}
       >
         <MapPin size={15} strokeWidth={1.9} className="shrink-0 text-ink-500" aria-hidden="true" />
         <span className="truncate">
-          Deliver to {name ? `${name}, ` : ""}<span className="font-semibold text-ink-900">{pincode}</span>
+          {variant === "bar" && <>Deliver to {name ? `${name}, ` : ""}</>}
+          <span className="font-semibold text-ink-900">{pincode}</span>
         </span>
         <ChevronDown size={14} className="shrink-0 text-ink-400" aria-hidden="true" />
       </button>
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-4 shadow-pop animate-fade-in">
+        <div className={cn("absolute top-full z-50 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-4 shadow-pop animate-fade-in", variant === "chip" ? "-right-10" : "left-0")}>
           <p className="font-display text-[15px] font-semibold text-ink-900">Choose your location</p>
           <p className="mt-0.5 text-[13px] text-ink-500">Delivery dates, cash on delivery and offers depend on your pincode.</p>
           <ul className="mt-3 flex flex-col gap-2">
@@ -624,9 +627,10 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="flex size-10 items-center justify-center rounded-lg text-ink-800 hover:bg-ink-50 lg:hidden">
+      <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="-ml-2 flex size-11 items-center justify-center rounded-lg text-ink-800 hover:bg-ink-50 lg:hidden">
         <Menu size={22} strokeWidth={1.8} aria-hidden="true" />
       </button>
+      <PhoneTabBar signedIn={customer.signedIn} menuOpen={open} onMenu={() => setOpen(true)} />
       {open &&
         createPortal(
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -634,7 +638,7 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
           <div className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-surface shadow-pop animate-slide-in" onClick={(e) => followsLink(e) && setOpen(false)}>
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <Logo size="sm" />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-11 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100">
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
@@ -660,13 +664,13 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
                     </summary>
                     <ul className="mb-2 ml-13 border-l border-line pl-3">
                       <li>
-                        <Link href={`/c/${c.slug}`} className="block py-1.5 text-sm font-medium text-brand-700">
+                        <Link href={`/c/${c.slug}`} className="block py-2.5 text-sm font-medium text-brand-700">
                           Shop all {c.name}
                         </Link>
                       </li>
                       {c.subs.map((s) => (
                         <li key={s.slug}>
-                          <Link href={`/s?q=${encodeURIComponent(s.name)}&cat=${c.slug}`} className="block py-1.5 text-sm text-ink-600 hover:text-ink-900">
+                          <Link href={`/s?q=${encodeURIComponent(s.name)}&cat=${c.slug}`} className="block py-2.5 text-sm text-ink-600 hover:text-ink-900">
                             {s.name}
                           </Link>
                         </li>

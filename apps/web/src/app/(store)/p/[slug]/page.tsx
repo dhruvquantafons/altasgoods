@@ -119,7 +119,7 @@ export default async function ProductPage(props: PageProps<"/p/[slug]">) {
   );
 
   return (
-    <div className={cn(STORE_CONTAINER, "pt-5 pb-28 lg:pt-6 lg:pb-24")}>
+    <div className={cn(STORE_CONTAINER, "pt-4 pb-16 lg:pt-6 lg:pb-24")}>
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -215,7 +215,7 @@ export default async function ProductPage(props: PageProps<"/p/[slug]">) {
       </PdpProvider>
 
       {/* In-page navigation */}
-      <nav aria-label="On this page" className="sticky top-[108px] z-20 -mx-4 mt-12 border-y border-line bg-white/70 px-4 backdrop-blur-2xl sm:-mx-6 sm:px-6 lg:top-[84px] lg:mx-0 lg:rounded-xl lg:border lg:px-2">
+      <nav aria-label="On this page" className="sticky top-[63px] z-20 -mx-4 mt-12 border-y border-line bg-white/70 px-4 backdrop-blur-2xl sm:-mx-6 sm:px-6 lg:top-[84px] lg:mx-0 lg:rounded-xl lg:border lg:px-2">
         <ul className="flex gap-1 overflow-x-auto scrollbar-none">
           {[
             ["#details", "Details"],

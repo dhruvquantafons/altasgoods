@@ -169,6 +169,7 @@
   --radius-card: 12px;
 
   --animate-fade-in: fade-in 160ms ease-out;
+  --animate-sheet-in: sheet-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-slide-in: slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-shimmer: shimmer 1.4s linear infinite;
 
@@ -711,6 +712,97 @@ form[aria-busy="true"] [type="submit"] {
 :root:has([data-theme]) select[data-menu-open] ~ .lucide-chevron-down,
 :root:has([data-theme]) select[data-menu-open] ~ span .lucide-chevron-down {
   rotate: 180deg;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------------------------------- Phones --------------------------------- */
+
+@media (width < 64rem) {
+  /* room for the bar at the bottom: the tabs, or a page's own action bar */
+  .phone-room {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+  .phone-room:has(.phone-bar) {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
+  :root:has([data-theme="glass"]) {
+    --toast-bottom: 6rem;
+  }
+  /* blurring is the costliest thing a phone draws while scrolling: a shorter blur, and fuller panes to match */
+  :root:has([data-theme="glass"]) .glass,
+  :root:has([data-theme="glass"]) .glass-bar::before {
+    --glass-fill: linear-gradient(rgb(27 36 62 / 0.95), rgb(13 19 37 / 0.96));
+    backdrop-filter: blur(10px);
+  }
+  .phone-bar {
+    background: rgb(13 19 37 / 0.95);
+    backdrop-filter: blur(10px);
+  }
+  /* the tabs already have the cart */
+  .phone-room:has(.phone-tabs) .header-cart {
+    display: none;
+  }
+  .ribbon {
+    animation: none;
+  }
+  /* the search box is on its own row under the logo, and its bar touches both edges */
+  :root:has([data-theme="glass"]) header.glass-bar::before {
+    border-inline: 0;
+    border-top: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  /* iPhones zoom the page in on a field with smaller text, and never back out */
+  :root:has([data-theme]) :is(input:not([type="checkbox"], [type="radio"], .text-xl, .text-2xl), textarea, select) {
+    font-size: 16px;
+  }
+  /* the keyboard would push the tabs up over what is being typed */
+  .phone-tabs:where(:root:has(:is(input:not([type="checkbox"], [type="radio"]), textarea):focus) *) {
+    display: none;
+  }
+}
+
+/* Touch has no hover, so things answer the finger instead. */
+@media (hover: none) {
+  :root:has([data-theme="glass"]) {
+    -webkit-tap-highlight-color: transparent;
+    :is(.lit:not(.lit-still), .shot-card) {
+      transition: scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms;
+      &:active:not(:has(button:active)) {
+        scale: 0.97;
+        border-color: rgb(255 255 255 / 0.26);
+      }
+      &:active::before {
+        opacity: 1;
+      }
+    }
+  }
+  /* a product photo slides a little behind its frame as the card crosses the screen */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .shot {
+        view-timeline: --shot block;
+      }
+      .shot-photo {
+        animation: shot-drift linear both;
+        animation-timeline: --shot;
+      }
+    }
+  }
+}
+@keyframes shot-drift {
+  from {
+    transform: scale(1.12) translateY(-4.5%);
+  }
+  to {
+    transform: scale(1.12) translateY(4.5%);
+  }
 }
 
 /* The ribbon of light: blue dusk running into marigold. */

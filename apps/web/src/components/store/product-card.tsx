@@ -112,7 +112,7 @@ export function ProductCard({
             ) : (
               <Link
                 href={`/p/${p.slug}`}
-                className="relative z-10 flex h-8 w-full items-center justify-center rounded-lg border border-line-strong text-[13px] font-medium text-ink-800 transition-colors hover:bg-ink-50"
+                className="relative z-10 flex h-8 w-full pointer-coarse:h-10 items-center justify-center rounded-lg border border-line-strong text-[13px] font-medium text-ink-800 transition-colors hover:bg-ink-50"
               >
                 {available ? "Choose options" : "See similar"}
               </Link>

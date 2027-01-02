@@ -23,7 +23,7 @@ export function WishlistButton({ productId, title, className, size = "md" }: { p
       }}
       className={cn(
         "relative z-10 flex items-center justify-center rounded-full bg-white/95 shadow-raised ring-1 ring-ink-900/5 transition-transform hover:scale-105 active:scale-95",
-        size === "sm" ? "size-8" : "size-9",
+        size === "sm" ? "size-8" : "size-9 pointer-coarse:size-10",
         className,
       )}
     >

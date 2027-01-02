@@ -28,6 +28,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const [viewer, setViewer] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const v = views[index]!;
 
   useEffect(() => {
@@ -130,7 +131,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
       {/* portalled to the body: the sticky gallery column would otherwise trap it under the buy box */}
       {viewer &&
         createPortal(
-        <div className="fixed inset-0 z-[80] flex flex-col bg-surface animate-fade-in" role="dialog" aria-modal="true" aria-label="Image viewer">
+        <div className="fixed inset-0 z-[80] flex flex-col bg-canvas animate-fade-in" role="dialog" aria-modal="true" aria-label="Image viewer">
           <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
             <p className="text-sm font-medium text-ink-700 tabular-nums">
               Image {index + 1} of {views.length}
@@ -139,8 +140,23 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
               <X size={20} aria-hidden="true" />
             </button>
           </div>
-          <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-ink-50 p-4">
-            <div className="relative aspect-square h-full max-h-[calc(100vh-11rem)] max-w-full overflow-hidden rounded-2xl">
+          <div
+            className="relative flex flex-1 items-center justify-center overflow-hidden bg-ink-50 p-4"
+            onTouchStart={(e) => {
+              // two fingers are zooming, not swiping
+              touch.current = e.touches.length === 1 ? { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY } : null;
+            }}
+            onTouchEnd={(e) => {
+              const from = touch.current;
+              touch.current = null;
+              if (!from) return;
+              const dx = e.changedTouches[0]!.clientX - from.x;
+              const dy = e.changedTouches[0]!.clientY - from.y;
+              if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) setIndex((i) => (i + (dx < 0 ? 1 : -1) + views.length) % views.length);
+              else if (dy > 110) setViewer(false);
+            }}
+          >
+            <div className="relative aspect-square w-[min(100%,calc(100dvh-11rem))] overflow-hidden rounded-2xl">
               <Image src={v.src} alt={v.alt} fill sizes="90vw" className="object-cover" style={viewStyle(v)} />
             </div>
             {/* a single photo has nothing to step through */}
@@ -150,7 +166,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
               type="button"
               onClick={() => setIndex((i) => (i - 1 + views.length) % views.length)}
               aria-label="Previous image"
-              className="absolute left-4 flex size-11 items-center justify-center rounded-full bg-surface shadow-raised hover:bg-ink-50"
+              className="absolute left-4 hidden sm:flex size-11 items-center justify-center rounded-full bg-surface shadow-raised hover:bg-ink-50"
             >
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
@@ -158,7 +174,7 @@ export function Gallery({ views, badge }: { views: GalleryView[]; badge?: string
               type="button"
               onClick={() => setIndex((i) => (i + 1) % views.length)}
               aria-label="Next image"
-              className="absolute right-4 flex size-11 items-center justify-center rounded-full bg-surface shadow-raised hover:bg-ink-50"
+              className="absolute right-4 hidden sm:flex size-11 items-center justify-center rounded-full bg-surface shadow-raised hover:bg-ink-50"
             >
               <ChevronRight size={20} aria-hidden="true" />
             </button>

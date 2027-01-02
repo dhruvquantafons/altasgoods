@@ -437,8 +437,9 @@ export function MobileBuyBar() {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const el = document.getElementById("buy-actions");
-        // show once the inline Add to cart / Buy now buttons have scrolled above the viewport
-        setShow(!!el && el.getBoundingClientRect().bottom < 0);
+        // shown whenever the inline Add to cart / Buy now buttons are not on the screen
+        const box = el?.getBoundingClientRect();
+        setShow(!!box && (box.bottom < 64 || box.top > window.innerHeight - 24));
       });
     };
     check();
@@ -454,7 +455,7 @@ export function MobileBuyBar() {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/70 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl transition-transform duration-200 lg:hidden",
+        "phone-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/70 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl transition-transform duration-200 lg:hidden",
         show ? "translate-y-0" : "pointer-events-none translate-y-full",
       )}
       aria-hidden={!show}

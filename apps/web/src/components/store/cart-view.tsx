@@ -29,7 +29,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
   const empty = totals.lines.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-32 sm:px-6 lg:px-8 lg:pt-8 lg:pb-24">
+    <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-16 sm:px-6 lg:px-8 lg:pt-8 lg:pb-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink-900 lg:text-[28px]">Your cart</h1>
@@ -135,10 +135,10 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
                   </Link>
                   <p className="mt-1 text-sm font-semibold text-ink-900 tabular-nums">{formatINR(l.unitPrice)}</p>
                   <div className="mt-2 flex gap-4 text-[13px] font-medium">
-                    <button type="button" onClick={() => cart.moveToCart(l.line.key)} className="text-brand-700 hover:underline">
+                    <button type="button" onClick={() => cart.moveToCart(l.line.key)} className="text-brand-700 hover:underline pointer-coarse:min-h-11">
                       Move to cart
                     </button>
-                    <button type="button" onClick={() => cart.remove(l.line.key)} className="text-ink-500 hover:text-ink-800">
+                    <button type="button" onClick={() => cart.remove(l.line.key)} className="text-ink-500 hover:text-ink-800 pointer-coarse:min-h-11">
                       Remove
                     </button>
                   </div>
@@ -153,7 +153,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
 
       {/* Mobile sticky checkout bar */}
       {!empty && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/70 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl lg:hidden">
+        <div className="phone-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/70 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl lg:hidden">
           <div>
             <p className="text-lg font-semibold text-ink-900 tabular-nums">{formatINR(totals.total)}</p>
             {totals.savings > 0 && <p className="text-xs font-medium text-success-700">You save {formatINR(totals.savings)}</p>}
@@ -201,12 +201,12 @@ function CartLineRow({ l }: { l: PricedLine }) {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <div className="flex h-9 items-center rounded-lg border border-line-strong" role="group" aria-label={`Quantity for ${l.product.title}`}>
+          <div className="flex h-9 items-center rounded-lg border border-line-strong pointer-coarse:h-11" role="group" aria-label={`Quantity for ${l.product.title}`}>
             <button
               type="button"
               onClick={() => (l.line.qty <= 1 ? cart.remove(l.line.key) : cart.setQty(l.line.key, l.line.qty - 1))}
               aria-label={l.line.qty <= 1 ? "Remove item" : "Decrease quantity"}
-              className="flex size-9 items-center justify-center text-ink-700"
+              className="flex size-9 items-center justify-center text-ink-700 pointer-coarse:size-11"
             >
               {l.line.qty <= 1 ? <Trash2 size={14} aria-hidden="true" /> : <Minus size={14} aria-hidden="true" />}
             </button>
@@ -218,15 +218,15 @@ function CartLineRow({ l }: { l: PricedLine }) {
               onClick={() => cart.setQty(l.line.key, l.line.qty + 1)}
               disabled={l.line.qty >= max}
               aria-label="Increase quantity"
-              className="flex size-9 items-center justify-center text-ink-700 disabled:text-ink-300"
+              className="flex size-9 items-center justify-center text-ink-700 disabled:text-ink-300 pointer-coarse:size-11"
             >
               <Plus size={14} aria-hidden="true" />
             </button>
           </div>
-          <button type="button" onClick={() => cart.saveForLater(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900">
+          <button type="button" onClick={() => cart.saveForLater(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900 pointer-coarse:min-h-11">
             <Bookmark size={14} aria-hidden="true" /> Save for later
           </button>
-          <button type="button" onClick={() => cart.remove(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900">
+          <button type="button" onClick={() => cart.remove(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900 pointer-coarse:min-h-11">
             <Trash2 size={14} aria-hidden="true" /> Remove
           </button>
         </div>

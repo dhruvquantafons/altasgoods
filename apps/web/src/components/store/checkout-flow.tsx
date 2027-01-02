@@ -512,8 +512,9 @@ export function CheckoutFlow({
         </aside>
       </div>
 
-      {/* Mobile action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/70 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl sm:hidden">
+      {/* Phone action bar; not while a new address is typed, which it would pass over */}
+      {!(step === 1 && adding) && (
+      <div className="phone-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/70 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl sm:hidden">
         <div>
           <p className="text-xs text-ink-500">{step === 4 ? "Amount payable" : "Order total"}</p>
           <p className="text-lg font-semibold text-ink-900 tabular-nums">{formatINR(step === 4 ? payable : totals.total)}</p>
@@ -528,6 +529,7 @@ export function CheckoutFlow({
           {placing ? "Processing" : ctaLabel}
         </button>
       </div>
+      )}
     </div>
   );
 }
@@ -579,7 +581,7 @@ function StepCard({
 
 function EditButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand-700 hover:underline">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand-700 hover:underline pointer-coarse:-my-3 pointer-coarse:min-h-11">
       <Pencil size={13} aria-hidden="true" /> Change
     </button>
   );

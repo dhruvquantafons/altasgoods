@@ -32,7 +32,7 @@ export function CouponCard({ coupon: c }: { coupon: CouponLite }) {
             }}
             aria-pressed={on}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors",
+              "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 pointer-coarse:h-10 text-[13px] font-semibold transition-colors",
               on ? "bg-success-50 text-success-700" : "bg-ink-900 text-white hover:bg-ink-800",
             )}
           >

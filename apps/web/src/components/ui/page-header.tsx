@@ -10,7 +10,7 @@ export interface Crumb {
 
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={cn("flex flex-wrap items-center gap-1 text-[13px] text-ink-500", className)}>
+    <nav aria-label="Breadcrumb" className={cn("flex items-center gap-1 text-[13px] text-ink-500 max-sm:overflow-x-auto max-sm:whitespace-nowrap max-sm:scrollbar-none sm:flex-wrap", className)}>
       {items.map((c, i) => (
         <span key={`${c.label}-${i}`} className="inline-flex items-center gap-1">
           {i > 0 && <ChevronRight size={14} className="text-ink-300" aria-hidden="true" />}

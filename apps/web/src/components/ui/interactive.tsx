@@ -4,6 +4,7 @@ import { cloneElement, useEffect, useId, useRef, useState, useSyncExternalStore,
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SheetHandle } from "./sheet-handle";
 
 /* ------------------------------- Modal -------------------------------- */
 
@@ -13,6 +14,7 @@ const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);
 
 /**
  * Centered dialog (or right-side sheet with side="right"). Controlled.
+ * On phones a centered dialog is a sheet at the bottom, which can be pulled down to close.
  * Drawn in <body>: inside a sticky or moving block it would sit under the page header.
  * The server has no <body> to draw in, so a dialog that starts open appears once the page loads.
  */
@@ -55,7 +57,7 @@ export function Modal({
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px] animate-fade-in" onClick={onClose} aria-hidden="true" />
       <div
-        className={cn("absolute flex", side === "right" ? "inset-y-0 right-0 w-full justify-end" : "inset-0 items-center justify-center p-4")}
+        className={cn("absolute flex", side === "right" ? "inset-y-0 right-0 w-full justify-end" : "inset-0 items-end justify-center sm:items-center sm:p-4")}
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
         <div
@@ -63,23 +65,25 @@ export function Modal({
           role="dialog"
           aria-modal="true"
           tabIndex={-1}
+          data-sheet={side === "center" ? "" : undefined}
           className={cn(
-            "flex w-full flex-col bg-surface shadow-pop outline-none animate-fade-in",
+            "flex w-full flex-col bg-surface shadow-pop outline-none",
             width,
-            side === "right" ? "h-full" : "max-h-[90vh] rounded-2xl",
+            side === "right" ? "h-full animate-fade-in" : "max-h-[90dvh] rounded-t-3xl max-sm:max-w-none max-sm:animate-sheet-in sm:animate-fade-in sm:rounded-2xl",
           )}
         >
+          {side === "center" && <SheetHandle onClose={onClose} className="-mb-3 sm:hidden" />}
           <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
             <div>
               <h2 className="text-base font-semibold text-ink-900">{title}</h2>
               {description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}
             </div>
-            <button onClick={onClose} className="-mr-2 rounded-lg p-1.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Close">
+            <button onClick={onClose} className="-mr-2 rounded-lg p-1.5 text-ink-400 max-sm:p-3 max-sm:-my-1.5 hover:bg-ink-100 hover:text-ink-700" aria-label="Close">
               <X size={18} />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-6 py-5 scrollbar-thin">{children}</div>
-          {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-6 py-3.5">{footer}</div>}
+          {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-6 py-3.5 max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:*:h-11 max-sm:*:flex-1">{footer}</div>}
         </div>
       </div>
     </div>,
@@ -225,7 +229,7 @@ export function useToast() {
   const node = msg ? (
     <div
       role="status"
-      className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-pop animate-fade-in"
+      className="fixed bottom-[var(--toast-bottom,1.5rem)] left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-pop animate-fade-in"
     >
       {msg}
     </div>

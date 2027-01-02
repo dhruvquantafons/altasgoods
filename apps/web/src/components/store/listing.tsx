@@ -202,7 +202,7 @@ function Option({ href, active, label, count, type = "checkbox" }: { href: strin
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}
       className={cn(
-        "flex items-center gap-2.5 rounded-md py-1.5 text-sm transition-colors",
+        "flex items-center gap-2.5 rounded-md py-1.5 pointer-coarse:py-3 text-sm transition-colors",
         active ? "font-medium text-ink-900" : "text-ink-700 hover:text-ink-900",
         disabled && "pointer-events-none text-ink-400",
       )}
@@ -502,7 +502,7 @@ export function ListingView({
                   key={`${c.label}|${c.href}`}
                   href={c.href}
                   scroll={false}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface pr-2 pl-3 text-[13px] font-medium text-ink-800 transition-colors hover:border-ink-400"
+                  className="inline-flex h-8 pointer-coarse:h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface pr-2 pl-3 text-[13px] font-medium text-ink-800 transition-colors hover:border-ink-400"
                 >
                   {c.label}
                   <X size={14} className="text-ink-500" aria-hidden="true" />

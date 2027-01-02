@@ -135,7 +135,7 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
         <form method="get" action="/account/orders" className="flex w-full items-center gap-2 lg:w-auto" role="search">
           {status !== "all" && <input type="hidden" name="status" value={status} />}
           <Input name="q" defaultValue={q} icon={Search} placeholder="Search your orders" aria-label="Search your orders" className="min-w-0 flex-1 lg:w-72" />
-          <AutoSubmitSelect name="range" defaultValue={range} aria-label="Time range" className="w-36 shrink-0">
+          <AutoSubmitSelect name="range" defaultValue={range} aria-label="Time range" className="w-40 shrink-0">
             {ranges.map((r) => (
               <option key={r.key} value={r.key}>
                 {r.label}

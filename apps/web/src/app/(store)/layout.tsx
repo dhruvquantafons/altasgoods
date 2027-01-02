@@ -35,7 +35,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       }}
     >
       <CartProvider signedIn={!!user}>
-        <div data-theme="glass" className="flex min-h-screen flex-col">
+        <div data-theme="glass" className="phone-room flex min-h-screen flex-col">
           <StoreBackdrop />
           <SelectMenu />
           <StoreMotion />

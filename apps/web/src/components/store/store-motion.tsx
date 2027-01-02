@@ -94,12 +94,16 @@ export function StoreMotion() {
       card.style.setProperty("--px", (((e.clientX - box.left) / box.width) * 2 - 1).toFixed(2));
       card.style.setProperty("--py", (((e.clientY - box.top) / box.height) * 2 - 1).toFixed(2));
     };
+    const onTouch = () => {};
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointermove", onPointer, { passive: true });
+    // iPhones show a pressed state (:active) only on pages that listen for touches
+    document.addEventListener("touchstart", onTouch, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointermove", onPointer);
+      document.removeEventListener("touchstart", onTouch);
     };
   }, []);
 

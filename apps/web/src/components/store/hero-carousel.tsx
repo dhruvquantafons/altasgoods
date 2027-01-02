@@ -153,7 +153,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
             type="button"
             onClick={() => setMode(playing ? "paused" : "playing")}
             aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-            className="flex size-8 items-center justify-center rounded-full text-white/85 hover:bg-veil/15"
+            className="flex size-8 pointer-coarse:size-11 items-center justify-center rounded-full text-white/85 hover:bg-veil/15"
           >
             {playing ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
           </button>
@@ -161,7 +161,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
             type="button"
             onClick={() => goTo(index - 1)}
             aria-label="Previous slide"
-            className="flex size-8 items-center justify-center rounded-full text-white/85 hover:bg-veil/15"
+            className="flex size-8 pointer-coarse:size-11 items-center justify-center rounded-full text-white/85 hover:bg-veil/15"
           >
             <ChevronLeft size={17} aria-hidden="true" />
           </button>
@@ -173,7 +173,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
                 onClick={() => goTo(i)}
                 aria-label={`Show slide ${i + 1}: ${s.title}`}
                 aria-current={i === index ? "true" : undefined}
-                className="flex h-6 items-center"
+                className="flex h-6 pointer-coarse:h-11 items-center"
               >
                 {i === index ? (
                   <span className="relative block h-1.5 w-6 overflow-hidden rounded-full bg-veil/30">
@@ -194,7 +194,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
             type="button"
             onClick={() => goTo(index + 1)}
             aria-label="Next slide"
-            className="flex size-8 items-center justify-center rounded-full text-white/85 hover:bg-veil/15"
+            className="flex size-8 pointer-coarse:size-11 items-center justify-center rounded-full text-white/85 hover:bg-veil/15"
           >
             <ChevronRight size={17} aria-hidden="true" />
           </button>
