@@ -13,6 +13,7 @@ import type { Notification } from "@/lib/types";
 import { useNow } from "@/components/now-provider";
 import { cn, timeAgo } from "@/lib/utils";
 import { signOut } from "@/app/actions/auth";
+import { canSee, staffWorkspaceLinks } from "@/lib/api/staff";
 import { DaylightBackdrop, StoreMotion } from "@/components/store/store-motion";
 import { SelectMenu } from "@/components/store/select-menu";
 import { useSlidingMarker } from "./use-sliding-marker";
@@ -36,6 +37,8 @@ export interface ShellProps {
   workspace: Workspace["key"];
   nav: NavGroup[];
   user: { name: string; role: string };
+  /** the staff roles, so links only lead where they may go */
+  roles: readonly string[];
   notifications?: Notification[];
   searchPlaceholder?: string;
   /** where the top bar search submits (as ?q=), e.g. "/seller/orders" */
@@ -112,7 +115,9 @@ function SidebarNav({ nav, pathname }: { nav: NavGroup[]; pathname: string }) {
   );
 }
 
-function WorkspaceSwitcher({ current }: { current: Workspace }) {
+function WorkspaceSwitcher({ current, roles }: { current: Workspace; roles: readonly string[] }) {
+  const staffLinks = staffWorkspaceLinks(roles);
+  const open = WORKSPACES.filter((w) => w.key === "store" || w.key === "account" || w.key === current.key || staffLinks.some((l) => l.key === w.key));
   return (
     <Popover
       align="start"
@@ -140,7 +145,7 @@ function WorkspaceSwitcher({ current }: { current: Workspace }) {
       {(close) => (
         <div>
           <p className="px-2.5 pt-1.5 pb-2 text-[11px] font-semibold text-ink-500">AltasGoods workspaces</p>
-          {WORKSPACES.map((w) => (
+          {open.map((w) => (
             <Link
               key={w.key}
               href={w.href}
@@ -154,12 +159,14 @@ function WorkspaceSwitcher({ current }: { current: Workspace }) {
               </span>
             </Link>
           ))}
-          <div className="mt-1 border-t border-line pt-1">
-            <Link href="/portals" onClick={close} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-700 hover:bg-ink-50">
-              <LayoutGrid size={16} className="text-ink-500" aria-hidden="true" />
-              All workspaces
-            </Link>
-          </div>
+          {canSee(roles, "portals") && (
+            <div className="mt-1 border-t border-line pt-1">
+              <Link href="/portals" onClick={close} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-700 hover:bg-ink-50">
+                <LayoutGrid size={16} className="text-ink-500" aria-hidden="true" />
+                All workspaces
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </Popover>
@@ -222,7 +229,7 @@ function Notifications({ items }: { items: Notification[] }) {
  * The shared frame for Seller Central, Admin, Logistics and Support:
  * fixed sidebar on desktop, slide-in drawer on mobile, sticky top bar.
  */
-export function DashboardShell({ workspace, nav, user, notifications = [], searchPlaceholder = "Search", searchAction, context, sidebarFooter, children }: ShellProps) {
+export function DashboardShell({ workspace, nav, user, roles, notifications = [], searchPlaceholder = "Search", searchAction, context, sidebarFooter, children }: ShellProps) {
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
   const current = WORKSPACES.find((w) => w.key === workspace)!;
@@ -262,7 +269,7 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
         <Logo href={current.href} label={current.name} size="sm" />
       </div>
       <div className="flex-1 overflow-y-auto px-3 pt-2 pb-6 [mask-image:linear-gradient(#000_calc(100%-1.75rem),transparent)] scrollbar-thin">
-        <div className="mb-5 px-0.5">{context ?? <WorkspaceSwitcher current={current} />}</div>
+        <div className="mb-5 px-0.5">{context ?? <WorkspaceSwitcher current={current} roles={roles} />}</div>
         <SidebarNav nav={nav} pathname={pathname} />
       </div>
       {sidebarFooter && <div className="px-3 pb-3">{sidebarFooter}</div>}
@@ -326,9 +333,11 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
             <Link href={searchHref} className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800 md:hidden" aria-label="Search">
               <Search size={18} strokeWidth={1.8} />
             </Link>
-            <Link href="/portals" className="hidden size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800 sm:flex" aria-label="All workspaces">
-              <LayoutGrid size={18} strokeWidth={1.8} />
-            </Link>
+            {canSee(roles, "portals") && (
+              <Link href="/portals" className="hidden size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800 sm:flex" aria-label="All workspaces">
+                <LayoutGrid size={18} strokeWidth={1.8} />
+              </Link>
+            )}
             <Link href="/help" className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800" aria-label="Help">
               <CircleHelp size={18} strokeWidth={1.8} />
             </Link>

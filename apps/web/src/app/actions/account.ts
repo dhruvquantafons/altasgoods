@@ -32,9 +32,9 @@ export async function updateProfile(patch: { name?: string; phone?: string | nul
   return run(async () => (await api()).PATCH("/v1/me", { body: patch }), "Could not save your details", "/account");
 }
 
-/** Sends a code to confirm the current email, or a new one that will become the sign in email. */
-export async function requestEmailCode(email: string): Promise<Result<{ email: string; devCode?: string }>> {
-  return run(async () => (await api()).POST("/v1/me/email/otp", { body: { email } }), "Could not send the code");
+/** Sends a code to confirm the current email, or a new one that will become the sign in email (which takes the password). */
+export async function requestEmailCode(email: string, password?: string): Promise<Result<{ email: string; devCode?: string }>> {
+  return run(async () => (await api()).POST("/v1/me/email/otp", { body: { email, ...(password ? { password } : {}) } }), "Could not send the code");
 }
 
 export async function verifyEmailCode(code: string): Promise<Result<User>> {

@@ -187,7 +187,8 @@ test("a search form shows that results are loading", async ({ page }) => {
 });
 
 test("choosing a category in the search box opens it, or searches there for what is typed", async ({ page }) => {
-  await page.goto("/help");
+  // the list only acts once the page has loaded fully, sooner than that the choice is dropped
+  await page.goto("/help", { waitUntil: "networkidle" });
   const category = page.getByLabel("Search in category").first();
   const box = page.getByRole("combobox", { name: "Search AltasGoods" }).first();
   await category.selectOption({ label: "Electronics" });

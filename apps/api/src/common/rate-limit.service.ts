@@ -9,15 +9,42 @@ local count = redis.call("INCR", KEYS[1])
 if redis.call("TTL", KEYS[1]) < 0 then redis.call("EXPIRE", KEYS[1], ARGV[1]) end
 return count`;
 
-/** GET for each key (KEYS[i], window ARGV[i]); a key that exists without an expiry gets its window. */
-const PEEK_SCRIPT = `
-local out = {}
+/**
+ * For each key (KEYS[i], limit ARGV[2i-1], window ARGV[2i]): when none is at its
+ * limit, adds one to every key and returns 0; otherwise adds nothing and returns
+ * the seconds to wait. Checking and counting are one step, so requests arriving
+ * together cannot all pass the check before any of them is counted. A key found
+ * without an expiry gets its window back.
+ */
+const RESERVE_SCRIPT = `
+local wait = 0
 for i, key in ipairs(KEYS) do
-  local v = redis.call("GET", key)
-  if v and redis.call("TTL", key) == -1 then redis.call("EXPIRE", key, ARGV[i]) end
-  out[i] = v or false
+  local max, window = tonumber(ARGV[2 * i - 1]), tonumber(ARGV[2 * i])
+  local used = tonumber(redis.call("GET", key) or "0")
+  if used > 0 and redis.call("TTL", key) < 0 then redis.call("EXPIRE", key, window) end
+  if used >= max then wait = math.max(wait, redis.call("TTL", key), 1) end
 end
-return out`;
+if wait > 0 then return wait end
+for i, key in ipairs(KEYS) do
+  redis.call("INCR", key)
+  if redis.call("TTL", key) < 0 then redis.call("EXPIRE", key, tonumber(ARGV[2 * i])) end
+end
+return 0`;
+
+/** Takes one back from each key, never below zero. */
+const RELEASE_SCRIPT = `
+for _, key in ipairs(KEYS) do
+  local used = tonumber(redis.call("GET", key) or "0")
+  if used > 1 then redis.call("DECR", key) elseif used == 1 then redis.call("DEL", key) end
+end
+return 0`;
+
+export interface Limit {
+  key: string;
+  max: number;
+  /** Seconds */
+  window: number;
+}
 
 /** Every rate limit key this service writes starts with this, so the dev reset can find them. */
 export const RATE_LIMIT_PREFIX = "rl";
@@ -45,10 +72,18 @@ export class RateLimitService {
     return Number(await this.redis.eval(COUNT_SCRIPT, 1, key, window));
   }
 
-  /** Reads counts without adding to them. */
-  async peek(limits: { key: string; window: number }[]) {
-    const counts = (await this.redis.eval(PEEK_SCRIPT, limits.length, ...limits.map((l) => l.key), ...limits.map((l) => l.window))) as (string | null)[];
-    return counts.map(Number);
+  /**
+   * Counts one try against every limit, unless one of them is already used up.
+   * Returns 0 when the try may go ahead, or the seconds to wait. A refused try
+   * is not counted, so a locked out caller cannot push the other limits up.
+   */
+  async reserve(limits: Limit[]) {
+    return Number(await this.redis.eval(RESERVE_SCRIPT, limits.length, ...limits.map((l) => l.key), ...limits.flatMap((l) => [l.max, l.window])));
+  }
+
+  /** Gives back a try that should not count after all (the password was right). */
+  async release(...keys: string[]) {
+    if (keys.length) await this.redis.eval(RELEASE_SCRIPT, keys.length, ...keys);
   }
 
   /** Seconds until the key's window ends. */
@@ -68,17 +103,13 @@ export class RateLimitService {
   }
 
   /**
-   * Refuses when a counted request is already at its limit, without adding to
-   * it. Used by the route throttle, which should not punish a caller for the
-   * request it is refusing.
+   * Counts a request, or refuses it without counting when the limit is used up.
+   * Used by the route throttle, which should not punish a caller for the request
+   * it is refusing.
    */
   async take(name: string, principal: string, max: number, window: number, message: string) {
     const key = `${RATE_LIMIT_PREFIX}:${name}:${principal}`;
-    const [used] = await this.peek([{ key, window }]);
-    if (used! >= max) {
-      const wait = await this.secondsLeft(key, window);
-      throw new RateLimitError("RATE_LIMITED", `${message} Please wait ${waitMessage(wait)}.`, wait);
-    }
-    await this.count(key, window);
+    const wait = await this.reserve([{ key, max, window }]);
+    if (wait) throw new RateLimitError("RATE_LIMITED", `${message} Please wait ${waitMessage(wait)}.`, wait);
   }
 }

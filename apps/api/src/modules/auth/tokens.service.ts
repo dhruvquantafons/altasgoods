@@ -131,7 +131,7 @@ export class TokensService {
   async verify(token: string): Promise<AccessClaims> {
     let claims: AccessClaims;
     try {
-      const { payload } = await jwtVerify(token, secret(), { issuer: "blubuy-api" });
+      const { payload } = await jwtVerify(token, secret(), { issuer: "blubuy-api", algorithms: ["HS256"] });
       claims = { sub: String(payload.sub), sid: String(payload.sid), staff: (payload.staff as string[]) ?? [], pwc: payload.pwc === true };
     } catch {
       throw new ApiError(401, "TOKEN_INVALID", "Your session has expired. Please sign in again.");
