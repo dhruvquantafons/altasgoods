@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { clientApi, publicApi } from "@/lib/api/server";
 import { clearSession, REFRESH_COOKIE, setSession } from "@/lib/api/session";
+import { safePath } from "@/lib/safe-path";
 import type { PasswordResetChallenge, Session, User } from "@/lib/api/types";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
@@ -76,5 +77,6 @@ export async function signOut(next = "/") {
   const refreshToken = (await cookies()).get(REFRESH_COOKIE)?.value;
   if (refreshToken) await publicApi().POST("/v1/auth/logout", { body: { refreshToken } }).catch(() => undefined);
   await clearSession();
-  redirect(next);
+  // an action can be called with anything, so this is checked here too
+  redirect(safePath(next));
 }

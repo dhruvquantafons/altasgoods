@@ -265,8 +265,8 @@ function ItemRow({ order, item }: { order: Order; item: OrderItem }) {
             {item.mrp > item.price && <span className="text-xs text-ink-400 line-through tabular-nums">{formatINR(item.mrp * item.quantity)}</span>}
           </p>
           {st.ret ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-ink-50 px-3 py-2 text-[12.5px]">
-              <Undo2 size={14} className="text-ink-500" aria-hidden="true" />
+            <div className="mt-3 flex items-start gap-2 rounded-lg bg-ink-50 px-3 py-2 text-[12.5px]">
+              <Undo2 size={14} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
               <span className="text-ink-700">
                 {st.ret.resolution === "refund" ? "Return" : "Replacement"} <span className="font-mono">{st.ret.id}</span>: {st.meta.label.toLowerCase()}
               </span>

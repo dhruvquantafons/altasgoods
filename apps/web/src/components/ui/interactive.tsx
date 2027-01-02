@@ -1,63 +1,23 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { cloneElement, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-/* -------------------------------- Tabs -------------------------------- */
-
-/** Client-side tabs for switching panels without navigation. */
-export function Tabs({
-  tabs,
-  defaultTab,
-  className,
-  variant = "underline",
-}: {
-  tabs: { key: string; label: ReactNode; content: ReactNode }[];
-  defaultTab?: string;
-  className?: string;
-  variant?: "underline" | "pill";
-}) {
-  const [active, setActive] = useState(defaultTab ?? tabs[0]?.key);
-  const id = useId();
-  return (
-    <div className={className}>
-      <div
-        role="tablist"
-        className={cn(variant === "pill" ? "inline-flex gap-1 rounded-xl bg-ink-100 p-1" : "flex gap-6 overflow-x-auto border-b border-line scrollbar-none")}
-      >
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            role="tab"
-            id={`${id}-${t.key}`}
-            aria-selected={t.key === active}
-            aria-controls={`${id}-${t.key}-panel`}
-            onClick={() => setActive(t.key)}
-            className={cn(
-              "relative shrink-0 text-sm font-medium transition-colors",
-              variant === "pill"
-                ? cn("h-8 rounded-lg px-3 text-[13px]", t.key === active ? "bg-white text-ink-900 shadow-xs" : "text-ink-500 hover:text-ink-800")
-                : cn("h-11", t.key === active ? "text-ink-900" : "text-ink-500 hover:text-ink-800"),
-            )}
-          >
-            {t.label}
-            {variant === "underline" && t.key === active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand-600" />}
-          </button>
-        ))}
-      </div>
-      {tabs.map((t) => (
-        <div key={t.key} role="tabpanel" id={`${id}-${t.key}-panel`} aria-labelledby={`${id}-${t.key}`} hidden={t.key !== active} className="pt-5">
-          {t.content}
-        </div>
-      ))}
-    </div>
-  );
-}
+import { SheetHandle } from "./sheet-handle";
 
 /* ------------------------------- Modal -------------------------------- */
 
-/** Centered dialog (or right-side sheet with side="right"). Controlled. */
+const never = () => () => {};
+/** False on the server and while its page is taken over, then true. */
+const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);
+
+/**
+ * Centered dialog (or right-side sheet with side="right"). Controlled.
+ * On phones a centered dialog is a sheet at the bottom, which can be pulled down to close.
+ * Drawn in <body>: inside a sticky or moving block it would sit under the page header.
+ * The server has no <body> to draw in, so a dialog that starts open appears once the page loads.
+ */
 export function Modal({
   open,
   onClose,
@@ -78,8 +38,9 @@ export function Modal({
   side?: "center" | "right";
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const shown = useInBrowser() && open;
   useEffect(() => {
-    if (!open) return;
+    if (!shown) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -89,14 +50,14 @@ export function Modal({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
-  if (!open) return null;
+  }, [shown, onClose]);
+  if (!shown) return null;
   const width = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" }[size];
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px] animate-fade-in" onClick={onClose} aria-hidden="true" />
       <div
-        className={cn("absolute flex", side === "right" ? "inset-y-0 right-0 w-full justify-end" : "inset-0 items-center justify-center p-4")}
+        className={cn("absolute flex", side === "right" ? "inset-y-0 right-0 w-full justify-end" : "inset-0 items-end justify-center sm:items-center sm:p-4")}
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
         <div
@@ -104,26 +65,29 @@ export function Modal({
           role="dialog"
           aria-modal="true"
           tabIndex={-1}
+          data-sheet={side === "center" ? "" : undefined}
           className={cn(
-            "flex w-full flex-col bg-white shadow-pop outline-none animate-fade-in",
+            "flex w-full flex-col bg-surface shadow-pop outline-none",
             width,
-            side === "right" ? "h-full" : "max-h-[90vh] rounded-2xl",
+            side === "right" ? "h-full animate-fade-in" : "max-h-[90dvh] rounded-t-3xl max-sm:max-w-none max-sm:animate-sheet-in sm:animate-fade-in sm:rounded-2xl",
           )}
         >
+          {side === "center" && <SheetHandle onClose={onClose} className="-mb-3 sm:hidden" />}
           <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
             <div>
               <h2 className="text-base font-semibold text-ink-900">{title}</h2>
               {description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}
             </div>
-            <button onClick={onClose} className="-mr-2 rounded-lg p-1.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Close">
+            <button onClick={onClose} className="-mr-2 rounded-lg p-1.5 text-ink-400 max-sm:p-3 max-sm:-my-1.5 hover:bg-ink-100 hover:text-ink-700" aria-label="Close">
               <X size={18} />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-6 py-5 scrollbar-thin">{children}</div>
-          {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-6 py-3.5">{footer}</div>}
+          {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-6 py-3.5 max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:*:h-11 max-sm:*:flex-1">{footer}</div>}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -168,7 +132,7 @@ export function Switch({
         on ? "bg-brand-600" : "bg-ink-200",
       )}
     >
-      <span className={cn("inline-block size-4 rounded-full bg-white shadow-xs transition-transform", on ? "translate-x-[18px]" : "translate-x-0.5")} />
+      <span className={cn("inline-block size-4 rounded-full bg-veil shadow-xs transition-transform", on ? "translate-x-[18px]" : "translate-x-0.5")} />
     </button>
   );
   if (!label) return btn;
@@ -198,7 +162,8 @@ export function Popover({
   align = "end",
   className,
 }: {
-  trigger: (open: boolean) => ReactNode;
+  /** the button that opens it */
+  trigger: (open: boolean) => ReactElement<{ "aria-expanded"?: boolean }>;
   children: ReactNode | ((close: () => void) => ReactNode);
   align?: "start" | "end";
   className?: string;
@@ -219,11 +184,11 @@ export function Popover({
   const close = () => setOpen(false);
   return (
     <div ref={ref} className="relative">
-      <div onClick={() => setOpen((o) => !o)}>{trigger(open)}</div>
+      <div onClick={() => setOpen((o) => !o)}>{cloneElement(trigger(open), { "aria-expanded": open })}</div>
       {open && (
         <div
           className={cn(
-            "absolute top-full z-40 mt-2 min-w-56 rounded-xl border border-line bg-white p-1.5 shadow-pop animate-fade-in",
+            "absolute top-full z-40 mt-2 min-w-56 rounded-xl border border-line bg-surface p-1.5 shadow-pop animate-fade-in",
             align === "end" ? "right-0" : "left-0",
             className,
           )}
@@ -264,10 +229,27 @@ export function useToast() {
   const node = msg ? (
     <div
       role="status"
-      className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-pop animate-fade-in"
+      className="fixed bottom-[var(--toast-bottom,1.5rem)] left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-pop animate-fade-in"
     >
       {msg}
     </div>
   ) : null;
   return { show: setMsg, node };
+}
+
+let showOnPage: ((msg: string) => void) | null = null;
+
+/** Shows a message in the page's <PageToast>, for a button that may be gone once its action is done. */
+export const pageToast = (msg: string) => showOnPage?.(msg);
+
+/** Put once in a layout: it outlives the buttons that call pageToast(). */
+export function PageToast() {
+  const { show, node } = useToast();
+  useEffect(() => {
+    showOnPage = show;
+    return () => {
+      if (showOnPage === show) showOnPage = null;
+    };
+  }, [show]);
+  return node;
 }

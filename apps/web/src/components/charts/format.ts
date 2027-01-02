@@ -28,13 +28,17 @@ export function formatTick(v: number, fmt: ValueFormat = "number") {
   return formatCompact(v);
 }
 
-/** Rounds a max value up to a clean axis maximum and returns evenly spaced ticks. */
-export function niceTicks(max: number, count = 4) {
+/**
+ * Rounds a max value up to a clean axis maximum and returns evenly spaced ticks.
+ * `whole` keeps every tick a whole number: a tick of 0.5 orders would be labelled "1", next to the real 1.
+ */
+export function niceTicks(max: number, count = 4, whole = true) {
   if (max <= 0) return [0, 1];
   const raw = max / count;
   const mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const norm = raw / mag;
-  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  const nice = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  const step = whole ? Math.max(1, Math.ceil(nice)) : nice;
   const top = Math.ceil(max / step) * step;
   const ticks: number[] = [];
   for (let v = 0; v <= top + step / 2; v += step) ticks.push(v);

@@ -3,7 +3,7 @@
 import { signOut } from "@/app/actions/auth";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronDown,
@@ -21,8 +21,10 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { followsLink } from "@/components/ui/follow-link";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
+import { PhoneTabBar } from "./phone-nav";
 import { useCart, usePincode, useWishlist } from "./cart-context";
 import { isValidPincode } from "./delivery";
 import { NamedIcon } from "./icons";
@@ -58,6 +60,7 @@ function SearchShell({
   onQ,
   onCat,
   onSubmit,
+  busy,
   inputProps,
   children,
 }: {
@@ -68,14 +71,15 @@ function SearchShell({
   onQ?: (v: string) => void;
   onCat?: (v: string) => void;
   onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
+  busy?: boolean;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   children?: React.ReactNode;
 }) {
   const id = useId();
   const catLabel = categories.find((c) => c.slug === cat)?.name ?? "All";
   return (
-    <form action="/s" method="get" role="search" onSubmit={onSubmit} className={cn("relative", className)}>
-      <div className="group flex h-11 w-full items-stretch rounded-xl border border-line-strong bg-ink-50 transition-colors focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-100">
+    <form action="/s" method="get" role="search" aria-busy={busy} onSubmit={onSubmit} className={cn("relative", className)}>
+      <div className="group flex h-11 w-full items-stretch rounded-xl border border-line-strong bg-ink-50 transition-colors focus-within:border-brand-500 focus-within:bg-surface focus-within:ring-4 focus-within:ring-brand-100">
         <label htmlFor={`${id}-cat`} className="sr-only">
           Search in category
         </label>
@@ -84,7 +88,7 @@ function SearchShell({
             id={`${id}-cat`}
             name="cat"
             {...(onCat ? { value: cat, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => onCat(e.target.value) } : { defaultValue: cat })}
-            className="absolute inset-0 cursor-pointer opacity-0"
+            className="peer absolute inset-0 w-full cursor-pointer opacity-0"
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -95,7 +99,7 @@ function SearchShell({
           </select>
           <span
             aria-hidden="true"
-            className="pointer-events-none flex h-full max-w-40 items-center gap-1.5 rounded-l-xl border-r border-line bg-ink-100/70 pr-2.5 pl-3.5 text-[13px] font-medium text-ink-700"
+            className="pointer-events-none flex h-full max-w-40 items-center gap-1.5 rounded-l-xl border-r border-line bg-ink-100/70 pr-2.5 pl-3.5 text-[13px] font-medium text-ink-700 transition-colors duration-200 peer-hover:bg-ink-200 peer-hover:text-ink-900 peer-data-menu-open:bg-ink-200 peer-data-menu-open:text-ink-900"
           >
             <span className="truncate">{catLabel}</span>
             <ChevronDown size={14} className="shrink-0 text-ink-500" />
@@ -117,9 +121,9 @@ function SearchShell({
         <button
           type="submit"
           aria-label="Search"
-          className="m-1 flex w-11 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700"
+          className="m-1 flex w-11 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition-colors after:ms-0! hover:bg-brand-700"
         >
-          <Search size={18} strokeWidth={2} aria-hidden="true" />
+          {!busy && <Search size={18} strokeWidth={2} aria-hidden="true" />}
         </button>
       </div>
       {children}
@@ -129,12 +133,12 @@ function SearchShell({
 
 function SearchBoxInner({ categories, suggestions, className, initialQ, initialCat }: SearchProps & { initialQ: string; initialCat: string }) {
   const router = useRouter();
+  const [loading, startTransition] = useTransition();
   const [q, setQ] = useState(initialQ);
   const [cat, setCat] = useState(initialCat);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const listId = useId();
-  const wrapRef = useRef<HTMLDivElement>(null);
 
   const matches = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -151,25 +155,30 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
     return scored.slice(0, 8).map((x) => x.s);
   }, [q, suggestions]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => wrapRef.current && !wrapRef.current.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [open]);
-
   const go = (href: string) => {
     setOpen(false);
-    router.push(href);
+    startTransition(() => router.push(href));
+  };
+
+  const search = (category: string) => {
+    const sp = new URLSearchParams();
+    if (q.trim()) sp.set("q", q.trim());
+    if (category) sp.set("cat", category);
+    go(`/s${sp.size ? `?${sp}` : ""}`);
+  };
+
+  // choosing a category acts at once: it searches there for what is typed, or opens the category when nothing is
+  const onCat = (category: string) => {
+    setCat(category);
+    if (q.trim()) search(category);
+    else if (category) go(`/c/${category}`);
+    else if (initialCat) go("/s");
   };
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (open && active >= 0 && matches[active]) return go(matches[active].href);
-    const sp = new URLSearchParams();
-    if (q.trim()) sp.set("q", q.trim());
-    if (cat) sp.set("cat", cat);
-    go(`/s${sp.size ? `?${sp}` : ""}`);
+    search(cat);
   };
 
   const highlight = (label: string) => {
@@ -188,7 +197,7 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
   const showList = open && matches.length > 0;
 
   return (
-    <div ref={wrapRef} className={cn("relative", className)}>
+    <div className={cn("relative", className)}>
       <SearchShell
         categories={categories}
         q={q}
@@ -198,7 +207,8 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
           setOpen(true);
           setActive(-1);
         }}
-        onCat={setCat}
+        onCat={onCat}
+        busy={loading}
         onSubmit={onSubmit}
         inputProps={{
           role: "combobox",
@@ -207,6 +217,9 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
           "aria-autocomplete": "list",
           "aria-activedescendant": active >= 0 ? `${listId}-${active}` : undefined,
           onFocus: () => setOpen(true),
+          // a click when the box already has the focus, as after choosing a suggestion
+          onClick: () => setOpen(true),
+          onBlur: () => setOpen(false),
           onKeyDown: (e) => {
             if (!matches.length) return;
             if (e.key === "ArrowDown") {
@@ -216,7 +229,9 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActive((a) => (a <= 0 ? matches.length - 1 : a - 1));
-            } else if (e.key === "Escape") {
+            } else if (e.key === "Escape" && open) {
+              // the browser would also empty the box; the first Escape only closes the list
+              e.preventDefault();
               setOpen(false);
             }
           },
@@ -226,7 +241,7 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
           <ul
             id={listId}
             role="listbox"
-            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-line bg-white py-1.5 shadow-pop animate-fade-in"
+            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-pop animate-fade-in"
           >
             {matches.map((m, i) => (
               <li
@@ -276,17 +291,17 @@ export function CartButton({ compact = false }: { compact?: boolean }) {
     >
       <span className="relative">
         <ShoppingCart size={22} strokeWidth={1.8} aria-hidden="true" />
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-semibold tabular-nums ring-2 ring-white",
-            count ? "bg-brand-600 text-white" : "bg-ink-200 text-ink-600",
-          )}
-        >
-          {count > 99 ? "99+" : count}
-        </span>
+        {count > 0 && (
+          <span
+            key={count}
+            aria-hidden="true"
+            className="absolute -top-2 left-3 flex h-[18px] min-w-[18px] animate-fade-in items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] leading-none font-semibold text-white tabular-nums"
+          >
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
       </span>
-      {!compact && <span className="hidden text-sm font-semibold xl:inline">Cart</span>}
+      {!compact && <span className={cn("hidden text-sm font-semibold xl:inline", count > 99 ? "ml-3" : count > 0 && "ml-1")}>Cart</span>}
     </Link>
   );
 }
@@ -298,7 +313,7 @@ export function WishlistLink() {
       <span className="relative">
         <Heart size={21} strokeWidth={1.8} aria-hidden="true" />
         {ids.length > 0 && (
-          <span aria-hidden="true" className="absolute -top-1 -right-1 size-2 rounded-full bg-brand-600 ring-2 ring-white" />
+          <span aria-hidden="true" className="absolute -top-1 -right-1 size-2 rounded-full bg-accent-400" />
         )}
       </span>
       <span className="hidden xl:inline">Wishlist</span>
@@ -327,18 +342,17 @@ const STAFF_LINK_META: Record<StaffLink["key"], { name: string; icon: Workspace[
 };
 
 /** Links to AltasGoods Control, Shipping, Care Desk and the launcher, for staff only. */
-function StaffLinks({ links, onNavigate, compact }: { links: StaffLink[]; onNavigate?: () => void; compact?: boolean }) {
+function StaffLinks({ links, compact }: { links: StaffLink[]; compact?: boolean }) {
   if (!links.length) return null;
   return (
     <div className={cn("border-t border-line", compact ? "mt-1.5 pt-1.5" : "px-2 py-3")}>
-      <p className={cn("text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase", compact ? "px-3 pt-1 pb-1" : "px-2 pb-1")}>Workspaces</p>
+      <p className={cn("text-xs font-semibold tracking-[0.06em] text-ink-400 uppercase", compact ? "px-3 pt-1 pb-1" : "px-2 pb-1")}>Workspaces</p>
       {links.map((l) => {
         const meta = STAFF_LINK_META[l.key];
         return (
           <Link
             key={l.key}
             href={l.href}
-            onClick={onNavigate}
             className={cn(
               "flex items-center gap-3 rounded-lg text-sm text-ink-700 hover:bg-ink-50 hover:text-ink-900",
               compact ? "px-3 py-2" : "px-2 py-2.5 font-medium text-ink-800",
@@ -357,6 +371,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ref = useRef<HTMLDivElement>(null);
+  const hoveredOpenAt = useRef(-Infinity);
   const menuId = useId();
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
@@ -377,13 +392,24 @@ export function AccountMenu({ customer }: { customer: Customer }) {
     };
   }, [open]);
 
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   const enter = () => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(true), 150);
+    if (open) return;
+    timer.current = setTimeout(() => {
+      hoveredOpenAt.current = performance.now();
+      setOpen(true);
+    }, 150);
   };
   const leave = () => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(false), 300);
+  };
+
+  const closeNow = () => {
+    clearTimeout(timer.current);
+    setOpen(false);
   };
 
   const links = [
@@ -399,7 +425,12 @@ export function AccountMenu({ customer }: { customer: Customer }) {
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          clearTimeout(timer.current);
+          // hovering opens the menu just before most clicks land: that click means "open", not "close"
+          const justOpened = performance.now() - hoveredOpenAt.current < 600;
+          setOpen((o) => !o || justOpened);
+        }}
         className="flex h-11 items-center gap-2 rounded-lg px-2.5 text-left transition-colors hover:bg-ink-50"
       >
         <UserRound size={21} strokeWidth={1.8} className="text-ink-800 lg:hidden" aria-hidden="true" />
@@ -412,7 +443,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
         <span className="sr-only lg:hidden">Account</span>
       </button>
       {open && (
-        <div id={menuId} className="absolute top-full right-0 z-50 mt-1.5 w-72 rounded-2xl border border-line bg-white p-2 shadow-pop animate-fade-in">
+        <div id={menuId} onClick={(e) => followsLink(e) && closeNow()} className="absolute top-full right-0 z-50 mt-1.5 w-72 rounded-2xl border border-line bg-surface p-2 shadow-pop animate-fade-in">
           {!customer.signedIn ? (
             <div className="rounded-xl bg-ink-50 p-3">
               <Link href="/login" className="flex h-10 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">
@@ -445,7 +476,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
               </li>
             ))}
           </ul>
-          <StaffLinks links={customer.workspaces ?? []} compact onNavigate={() => setOpen(false)} />
+          <StaffLinks links={customer.workspaces ?? []} compact />
           {customer.signedIn && (
             <form action={signOut.bind(null, "/")} className="mt-1.5 border-t border-line pt-1.5">
               <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-ink-600 hover:bg-ink-50 hover:text-ink-900">
@@ -462,7 +493,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
 
 /* ------------------------------- Deliver to ----------------------------- */
 
-export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: AddressLite[]; name: string; variant?: "bar" | "line" }) {
+export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: AddressLite[]; name: string; variant?: "bar" | "chip" }) {
   const { pincode, setPincode } = usePincode();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -493,24 +524,29 @@ export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: Add
   };
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={cn("relative", variant === "chip" && "lg:hidden")}>
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        aria-label={variant === "chip" ? `Deliver to ${pincode}` : undefined}
+        onClick={() => {
+          setError(null);
+          setOpen((o) => !o);
+        }}
         className={cn(
           "flex items-center gap-1.5 rounded-md text-left transition-colors",
-          variant === "bar" ? "h-7 px-1.5 text-[13px] text-ink-600 hover:bg-ink-100 hover:text-ink-900" : "w-full py-2 text-[13px] text-ink-700",
+          variant === "bar" ? "h-7 px-1.5 text-[13px] text-ink-600 hover:bg-ink-100 hover:text-ink-900" : "h-11 px-2 text-[13px] text-ink-700",
         )}
       >
         <MapPin size={15} strokeWidth={1.9} className="shrink-0 text-ink-500" aria-hidden="true" />
         <span className="truncate">
-          Deliver to {name ? `${name}, ` : ""}<span className="font-semibold text-ink-900">{pincode}</span>
+          {variant === "bar" && <>Deliver to {name ? `${name}, ` : ""}</>}
+          <span className="font-semibold text-ink-900">{pincode}</span>
         </span>
         <ChevronDown size={14} className="shrink-0 text-ink-400" aria-hidden="true" />
       </button>
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-white p-4 shadow-pop animate-fade-in">
+        <div className={cn("absolute top-full z-50 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-4 shadow-pop animate-fade-in", variant === "chip" ? "-right-10" : "left-0")}>
           <p className="font-display text-[15px] font-semibold text-ink-900">Choose your location</p>
           <p className="mt-0.5 text-[13px] text-ink-500">Delivery dates, cash on delivery and offers depend on your pincode.</p>
           <ul className="mt-3 flex flex-col gap-2">
@@ -526,7 +562,7 @@ export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: Add
                 >
                   <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-900">
                     {a.name}
-                    <span className="rounded bg-ink-100 px-1.5 py-px text-[10px] font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
+                    <span className="rounded bg-ink-100 px-1.5 py-px text-xs font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-ink-500">
                     {a.line1}, {a.city} {a.pincode}
@@ -591,23 +627,24 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="flex size-10 items-center justify-center rounded-lg text-ink-800 hover:bg-ink-50 lg:hidden">
+      <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="-ml-2 flex size-11 items-center justify-center rounded-lg text-ink-800 hover:bg-ink-50 lg:hidden">
         <Menu size={22} strokeWidth={1.8} aria-hidden="true" />
       </button>
+      <PhoneTabBar signedIn={customer.signedIn} menuOpen={open} onMenu={() => setOpen(true)} />
       {open &&
         createPortal(
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px] animate-fade-in" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-white shadow-pop animate-slide-in">
+          <div className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-surface shadow-pop animate-slide-in" onClick={(e) => followsLink(e) && setOpen(false)}>
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <Logo size="sm" />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-11 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100">
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto scrollbar-thin">
               <Link href={customer.signedIn ? "/account" : "/login"} className="flex items-center gap-3 bg-brand-950 px-4 py-4 text-white">
-                <span className="flex size-10 items-center justify-center rounded-full bg-white/10 font-display font-semibold">{customer.signedIn ? customer.firstName[0] : <UserRound size={18} aria-hidden="true" />}</span>
+                <span className="flex size-10 items-center justify-center rounded-full bg-veil/10 font-display font-semibold">{customer.signedIn ? customer.firstName[0] : <UserRound size={18} aria-hidden="true" />}</span>
                 <span className="flex-1">
                   <span className="block text-sm font-semibold">{customer.signedIn ? `Hello, ${customer.firstName}` : "Sign in"}</span>
                   <span className="block text-xs text-brand-200">{customer.signedIn ? "Your account" : "Orders, wishlist and faster checkout"}</span>
@@ -627,13 +664,13 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
                     </summary>
                     <ul className="mb-2 ml-13 border-l border-line pl-3">
                       <li>
-                        <Link href={`/c/${c.slug}`} className="block py-1.5 text-sm font-medium text-brand-700">
+                        <Link href={`/c/${c.slug}`} className="block py-2.5 text-sm font-medium text-brand-700">
                           Shop all {c.name}
                         </Link>
                       </li>
                       {c.subs.map((s) => (
                         <li key={s.slug}>
-                          <Link href={`/s?q=${encodeURIComponent(s.name)}&cat=${c.slug}`} className="block py-1.5 text-sm text-ink-600 hover:text-ink-900">
+                          <Link href={`/s?q=${encodeURIComponent(s.name)}&cat=${c.slug}`} className="block py-2.5 text-sm text-ink-600 hover:text-ink-900">
                             {s.name}
                           </Link>
                         </li>
@@ -657,7 +694,7 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
                   </Link>
                 ))}
               </div>
-              <StaffLinks links={customer.workspaces ?? []} onNavigate={() => setOpen(false)} />
+              <StaffLinks links={customer.workspaces ?? []} />
               <div className="border-t border-line px-2 py-3 empty:hidden">
                 {customer.signedIn && (
                   <form action={signOut.bind(null, "/")}>

@@ -246,13 +246,25 @@ test("a customer's review is stored, the store's reply shows under it, and the r
   const shop = await browser.newContext();
   const pdp = await shop.newPage();
   await signIn(pdp, email);
+
+  // a link that asks for the form opens it, and the server draws the page around it without an error
+  const asked = `/account/reviews?write=${product.slug}`;
+  const html = await (await shop.request.get(asked)).text();
+  expect(html).toContain("Waiting for your review</h2>");
+  await pdp.goto(asked);
+  await expect(pdp.getByRole("dialog").getByRole("heading", { name: "Write a review" })).toBeVisible();
+
   await pdp.goto(`/p/${product.slug}#reviews`);
   await pdp.locator("#reviews").getByRole("button", { name: "Write a review" }).click();
   await pdp.getByRole("button", { name: "5 stars" }).click();
   await pdp.fill("#rv-title", title);
   await pdp.fill("#rv-body", "Solid copper, no leaks after a month.");
   await pdp.getByRole("button", { name: "Post review" }).click();
-  await expect(pdp.getByText("your review is live")).toBeVisible();
+  // the button goes once the review is in; the thank you stays
+  await Promise.all([
+    expect(pdp.getByText("your review is live")).toBeVisible(),
+    expect(pdp.locator("#reviews").getByRole("link", { name: "Your reviews" })).toBeVisible(),
+  ]);
 
   const review = await row<{ id: string; rating: number; status: string; order_item_id: string }>(
     "select id, rating, status, order_item_id from reviews where user_id = $1 and product_id = $2",
@@ -275,6 +287,16 @@ test("a customer's review is stored, the store's reply shows under it, and the r
   const shown = pdp.locator("#reviews li", { hasText: title });
   await expect(shown.getByText("Response from AltasGoods")).toBeVisible();
   await expect(shown.getByText("Thank you, Ishita. Enjoy it!")).toBeVisible();
+
+  // deleting it says so, although the button goes with the review
+  await pdp.goto("/account/reviews");
+  await pdp.getByRole("button", { name: /^Delete your review of/ }).click();
+  await pdp.getByRole("dialog").getByRole("button", { name: "Delete review" }).click();
+  await Promise.all([
+    expect(pdp.getByText("Review deleted")).toBeVisible(),
+    expect(pdp.getByRole("button", { name: /^Delete your review of/ })).toHaveCount(0),
+  ]);
+  expect(await row("select 1 from reviews where id = $1", [review!.id])).toBeFalsy();
   await shop.close();
   await ctx.close();
 });

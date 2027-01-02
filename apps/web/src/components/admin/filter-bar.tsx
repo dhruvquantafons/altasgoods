@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
+import { QueryForm } from "@/components/ui/query-form";
 import { cn } from "@/lib/utils";
 
 export interface FilterSelect {
@@ -16,8 +17,8 @@ export interface FilterSelect {
 }
 
 /**
- * URL driven filter row: a GET form with search plus selects. Works without
- * JavaScript; params outside the form (for example the active tab) are kept
+ * URL driven filter row: a GET form with search plus selects. Updates without
+ * a full reload, and works without JavaScript; params outside the form (for example the active tab) are kept
  * through hidden inputs.
  */
 export function FilterBar({
@@ -41,7 +42,13 @@ export function FilterBar({
   const keepEntries = Object.entries(keep).filter(([, v]) => v !== undefined && v !== "") as [string, string][];
   const clearHref = keepEntries.length ? `${path}?${new URLSearchParams(keepEntries).toString()}` : path;
   return (
-    <form method="get" action={path} className={cn("flex flex-wrap items-center gap-2", className)} role="search">
+    <QueryForm
+      // new filters start the fields afresh, so Clear also empties what was typed
+      key={JSON.stringify([q, ...selects.map((s) => s.value)])}
+      action={path}
+      className={cn("flex flex-wrap items-center gap-2", className)}
+      role="search"
+    >
       {keepEntries.map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
@@ -70,6 +77,6 @@ export function FilterBar({
           Clear
         </Link>
       )}
-    </form>
+    </QueryForm>
   );
 }

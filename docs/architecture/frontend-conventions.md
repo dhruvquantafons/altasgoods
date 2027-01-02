@@ -74,16 +74,15 @@ Elegance rules: hairline borders before shadows, one primary button per view, ge
 - `@/components/ui/badge`: `Badge` (tone), `StatusBadge` (meta from `lib/status`), `toneText`, `toneBg`.
 - `@/components/ui/card`: `Card`, `CardHeader` (title, description, action), `CardBody`, `CardFooter`, `Divider`.
 - `@/components/ui/input`: `Input` (icon, suffix), `Textarea`, `Select`, `Label`, `Field`, `Checkbox`, `Radio`.
-- `@/components/ui/table`: `TableContainer`, `Table`, `THead`, `TBody`, `TR`, `TH`, `TD` (cells are nowrap by default; add `whitespace-normal` for prose), `TableToolbar`, `TableFooter` (pass `prevHref` / `nextHref` to make pagination navigate).
+- `@/components/ui/table`: `TableContainer`, `Table`, `THead`, `TBody`, `TR`, `TH`, `TD` (cells are nowrap by default; add `whitespace-normal` for prose).
 - `@/components/ui/tabs`: `TabLinks` (URL driven, server safe; variants underline and pill).
 - `@/components/ui/interactive` (client): `Tabs`, `Modal` (center or right sheet), `Switch`, `Popover`, `MenuItem`, `useToast`.
-- `@/components/ui/page-header`: `PageHeader`, `SectionHeading`, `Breadcrumbs`.
+- `@/components/ui/page-header`: `PageHeader`, `Breadcrumbs`.
 - `@/components/ui/stat-card`: `StatCard` (label, value, delta, deltaLabel, upIsGood, icon, trend, href).
-- `@/components/ui/misc`: `Avatar`, `Progress`, `EmptyState`, `RatingPill`, `Stars`, `Price`, `Kbd`, `Stepper`, `Timeline`, `DescriptionList`, `IconTile`.
+- `@/components/ui/misc`: `Avatar`, `EmptyState`, `RatingPill`, `Stars`, `Price`, `Kbd`, `Stepper`, `Timeline`, `DescriptionList`, `IconTile`.
 - `@/components/charts/area-chart` (client): `AreaChart` (data `{ label, ...series }[]`, series, format). A `null` or missing value draws a gap, so a "today" series can stop at the last completed period.
 - `@/components/charts/use-width` (client): `useWidth()` returns `[ref, width]` where width is `null` until measured; render the SVG only once it is a number.
-- `@/components/charts/bar-chart` (client): `BarChart` (grouped columns, `emphasis` index).
-- `@/components/charts/static`: `Sparkline`, `BarList`, `StackedBar`, `Funnel`.
+- `@/components/charts/static`: `Sparkline`, `BarList`, `StackedBar`.
 - `@/components/commerce/product-image`: `ProductImage` (fixed `size` for thumbnails or fill mode).
 - `@/components/brand/logo`: `Logo`, `LogoMark`.
 
@@ -91,9 +90,9 @@ Chart rules (from the data visualisation method): one y axis only (never dual ax
 
 ## Data layer
 
-Import from `@/lib/mock` only. Everything is deterministic (seeded) and anchored to `NOW` (1 Oct 2026, 10:30 IST), so server and client renders agree. Key exports: `products`, `categories`, `brands`, `getProduct`, `searchProducts`, `sellers`, `CURRENT_SELLER_ID` (Apex Retail), `customers`, `CURRENT_CUSTOMER` (Ananya Sharma), `customerAddresses`, `orders`, `myOrders`, `getOrder`, `sellerOrderLines`, `returns`, `refunds`, `settlementsForSeller`, `allSettlements`, `feesForLine` and the rate card constants, `hubs`, `CURRENT_HUB_ID`, `associates`, `shipments`, `tickets`, `reviews`, `coupons`, `campaigns`, notifications, `platformDaily`, `sellerDaily`, `categoryMix`, `regionMix`, `funnel`, `paymentMix`, `SALE_EVENT`.
+Live pages read the API through `@/lib/api`, `@/lib/store-catalog`, `@/lib/store-promotions` and `@/lib/store-settings`.
 
-When a page needs data that does not exist yet, add a new file under `src/lib/mock/` named for the area (for example `seller-extra.ts`) and import it directly. Do not edit the shared mock files.
+`src/lib/mock/` holds the demo data, anchored to `MOCK_EPOCH` (1 Oct 2026, 10:30 IST), and a few storefront helpers. The API's seed scripts (`apps/api/src/db/seed.ts` and `seed-support.ts`) load `catalog`, `engagement`, `orders`, `logistics`, `people`, `ops-extra` and `store-extra` from it at run time, so search there before deleting an export that looks unused.
 
 ## Status mapping to the backend spec
 
@@ -101,11 +100,11 @@ When a page needs data that does not exist yet, add a new file under `src/lib/mo
 
 ## Dates and time zones
 
-All dates render in IST through `formatDate`, `formatDateShort`, `formatDateTime`, `formatTime` and `formatWeekday`, which pin `timeZone: "Asia/Kolkata"`. Never call `getHours()` or `toLocaleTimeString()` directly: use `istHour(d)` and `istMinuteOfDay(d)`, so output is identical on a UTC server, an IST laptop and a shopper's phone.
+All dates render in IST through `formatDate`, `formatDateShort`, `formatDateTime`, and `formatWeekday`, which pin `timeZone: "Asia/Kolkata"`. Never call `getHours()` or `toLocaleTimeString()` directly: use `istHour(d)` and `istMinuteOfDay(d)`, so output is identical on a UTC server, an IST laptop and a shopper's phone.
 
 ## Known follow-ups
 
-- Area status maps that should move into `lib/status.ts` once the backend enums land: `components/logistics/meta.ts` (runsheet, NDR case, line haul, cash deposit, FC task) and `components/admin/admin-status.ts` (KYC, claims, payouts, moderation).
+- Area status maps that should move into `lib/status.ts` once the backend enums land: `components/logistics/meta.ts` (runsheet, NDR case, line haul, cash deposit, FC task) and `components/admin/admin-status.ts`.
 - A few areas keep local variants of shared widgets from before the shared fixes (store price row, account and Plus switches, admin share bar, logistics progress chart). They can be folded back into `components/ui` and `components/charts`.
 - Every action is a mock (toasts and local state). Wire them to the API as described in `system-architecture.md`.
 

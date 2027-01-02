@@ -24,7 +24,7 @@ export function TabLinks({ items, active, className, variant = "underline" }: { 
             aria-current={t.key === active ? "page" : undefined}
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors",
-              t.key === active ? "bg-white text-ink-900 shadow-xs" : "text-ink-500 hover:text-ink-800",
+              t.key === active ? "bg-surface text-ink-900 shadow-xs" : "text-ink-500 hover:text-ink-800",
             )}
           >
             {t.label}

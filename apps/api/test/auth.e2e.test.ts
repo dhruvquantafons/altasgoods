@@ -225,8 +225,8 @@ describe("forgot password", () => {
 describe("profile", () => {
   it("changes the sign in email only after the new address is confirmed", async () => {
     const { auth } = await signUp(t.http, "mover@example.com");
-    await t.http.post("/v1/me/email/otp").set(auth).send({ email: DEMO_CUSTOMER }).expect(409);
-    await t.http.post("/v1/me/email/otp").set(auth).send({ email: "moved@example.com" }).expect(200);
+    await t.http.post("/v1/me/email/otp").set(auth).send({ email: DEMO_CUSTOMER, password: "a-long-password" }).expect(409);
+    await t.http.post("/v1/me/email/otp").set(auth).send({ email: "moved@example.com", password: "a-long-password" }).expect(200);
     await t.http.post("/v1/me/email/verify").set(auth).send({ code: outbox.codeFor("moved@example.com") }).expect(200);
     await signIn(t.http, "moved@example.com", "a-long-password");
     await t.http.post("/v1/auth/login").send({ email: "mover@example.com", password: "a-long-password" }).expect(401);

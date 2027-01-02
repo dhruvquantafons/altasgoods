@@ -29,7 +29,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
   const empty = totals.lines.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-32 sm:px-6 lg:px-8 lg:pt-8 lg:pb-24">
+    <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-16 sm:px-6 lg:px-8 lg:pt-8 lg:pb-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink-900 lg:text-[28px]">Your cart</h1>
@@ -61,7 +61,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
           <div className="flex min-w-0 flex-col gap-5">
             {(() => {
               const days = promiseDays(totals.deliveryDays, info, now);
@@ -106,7 +106,7 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
                     href="/checkout"
                     className="hidden h-12 w-full items-center justify-center rounded-xl bg-brand-600 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700 lg:flex"
                   >
-                    Place order
+                    Proceed to checkout
                   </Link>
                   <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500">
                     <Lock size={13} aria-hidden="true" /> Safe and secure payments. Easy returns.
@@ -135,10 +135,10 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
                   </Link>
                   <p className="mt-1 text-sm font-semibold text-ink-900 tabular-nums">{formatINR(l.unitPrice)}</p>
                   <div className="mt-2 flex gap-4 text-[13px] font-medium">
-                    <button type="button" onClick={() => cart.moveToCart(l.line.key)} className="text-brand-700 hover:underline">
+                    <button type="button" onClick={() => cart.moveToCart(l.line.key)} className="text-brand-700 hover:underline pointer-coarse:min-h-11">
                       Move to cart
                     </button>
-                    <button type="button" onClick={() => cart.remove(l.line.key)} className="text-ink-500 hover:text-ink-800">
+                    <button type="button" onClick={() => cart.remove(l.line.key)} className="text-ink-500 hover:text-ink-800 pointer-coarse:min-h-11">
                       Remove
                     </button>
                   </div>
@@ -151,15 +151,15 @@ export function CartView({ catalog, coupons: all, children }: { catalog: CartCat
 
       {children}
 
-      {/* Mobile sticky place-order bar */}
+      {/* Mobile sticky checkout bar */}
       {!empty && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur lg:hidden">
+        <div className="phone-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/70 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl lg:hidden">
           <div>
             <p className="text-lg font-semibold text-ink-900 tabular-nums">{formatINR(totals.total)}</p>
             {totals.savings > 0 && <p className="text-xs font-medium text-success-700">You save {formatINR(totals.savings)}</p>}
           </div>
           <Link href="/checkout" className="inline-flex h-11 items-center rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white">
-            Place order
+            Checkout
           </Link>
         </div>
       )}
@@ -187,7 +187,7 @@ function CartLineRow({ l }: { l: PricedLine }) {
             {l.line.variant && <p className="mt-1 text-[13px] text-ink-500">{l.line.variant}</p>}
             <p className={cn("mt-1 text-xs font-medium", oos ? "text-danger-700" : l.offer.stock <= 8 ? "text-warning-700" : "text-success-700")}>
               {oos ? "Out of stock" : l.offer.stock <= 8 ? `Only ${l.offer.stock} left` : "In stock"}
-              <span className="font-normal text-ink-500">, {l.offer.returnWindowDays ? `${l.offer.returnWindowDays} day returns` : "not returnable"}</span>
+              <span className="font-normal text-ink-500">, {l.offer.returnPolicy}</span>
             </p>
           </div>
           <div className="shrink-0 sm:text-right">
@@ -201,12 +201,12 @@ function CartLineRow({ l }: { l: PricedLine }) {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <div className="flex h-9 items-center rounded-lg border border-line-strong" role="group" aria-label={`Quantity for ${l.product.title}`}>
+          <div className="flex h-9 items-center rounded-lg border border-line-strong pointer-coarse:h-11" role="group" aria-label={`Quantity for ${l.product.title}`}>
             <button
               type="button"
               onClick={() => (l.line.qty <= 1 ? cart.remove(l.line.key) : cart.setQty(l.line.key, l.line.qty - 1))}
               aria-label={l.line.qty <= 1 ? "Remove item" : "Decrease quantity"}
-              className="flex size-9 items-center justify-center text-ink-700"
+              className="flex size-9 items-center justify-center text-ink-700 pointer-coarse:size-11"
             >
               {l.line.qty <= 1 ? <Trash2 size={14} aria-hidden="true" /> : <Minus size={14} aria-hidden="true" />}
             </button>
@@ -218,15 +218,15 @@ function CartLineRow({ l }: { l: PricedLine }) {
               onClick={() => cart.setQty(l.line.key, l.line.qty + 1)}
               disabled={l.line.qty >= max}
               aria-label="Increase quantity"
-              className="flex size-9 items-center justify-center text-ink-700 disabled:text-ink-300"
+              className="flex size-9 items-center justify-center text-ink-700 disabled:text-ink-300 pointer-coarse:size-11"
             >
               <Plus size={14} aria-hidden="true" />
             </button>
           </div>
-          <button type="button" onClick={() => cart.saveForLater(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900">
+          <button type="button" onClick={() => cart.saveForLater(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900 pointer-coarse:min-h-11">
             <Bookmark size={14} aria-hidden="true" /> Save for later
           </button>
-          <button type="button" onClick={() => cart.remove(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900">
+          <button type="button" onClick={() => cart.remove(l.line.key)} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:text-ink-900 pointer-coarse:min-h-11">
             <Trash2 size={14} aria-hidden="true" /> Remove
           </button>
         </div>
@@ -252,7 +252,7 @@ function CouponBox({ coupons, lines }: { coupons: CouponLite[]; lines: PricedLin
   };
 
   return (
-    <section aria-labelledby="coupon-heading" className="rounded-2xl border border-line bg-white p-5">
+    <section aria-labelledby="coupon-heading" className="rounded-2xl border border-line bg-surface p-5">
       <h2 id="coupon-heading" className="flex items-center gap-2 text-sm font-semibold text-ink-900">
         <Tag size={16} className="text-ink-500" aria-hidden="true" /> Coupons
       </h2>
@@ -262,7 +262,7 @@ function CouponBox({ coupons, lines }: { coupons: CouponLite[]; lines: PricedLin
             <p className="font-mono text-[13px] font-semibold text-success-700">{applied.code}</p>
             <p className="truncate text-xs text-ink-600">{applied.description}</p>
           </div>
-          <button type="button" onClick={() => cart.applyCoupon(null)} aria-label={`Remove coupon ${applied.code}`} className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-white">
+          <button type="button" onClick={() => cart.applyCoupon(null)} aria-label={`Remove coupon ${applied.code}`} className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-surface">
             <X size={16} aria-hidden="true" />
           </button>
         </div>

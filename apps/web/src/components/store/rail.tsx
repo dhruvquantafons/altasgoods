@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
  */
 export function Rail({ children, label, className }: { children: ReactNode; label: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
+  // no arrows until the row is measured, so none flashes up beside a row that has nothing to scroll
+  const [edges, setEdges] = useState({ start: true, end: true });
 
   useEffect(() => {
     const el = ref.current;
@@ -39,7 +40,8 @@ export function Rail({ children, label, className }: { children: ReactNode; labe
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:gap-6 lg:px-0"
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-2 pb-3 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:gap-4 lg:px-0"
+        data-reveal="each"
       >
         {children}
       </div>
@@ -53,7 +55,7 @@ export function Rail({ children, label, className }: { children: ReactNode; labe
             aria-label={d === "prev" ? `Scroll ${label} back` : `Scroll ${label} forward`}
             disabled={hidden}
             className={cn(
-              "absolute top-[34%] z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white text-ink-800 shadow-raised transition-all hover:bg-ink-50 lg:flex",
+              "absolute top-[34%] z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-white/90 text-ink-800 shadow-raised transition-all hover:scale-110 lg:flex",
               d === "prev" ? "-left-5" : "-right-5",
               // invisible at the ends, so it is out of the way for pointers and screen readers alike
               hidden ? "invisible opacity-0" : "opacity-100",
@@ -69,5 +71,5 @@ export function Rail({ children, label, className }: { children: ReactNode; labe
 
 /** Fixed-width slot for a card inside a Rail. */
 export function RailItem({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("w-[44vw] max-w-56 shrink-0 snap-start sm:w-52 lg:w-[calc((100%-5*1.5rem)/6)] lg:max-w-none", className)}>{children}</div>;
+  return <div className={cn("w-[44vw] max-w-56 shrink-0 snap-start *:h-full sm:w-52 lg:w-[calc((100%-4*1rem)/5)] lg:max-w-none", className)}>{children}</div>;
 }

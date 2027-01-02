@@ -1,7 +1,7 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { Controller, Get, Headers, HttpCode, Inject, Logger } from "@nestjs/common";
 import { ApiExcludeController } from "@nestjs/swagger";
 import { ApiError } from "../../common/errors.js";
+import { sameSecret } from "../../common/same-secret.js";
 import { env } from "../../config/env.js";
 import { Public } from "../auth/auth.guard.js";
 import { JobsService } from "../jobs/jobs.service.js";
@@ -10,12 +10,10 @@ import { RefundsService } from "./payments/refunds.service.js";
 import { ReturnsService } from "./returns/returns.service.js";
 import { ShippingService } from "./shipping/shipping.service.js";
 
-const digest = (s: string) => createHash("sha256").update(s).digest();
-
 /** Whether the Authorization header carries exactly "Bearer <CRON_SECRET>", compared in constant time. */
 export function cronAuthorized(header: string | undefined, secret: string | undefined) {
   if (!secret || !header) return false;
-  return timingSafeEqual(digest(header), digest(`Bearer ${secret}`));
+  return sameSecret(header, `Bearer ${secret}`);
 }
 
 /**

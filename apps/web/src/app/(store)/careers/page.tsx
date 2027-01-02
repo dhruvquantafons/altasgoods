@@ -47,7 +47,7 @@ export default async function CareersPage(props: PageProps<"/careers">) {
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {benefits.map((b) => (
-              <div key={b.title} className="rounded-2xl border border-line bg-white p-6">
+              <div key={b.title} className="rounded-2xl border border-line bg-surface p-6">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                   <b.icon size={19} strokeWidth={1.8} aria-hidden="true" />
                 </span>
@@ -78,7 +78,7 @@ export default async function CareersPage(props: PageProps<"/careers">) {
                 aria-current={t === team ? "true" : undefined}
                 className={cn(
                   "shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
-                  t === team ? "border-ink-900 bg-ink-900 text-white" : "border-line-strong bg-white text-ink-700 hover:border-ink-400",
+                  t === team ? "border-ink-900 bg-ink-900 text-white" : "border-line-strong bg-surface text-ink-700 hover:border-ink-400",
                 )}
               >
                 {t}
@@ -86,7 +86,7 @@ export default async function CareersPage(props: PageProps<"/careers">) {
             ))}
           </nav>
 
-          <ul className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+          <ul className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {roles.map((r) => (
               <li key={r.slug}>
                 <Link href={`/careers/${r.slug}`} className="group flex flex-col gap-2 p-5 transition-colors hover:bg-ink-50/60 sm:flex-row sm:items-center sm:justify-between lg:px-6">
@@ -115,7 +115,7 @@ export default async function CareersPage(props: PageProps<"/careers">) {
           </h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((s, i) => (
-              <li key={s} className="rounded-2xl border border-line bg-white p-5">
+              <li key={s} className="rounded-2xl border border-line bg-surface p-5">
                 <span className="font-mono text-xs text-ink-400">0{i + 1}</span>
                 <p className="mt-2 text-sm font-semibold text-ink-900">{s}</p>
               </li>

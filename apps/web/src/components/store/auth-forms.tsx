@@ -28,7 +28,7 @@ function passwordProblem(v: string) {
 }
 
 const primaryButton =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:bg-brand-400";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-50";
 
 function Submit({ busy, idle, working }: { busy: boolean; idle: string; working: string }) {
   return (
@@ -174,7 +174,7 @@ function CodeInput({ digits, setDigits, error, onTyped }: { digits: string[]; se
               if (e.key === "ArrowRight" && i < OTP_LENGTH - 1) refs.current[i + 1]?.focus();
             }}
             className={cn(
-              "size-12 rounded-xl border bg-white text-center font-display text-xl font-semibold text-ink-900 tabular-nums transition-colors focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none sm:size-14",
+              "size-12 rounded-xl border bg-surface text-center font-display text-xl font-semibold text-ink-900 tabular-nums transition-colors focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none sm:size-14",
               error ? "border-danger-500" : d ? "border-ink-400" : "border-line-strong",
             )}
           />
@@ -232,7 +232,7 @@ export function LoginForm({ next, audience = "shopper", denied = false, signedIn
         <div>
           <PasswordField id="login-password" label="Password" autoComplete="current-password" value={f.password} onChange={(password) => setF((x) => ({ ...x, password }))} error={errors.password} />
           <div className="mt-2 text-right">
-            <Link href={forgotHref} className="text-sm font-medium text-brand-700 hover:underline">
+            <Link href={forgotHref} className="inline-block text-sm pointer-coarse:py-2 font-medium text-brand-700 hover:underline">
               Forgot password?
             </Link>
           </div>

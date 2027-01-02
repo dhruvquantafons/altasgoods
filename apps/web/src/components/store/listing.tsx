@@ -1,9 +1,9 @@
 import Link from "next/link";
-import Form from "next/form";
 import type { ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight, SearchX, Star, X } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { DELIVERY_OPTIONS, DISCOUNT_BANDS, inStock, isBrowsable, PRICE_BANDS, RATING_OPTIONS, SORT_OPTIONS } from "@/lib/mock/store-extra";
+import { QueryForm } from "@/components/ui/query-form";
 import { cn, formatINR, formatNumber } from "@/lib/utils";
 import { Breadcrumbs, type Crumb } from "@/components/ui/page-header";
 import { promiseDays } from "./delivery";
@@ -202,7 +202,7 @@ function Option({ href, active, label, count, type = "checkbox" }: { href: strin
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}
       className={cn(
-        "flex items-center gap-2.5 rounded-md py-1.5 text-sm transition-colors",
+        "flex items-center gap-2.5 rounded-md py-1.5 pointer-coarse:py-3 text-sm transition-colors",
         active ? "font-medium text-ink-900" : "text-ink-700 hover:text-ink-900",
         disabled && "pointer-events-none text-ink-400",
       )}
@@ -212,10 +212,10 @@ function Option({ href, active, label, count, type = "checkbox" }: { href: strin
         className={cn(
           "flex size-4 shrink-0 items-center justify-center border transition-colors",
           type === "radio" ? "rounded-full" : "rounded",
-          active ? "border-brand-600 bg-brand-600 text-white" : "border-line-strong bg-white",
+          active ? "border-brand-600 bg-brand-600 text-white" : "border-line-strong bg-surface",
         )}
       >
-        {active && (type === "radio" ? <span className="size-1.5 rounded-full bg-white" /> : <Check size={11} strokeWidth={3} />)}
+        {active && (type === "radio" ? <span className="size-1.5 rounded-full bg-surface" /> : <Check size={11} strokeWidth={3} />)}
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {active && <span className="sr-only">(selected)</span>}
@@ -226,7 +226,13 @@ function Option({ href, active, label, count, type = "checkbox" }: { href: strin
 
 function FilterPanel({ base, f, basePath, mode }: { base: Product[]; f: Filters; basePath: string; mode: "search" | "category" }) {
   const href = (patch: Partial<Filters>) => `${basePath}${toQuery(f, patch)}`;
-  const count = (skip: Facet, pred: (p: Product) => boolean) => applyFilters(base, f, skip).filter(pred).length;
+  // every option in a group counts within the same filtered list, so each list is worked out once
+  const byFacet = new Map<Facet, Product[]>();
+  const count = (skip: Facet, pred: (p: Product) => boolean) => {
+    let list = byFacet.get(skip);
+    if (!list) byFacet.set(skip, (list = applyFilters(base, f, skip)));
+    return list.filter(pred).length;
+  };
 
   const catOptions =
     mode === "search"
@@ -323,7 +329,7 @@ function FilterPanel({ base, f, basePath, mode }: { base: Product[]; f: Filters;
             })}
           />
         ))}
-        <Form action={basePath} scroll={false} className="mt-3 flex items-end gap-2">
+        <QueryForm action={basePath} scroll={false} className="mt-3 flex items-end gap-2">
           {hidden(["min", "max", "price", "page"])}
           <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-ink-500">
             Min
@@ -333,10 +339,10 @@ function FilterPanel({ base, f, basePath, mode }: { base: Product[]; f: Filters;
             Max
             <input name="max" inputMode="numeric" defaultValue={f.max} placeholder="Any" className="h-9 w-full rounded-lg border border-line-strong px-2.5 text-sm text-ink-900 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none" />
           </label>
-          <button type="submit" className="h-9 shrink-0 rounded-lg border border-line-strong bg-white px-3 text-[13px] font-medium text-ink-800 hover:bg-ink-50">
+          <button type="submit" className="h-9 shrink-0 rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-800 hover:bg-ink-50">
             Go
           </button>
-        </Form>
+        </QueryForm>
       </FilterGroup>
 
       <FilterGroup title="Customer rating">
@@ -403,6 +409,7 @@ export function ListingView({
   intro,
   emptyHint,
   ranked,
+  popular = [],
 }: {
   base: Product[];
   ranked?: boolean;
@@ -413,6 +420,8 @@ export function ListingView({
   crumbs: Crumb[];
   intro?: ReactNode;
   emptyHint?: ReactNode;
+  /** shown when the search itself found nothing, where there is nothing to filter */
+  popular?: Product[];
 }) {
   const results = sortProducts(applyFilters(base, f), f.sort, f.q, ranked);
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
@@ -438,7 +447,8 @@ export function ListingView({
   const sortOptions = SORT_OPTIONS.map((o) => ({ key: o.key, label: o.label, href: href({ sort: o.key }) }));
   const from = results.length ? (page - 1) * PAGE_SIZE + 1 : 0;
   const to = Math.min(page * PAGE_SIZE, results.length);
-  const panel = <FilterPanel base={base} f={f} basePath={basePath} mode={mode} />;
+  const nothingFound = base.length === 0;
+  const panel = nothingFound ? null : <FilterPanel base={base} f={f} basePath={basePath} mode={mode} />;
 
   return (
     <div className={cn(STORE_CONTAINER, "pt-5 pb-16 lg:pt-6 lg:pb-24")}>
@@ -457,28 +467,32 @@ export function ListingView({
             )}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <FilterSheet activeCount={chips.length} resultCount={results.length} stateKey={toQuery(f)} clearHref={clearHref}>
-            {panel}
-          </FilterSheet>
-          <SortSelect options={sortOptions} value={f.sort} className="ml-auto sm:ml-0" />
-        </div>
+        {!nothingFound && (
+          <div className="flex items-center gap-2">
+            <FilterSheet activeCount={chips.length} resultCount={results.length} stateKey={toQuery(f)} clearHref={clearHref}>
+              {panel}
+            </FilterSheet>
+            <SortSelect options={sortOptions} value={f.sort} className="ml-auto sm:ml-0" />
+          </div>
+        )}
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[256px_1fr] lg:gap-10">
-        <aside aria-label="Filters" className="hidden lg:block">
-          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2 scrollbar-thin">
-            <div className="flex items-center justify-between pb-1">
-              <p className="font-display text-base font-semibold text-ink-900">Filters</p>
-              {chips.length > 0 && (
-                <Link href={clearHref} scroll={false} className="text-[13px] font-semibold text-brand-700 hover:underline">
-                  Clear all
-                </Link>
-              )}
+      <div className={cn("mt-6", !nothingFound && "grid gap-8 lg:grid-cols-[256px_1fr] lg:gap-10")}>
+        {!nothingFound && (
+          <aside aria-label="Filters" className="hidden lg:block">
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2 scrollbar-thin">
+              <div className="flex items-center justify-between pb-1">
+                <p className="font-display text-base font-semibold text-ink-900">Filters</p>
+                {chips.length > 0 && (
+                  <Link href={clearHref} scroll={false} className="text-[13px] font-semibold text-brand-700 hover:underline">
+                    Clear all
+                  </Link>
+        )}
             </div>
             {panel}
           </div>
         </aside>
+        )}
 
         <div className="min-w-0">
           {chips.length > 0 && (
@@ -488,7 +502,7 @@ export function ListingView({
                   key={`${c.label}|${c.href}`}
                   href={c.href}
                   scroll={false}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-white pr-2 pl-3 text-[13px] font-medium text-ink-800 transition-colors hover:border-ink-400"
+                  className="inline-flex h-8 pointer-coarse:h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface pr-2 pl-3 text-[13px] font-medium text-ink-800 transition-colors hover:border-ink-400"
                 >
                   {c.label}
                   <X size={14} className="text-ink-500" aria-hidden="true" />
@@ -502,7 +516,7 @@ export function ListingView({
           )}
 
           {pageItems.length ? (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4 xl:grid-cols-4" data-reveal="each">
               {pageItems.map((p, i) => (
                 <li key={p.id} className="flex">
                   <ProductCard
@@ -520,7 +534,7 @@ export function ListingView({
               <span className="flex size-12 items-center justify-center rounded-2xl bg-ink-50 text-ink-500 ring-1 ring-line">
                 <SearchX size={22} strokeWidth={1.7} aria-hidden="true" />
               </span>
-              <h2 className="mt-4 text-lg font-semibold text-ink-900">Nothing matches these filters</h2>
+              <h2 className="mt-4 text-lg font-semibold text-ink-900">{nothingFound ? "We could not find any products" : "Nothing matches these filters"}</h2>
               <div className="mt-1 max-w-md text-sm text-ink-500">{emptyHint ?? "Try removing a filter or searching with fewer words."}</div>
               {chips.length > 0 && (
                 <Link href={clearHref} className="mt-5 inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">
@@ -530,11 +544,27 @@ export function ListingView({
             </div>
           )}
 
+          {nothingFound && popular.length > 0 && (
+            <section aria-labelledby="popular-heading" className="mt-10">
+              <h2 id="popular-heading" className="mb-5 text-xl font-semibold tracking-tight text-ink-900">
+                Popular right now
+              </h2>
+              <ul className="grid grid-cols-2 gap-3 *:*:h-full sm:grid-cols-3 lg:grid-cols-6">
+                {popular.map((p) => (
+                  <li key={p.id}>
+                    <ProductCard product={p} sizes="(min-width: 1024px) 16vw, (min-width: 640px) 30vw, 46vw" />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {pages > 1 && (
             <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-1.5">
               <Link
                 href={href({ page: page - 1 })}
                 aria-disabled={page === 1}
+                tabIndex={page === 1 ? -1 : undefined}
                 className={cn("flex h-9 items-center gap-1 rounded-lg border border-line-strong px-3 text-sm", page === 1 && "pointer-events-none opacity-40")}
               >
                 <ChevronLeft size={16} aria-hidden="true" /> Previous
@@ -552,6 +582,7 @@ export function ListingView({
               <Link
                 href={href({ page: page + 1 })}
                 aria-disabled={page === pages}
+                tabIndex={page === pages ? -1 : undefined}
                 className={cn("flex h-9 items-center gap-1 rounded-lg border border-line-strong px-3 text-sm", page === pages && "pointer-events-none opacity-40")}
               >
                 Next <ChevronRight size={16} aria-hidden="true" />

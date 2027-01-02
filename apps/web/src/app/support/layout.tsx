@@ -32,6 +32,7 @@ export default async function SupportLayout({ children }: { children: React.Reac
   return (
     <SupportShell
       notifications={notifications}
+      roles={user?.staffRoles}
       counts={{ open: queue?.counts.open || undefined }}
       user={
         user

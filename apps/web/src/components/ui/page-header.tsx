@@ -10,7 +10,7 @@ export interface Crumb {
 
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={cn("flex flex-wrap items-center gap-1 text-[13px] text-ink-500", className)}>
+    <nav aria-label="Breadcrumb" className={cn("flex items-center gap-1 text-[13px] text-ink-500 max-sm:overflow-x-auto max-sm:whitespace-nowrap max-sm:scrollbar-none sm:flex-wrap", className)}>
       {items.map((c, i) => (
         <span key={`${c.label}-${i}`} className="inline-flex items-center gap-1">
           {i > 0 && <ChevronRight size={14} className="text-ink-300" aria-hidden="true" />}
@@ -53,29 +53,6 @@ export function PageHeader({
         {meta && <div className="mt-2.5 flex flex-wrap items-center gap-2">{meta}</div>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
-    </div>
-  );
-}
-
-/** Heading for a section inside a page. */
-export function SectionHeading({
-  title,
-  description,
-  action,
-  className,
-}: {
-  title: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("mb-3 flex items-end justify-between gap-4", className)}>
-      <div>
-        <h2 className="text-base font-semibold text-ink-900">{title}</h2>
-        {description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}
-      </div>
-      {action}
     </div>
   );
 }

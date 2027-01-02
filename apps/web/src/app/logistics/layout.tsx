@@ -12,5 +12,5 @@ export default async function LogisticsLayout({ children }: { children: React.Re
   // the proxy sends everyone else to sign in first; this is the server side of the same rule
   const user = await currentUser();
   if (!user || !isAdmin(user.staffRoles)) notFound();
-  return <LogisticsShell user={{ name: user.name ?? user.email, role: roleLabel(user.staffRoles, "Shipping") }}>{children}</LogisticsShell>;
+  return <LogisticsShell roles={user.staffRoles} user={{ name: user.name ?? user.email, role: roleLabel(user.staffRoles, "Shipping") }}>{children}</LogisticsShell>;
 }

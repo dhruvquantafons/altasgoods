@@ -43,19 +43,17 @@ export default async function ProfilePage(props: PageProps<"/account/profile">) 
       )}
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Panel title="Profile" action={<EditNameButton name={user.name ?? ""} />}>
-          <div className="flex items-center gap-4">
-            <Avatar name={name} size="lg" />
-            <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold text-ink-900">{name}</p>
-              <p className="text-[13px] text-ink-500">Customer since {dateLabel(user.createdAt)}</p>
-            </div>
-          </div>
-        </Panel>
-
-        <Panel title="Email and mobile" description="You sign in with your email. Order updates and password reset codes go there too.">
+        <Panel title="Your details" description="You sign in with your email. Order updates and password reset codes go there too.">
           <ul className="flex flex-col divide-y divide-line">
             <li className="flex items-center gap-3 pb-4">
+              <Avatar name={name} size="lg" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold text-ink-900">{name}</p>
+                <p className="mt-0.5 text-xs text-ink-500">Customer since {dateLabel(user.createdAt)}</p>
+              </div>
+              <EditNameButton name={user.name ?? ""} />
+            </li>
+            <li className="flex items-center gap-3 py-4">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-600">
                 <Mail size={16} aria-hidden="true" />
               </span>
@@ -83,8 +81,8 @@ export default async function ProfilePage(props: PageProps<"/account/profile">) 
           </ul>
         </Panel>
 
-        <Panel title="Password and sign in" className="xl:col-span-2">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <Panel title="Password and sign in">
+          <div className="flex flex-col gap-4">
             <div className="flex items-start gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-600">
                 <KeyRound size={16} aria-hidden="true" />

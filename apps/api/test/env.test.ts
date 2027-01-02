@@ -53,3 +53,15 @@ describe("datastore TLS in production", () => {
     expect(prod({ DATABASE_URL: "postgres://localhost:5432/altasgoods", REDIS_URL: "rediss://cache.example.com:6379/0" }).REDIS_URL).toMatch(/^rediss:/);
   });
 });
+
+describe("example secrets", () => {
+  const live = { ...base, NODE_ENV: "production", EMAIL_PROVIDER: "smtp", SMTP_HOST: "smtp.example.com", EMAIL_FROM: "AltasGoods <no-reply@altasgoods.in>" };
+  it("are refused in production: they are published in .env.example", () => {
+    expect(() => parseEnv({ ...live, JWT_SECRET: "change-me-to-a-long-random-string-of-at-least-32-chars" })).toThrow(/JWT_SECRET/);
+    expect(() => parseEnv({ ...live, PAYMENTS_WEBHOOK_SECRET: "change-me-sandbox-webhook-secret" })).toThrow(/PAYMENTS_WEBHOOK_SECRET/);
+    expect(parseEnv(live).NODE_ENV).toBe("production");
+  });
+  it("still start a development copy", () => {
+    expect(parseEnv({ ...base, NODE_ENV: "development", JWT_SECRET: "change-me-to-a-long-random-string-of-at-least-32-chars" }).NODE_ENV).toBe("development");
+  });
+});

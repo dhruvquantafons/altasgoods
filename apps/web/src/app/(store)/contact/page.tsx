@@ -49,7 +49,7 @@ export default async function ContactPage() {
         title="We are here when you need a person"
         description="Most questions are answered fastest from your order page, but every channel below reaches a real member of our Care Desk team."
       >
-        <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] text-ink-700 ring-1 ring-line">
+        <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] text-ink-700 ring-1 ring-line">
           <Clock size={14} className="text-brand-600" aria-hidden="true" />
           Customer care is open <Fact value={COMPANY.customerCareHours} />
         </p>
@@ -58,7 +58,7 @@ export default async function ContactPage() {
       <div className={cn(STORE_CONTAINER, "mt-10 lg:mt-14")}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {channels.map((c) => (
-            <div key={c.title} className="flex flex-col rounded-2xl border border-line bg-white p-6">
+            <div key={c.title} className="flex flex-col rounded-2xl border border-line bg-surface p-6">
               <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <c.icon size={19} strokeWidth={1.8} aria-hidden="true" />
               </span>
@@ -78,7 +78,7 @@ export default async function ContactPage() {
           ))}
         </div>
 
-        <section id="call-back" aria-labelledby="call-back-heading" className="mt-6 scroll-mt-28 rounded-2xl border border-line bg-white p-6 lg:p-8">
+        <section id="call-back" aria-labelledby="call-back-heading" className="mt-6 scroll-mt-28 rounded-2xl border border-line bg-surface p-6 lg:p-8">
           <h2 id="call-back-heading" className="flex items-center gap-2 text-lg font-semibold text-ink-900">
             <PhoneCall size={18} className="text-brand-600" aria-hidden="true" /> Request a call back
           </h2>
@@ -87,7 +87,7 @@ export default async function ContactPage() {
         </section>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <section aria-labelledby="other-teams" className="rounded-2xl border border-line bg-white p-6 lg:p-8">
+          <section aria-labelledby="other-teams" className="rounded-2xl border border-line bg-surface p-6 lg:p-8">
             <h2 id="other-teams" className="text-lg font-semibold text-ink-900">
               Other teams
             </h2>

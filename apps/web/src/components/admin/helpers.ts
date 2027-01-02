@@ -19,26 +19,9 @@ export function hrefWith(path: string, current: Record<string, string | undefine
   return s ? `${path}?${s}` : path;
 }
 
-export function pctChange(a: number, b: number) {
-  return b ? ((a - b) / b) * 100 : 0;
-}
-
 /** Minutes between `now` (default: the real clock) and a timestamp; positive when the time is in the future. */
 export function minutesUntil(iso: string, now: number = Date.now()) {
   return Math.round((new Date(iso).getTime() - now) / 60_000);
-}
-
-/** "3 h", "2 d", "45 min" for a duration in minutes. */
-export function durationLabel(mins: number) {
-  const m = Math.abs(mins);
-  if (m < 60) return `${m} min`;
-  if (m < 48 * 60) return `${Math.round(m / 60)} h`;
-  return `${Math.round(m / 1440)} d`;
-}
-
-/** Age of a timestamp: "5 h", "3 d". */
-export function ageLabel(iso: string) {
-  return durationLabel(-minutesUntil(iso));
 }
 
 export function paginate<T>(items: T[], page: number, size: number) {
