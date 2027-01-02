@@ -151,3 +151,22 @@ test("a card that lifts opens from anywhere on it: workspaces and the wishlist",
   await expect(card).toBeHidden();
   await shopper.close();
 });
+
+test("admin filters apply without a full reload, and Clear empties the fields", async ({ browser }) => {
+  const staff = await signedIn(browser, ACCOUNTS.staff);
+  const page = await staff.newPage();
+  await page.goto("/admin/audit");
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  const box = page.getByRole("main").getByRole("searchbox", { name: "Search what happened" });
+  await box.fill("no such change");
+  await page.getByLabel("Area").last().selectOption("settings");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(page).toHaveURL(/q=no\+such\+change&area=settings/);
+  await expect(page.getByText("No changes match")).toBeVisible();
+  await expect(box).toHaveValue("no such change");
+  await page.getByRole("link", { name: "Clear", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/audit$/);
+  await expect(box).toHaveValue("");
+  expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
+  await staff.close();
+});
