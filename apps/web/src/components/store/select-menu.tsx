@@ -31,12 +31,12 @@ function measure(select: HTMLSelectElement): OpenMenu["place"] {
 }
 
 /**
- * The glass list shown for every <select> in the store. Browsers do not let a
+ * The glass list shown for every <select>. Browsers do not let a
  * page style their own list, so this opens in its place and then sets the real
  * <select>, which stays the source of truth: forms, labels, autofill and
  * onChange work as usual. Touch keeps the phone's own picker.
  *
- * Mounted once per layout. Staff screens do not mount it.
+ * Mounted once per layout, in the store and on staff screens.
  */
 export function SelectMenu() {
   const [menu, setMenu] = useState<OpenMenu | null>(null);

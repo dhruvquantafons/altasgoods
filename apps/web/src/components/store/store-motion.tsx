@@ -10,7 +10,7 @@ const RISE: Keyframe[] = [
 ];
 
 /**
- * Motion for the store, in one place:
+ * Motion for the store and staff screens, in one place:
  * - blocks marked data-reveal (or the children of data-reveal="each") rise into
  *   place the first time they are scrolled to;
  * - data-drift blocks move a little slower than the page;
@@ -101,6 +101,16 @@ export function StoreMotion() {
   }, []);
 
   return null;
+}
+
+/** The light behind every staff page: a pale sky, blue on one side and marigold on the other. */
+export function DaylightBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(50%_60%_at_0%_0%,rgb(74_128_255/0.3),transparent),radial-gradient(42%_50%_at_100%_8%,rgb(255_190_92/0.3),transparent),radial-gradient(55%_60%_at_80%_100%,rgb(108_152_255/0.24),transparent)]"
+    />
+  );
 }
 
 /** The light behind every store page: dim, fixed, and never in the way of text. */

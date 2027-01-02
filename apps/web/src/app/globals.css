@@ -262,7 +262,7 @@
  * runs from the brand blue to marigold, and whatever floats (header, menus,
  * dialogs, sticky bars) is frosted glass. A layout opts in with
  * data-theme="glass"; :has() also reaches dialogs portalled to <body>.
- * Staff screens never set it, so they keep the light theme above.
+ * Staff screens use the daylight theme below instead.
  */
 :root:has([data-theme="glass"]) {
   color-scheme: dark;
@@ -361,12 +361,69 @@
   }
 }
 
+/*
+ * Daylight glass for staff screens: the same glass by day. Clear white panes
+ * over a pale sky with the brand blue on one side and marigold on the other.
+ * Opted into with data-theme="daylight".
+ */
+:root:has([data-theme="daylight"]) {
+  --color-canvas: #e9eff9;
+  --color-backdrop: #f7f9fe;
+  --color-surface: rgb(255 255 255 / 0.74);
+  --color-line: rgb(24 52 112 / 0.1);
+  --color-line-strong: rgb(24 52 112 / 0.2);
+  --radius-card: 18px;
+
+  /* neutral fills are veils of blue, so they sit on glass as well as on white */
+  --color-ink-25: rgb(28 60 130 / 0.02);
+  --color-ink-50: rgb(28 60 130 / 0.045);
+  --color-ink-100: rgb(28 60 130 / 0.075);
+  --color-ink-200: rgb(28 60 130 / 0.17);
+  --color-ink-300: #aab6cb;
+  --color-ink-400: #66738d;
+  --color-ink-500: #55617a;
+  --color-ink-600: #414d66;
+  --color-ink-700: #2e3a53;
+  --color-ink-800: #1b2740;
+  --color-ink-900: #0f1a33;
+  --text-color-ink-300: #9aa7be;
+  --background-color-ink-900: #14213f;
+  --background-color-ink-800: #22325a;
+  --color-brand-50: rgb(52 110 245 / 0.09);
+  --color-brand-100: rgb(52 110 245 / 0.17);
+  --color-chart-grid: rgb(24 52 112 / 0.09);
+  --color-chart-axis: rgb(24 52 112 / 0.2);
+
+  --glass-fill: linear-gradient(rgb(255 255 255 / 0.78), rgb(248 251 255 / 0.62));
+  --glass-line: rgb(255 255 255 / 0.95);
+  --glass-shadow: 0 0 0 1px rgb(24 52 112 / 0.07), 0 18px 44px -24px rgb(28 60 130 / 0.38);
+  --lit-light: rgb(52 110 245 / 0.13);
+  --lit-line: rgb(52 110 245 / 0.34);
+  --lit-shadow: inset 0 1px 0 #fff, 0 22px 40px -24px rgb(28 60 130 / 0.5);
+
+  background: var(--color-canvas);
+
+  body {
+    background: none;
+  }
+  .shadow-card {
+    box-shadow: inset 0 1px 0 #fff, 0 14px 34px -26px rgb(28 60 130 / 0.42);
+  }
+  /* solid enough to read over a table; toasts keep their own dark fill */
+  .shadow-pop:not(.bg-ink-900) {
+    background: linear-gradient(rgb(255 255 255 / 0.95), rgb(246 249 255 / 0.95));
+    border-color: rgb(24 52 112 / 0.12);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow: inset 0 1px 0 #fff, 0 28px 60px -22px rgb(20 44 100 / 0.42);
+  }
+}
+
 /* Frosted panel for anything that floats over the page. */
 @utility glass {
   background: var(--glass-fill, linear-gradient(rgb(40 52 84 / 0.58), rgb(18 26 48 / 0.62)));
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: 1px solid var(--glass-line, rgb(255 255 255 / 0.14));
   backdrop-filter: blur(24px) saturate(170%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 18px 50px -22px rgb(0 0 0 / 0.8);
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgb(255 255 255 / 0.16), 0 18px 50px -22px rgb(0 0 0 / 0.8));
 }
 
 /*
@@ -382,10 +439,10 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: linear-gradient(rgb(36 47 76 / 0.62), rgb(14 20 38 / 0.7));
-    border: 1px solid rgb(255 255 255 / 0.13);
+    background: var(--glass-fill, linear-gradient(rgb(36 47 76 / 0.62), rgb(14 20 38 / 0.7)));
+    border: 1px solid var(--glass-line, rgb(255 255 255 / 0.13));
     backdrop-filter: blur(24px) saturate(170%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 18px 50px -24px rgb(0 0 0 / 0.9);
+    box-shadow: var(--glass-shadow, inset 0 1px 0 rgb(255 255 255 / 0.15), 0 18px 50px -24px rgb(0 0 0 / 0.9));
   }
 }
 
@@ -401,13 +458,13 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity 350ms;
-    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(140 176 255 / 0.2), transparent 70%);
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--lit-light, rgb(140 176 255 / 0.2)), transparent 70%);
   }
   @media (hover: hover) {
     &:hover {
       translate: 0 -6px;
-      border-color: rgb(255 255 255 / 0.24);
-      box-shadow: 0 26px 50px -26px rgb(0 0 0 / 0.9);
+      border-color: var(--lit-line, rgb(255 255 255 / 0.24));
+      box-shadow: var(--lit-shadow, 0 26px 50px -26px rgb(0 0 0 / 0.9));
     }
     &:hover::before {
       opacity: 1;
@@ -448,6 +505,38 @@
   from {
     opacity: 0;
     transform: translateY(18px);
+  }
+}
+
+/* Charts draw themselves from the left, and bars grow from their start, once. */
+@utility chart-line {
+  animation: chart-line 1100ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@utility chart-wash {
+  animation: chart-wash 900ms 350ms ease-out backwards;
+}
+@utility chart-bar {
+  transform-origin: left;
+  animation: chart-bar 800ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes chart-line {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes chart-wash {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes chart-bar {
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -513,15 +602,15 @@
     transform: translateY(-8px);
   }
 }
-:root:has([data-theme="glass"]) select {
+:root:has([data-theme]) select {
   cursor: pointer;
 }
-:root:has([data-theme="glass"]) select ~ span .lucide-chevron-down,
-:root:has([data-theme="glass"]) select ~ .lucide-chevron-down {
+:root:has([data-theme]) select ~ span .lucide-chevron-down,
+:root:has([data-theme]) select ~ .lucide-chevron-down {
   transition: rotate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-:root:has([data-theme="glass"]) select[data-menu-open] ~ .lucide-chevron-down,
-:root:has([data-theme="glass"]) select[data-menu-open] ~ span .lucide-chevron-down {
+:root:has([data-theme]) select[data-menu-open] ~ .lucide-chevron-down,
+:root:has([data-theme]) select[data-menu-open] ~ span .lucide-chevron-down {
   rotate: 180deg;
 }
 

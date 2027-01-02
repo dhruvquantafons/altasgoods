@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { CircleCheck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { DaylightBackdrop } from "@/components/store/store-motion";
 import { WORKSPACES } from "@/components/shell/workspaces";
 
 export const metadata: Metadata = { title: "Signed out" };
@@ -13,8 +14,9 @@ export default async function SignedOutPage(props: PageProps<"/signed-out">) {
   const deleted = sp.deleted === "1";
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-6 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-card">
+    <div data-theme="daylight" className="flex min-h-screen flex-col items-center justify-center px-6 py-16">
+      <DaylightBackdrop />
+      <div className="w-full glass max-w-md animate-fade-in rounded-[24px] p-8 text-center">
         <div className="flex justify-center">
           <Logo />
         </div>

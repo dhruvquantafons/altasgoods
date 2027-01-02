@@ -85,7 +85,7 @@ export function BarList({
               </span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-ink-100">
-              <div className="h-full rounded-full bg-[var(--color-chart-1)]" style={{ width: `${(it.value / max) * 100}%` }} />
+              <div className="chart-bar h-full rounded-full bg-[var(--color-chart-1)]" style={{ width: `${(it.value / max) * 100}%` }} />
             </div>
           </li>
         );
@@ -112,7 +112,7 @@ export function StackedBar({
   const total = segments.reduce((a, s) => a + s.value, 0) || 1;
   return (
     <div className={cn("@container", className)}>
-      <div className="flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full" role="img" aria-label={segments.map((s) => `${s.label} ${((s.value / total) * 100).toFixed(1)}%`).join(", ")}>
+      <div className="chart-bar flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full" role="img" aria-label={segments.map((s) => `${s.label} ${((s.value / total) * 100).toFixed(1)}%`).join(", ")}>
         {segments.map((s, i) => (
           <div key={s.label} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(s.value / total) * 100}%`, background: SERIES_COLORS[i] }} />
         ))}

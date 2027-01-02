@@ -75,11 +75,11 @@ export default async function ShippingOverviewPage() {
           <Link
             key={v.key}
             href={`/logistics/shipments?view=${v.key}`}
-            className="group flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card transition-all hover:-translate-y-px hover:shadow-raised"
+            className="lit group flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card"
           >
             <div className="flex items-center justify-between">
-              <IconTile icon={v.icon} tone={v.tone} size="sm" />
-              <ArrowRight size={15} className="text-ink-300 transition-colors group-hover:text-ink-600" aria-hidden="true" />
+              <IconTile icon={v.icon} tone={v.tone} size="sm" className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+              <ArrowRight size={15} className="text-ink-300 transition group-hover:translate-x-1 group-hover:text-brand-600" aria-hidden="true" />
             </div>
             <p className="mt-3 text-[13px] font-medium text-ink-500">{v.label}</p>
             <p className="mt-0.5 text-xl font-semibold tracking-tight text-ink-900 tabular-nums">{countOf(counts, v.statuses)}</p>

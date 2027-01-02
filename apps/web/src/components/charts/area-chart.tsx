@@ -102,7 +102,7 @@ export function AreaChart({
             <defs>
               {series.map((s, i) => (
                 <linearGradient key={s.key} id={`${gid}-g${i}`} x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor={colorOf(s, i)} stopOpacity={0.14} />
+                  <stop offset="0%" stopColor={colorOf(s, i)} stopOpacity={0.2} />
                   <stop offset="100%" stopColor={colorOf(s, i)} stopOpacity={0.01} />
                 </linearGradient>
               ))}
@@ -158,13 +158,13 @@ export function AreaChart({
                   {area &&
                     runs.map((r, ri) =>
                       r.length > 1 ? (
-                        <path key={ri} d={`${toPath(r)}L${r.at(-1)![0].toFixed(1)},${y(0)}L${r[0]![0].toFixed(1)},${y(0)}Z`} fill={`url(#${gid}-g${si})`} />
+                        <path key={ri} d={`${toPath(r)}L${r.at(-1)![0].toFixed(1)},${y(0)}L${r[0]![0].toFixed(1)},${y(0)}Z`} fill={`url(#${gid}-g${si})`} className="chart-wash" />
                       ) : null,
                     )}
                   {runs.map((r, ri) => (
-                    <path key={ri} d={toPath(r)} fill="none" stroke={colorOf(s, si)} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                    <path key={ri} d={toPath(r)} pathLength={1} className="chart-line" fill="none" stroke={colorOf(s, si)} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
                   ))}
-                  {last && hover === null && <circle cx={last[0]} cy={last[1]} r={4} fill={colorOf(s, si)} stroke="var(--color-surface)" strokeWidth={2} />}
+                  {last && hover === null && <circle cx={last[0]} cy={last[1]} r={4} fill={colorOf(s, si)} stroke="#fff" strokeWidth={2} />}
                 </g>
               );
             })}
@@ -175,7 +175,7 @@ export function AreaChart({
                 {series.map((s, si) => {
                   const v = numeric(data[hover]?.[s.key]);
                   return v === null ? null : (
-                    <circle key={s.key} cx={x(hover)} cy={y(v)} r={4.5} fill={colorOf(s, si)} stroke="var(--color-surface)" strokeWidth={2} />
+                    <circle key={s.key} cx={x(hover)} cy={y(v)} r={4.5} fill={colorOf(s, si)} stroke="#fff" strokeWidth={2} />
                   );
                 })}
               </g>
@@ -187,7 +187,7 @@ export function AreaChart({
 
         {hover !== null && data[hover] && (
           <div
-            className="pointer-events-none absolute z-10 min-w-36 rounded-xl border border-line bg-white/95 px-3 py-2.5 shadow-pop backdrop-blur-sm animate-fade-in"
+            className="pointer-events-none absolute z-10 min-w-36 rounded-xl border border-line px-3 py-2.5 shadow-pop animate-fade-in"
             style={{
               top: pad.top,
               left: flip ? undefined : tipLeft + 14,

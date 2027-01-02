@@ -14,6 +14,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import { useSlidingMarker } from "@/components/shell/use-sliding-marker";
 import { Avatar } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
 
@@ -70,18 +71,7 @@ function useActive() {
 export function AccountSidebar({ name, memberSince, counts }: AccountNavProps) {
   const isActive = useActive();
   const pathname = usePathname();
-  const marker = useRef<HTMLSpanElement>(null);
-  const lastTop = useRef<number | null>(null);
-  // the highlight slides from the page you left to the one you opened
-  useEffect(() => {
-    const el = marker.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top - el.closest("nav")!.getBoundingClientRect().top;
-    const from = lastTop.current;
-    lastTop.current = top;
-    if (from === null || from === top || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    el.animate([{ transform: `translateY(${from - top}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
-  }, [pathname]);
+  const marker = useSlidingMarker(pathname);
   return (
     <aside className="hidden lg:block [@media(min-height:740px)]:sticky [@media(min-height:740px)]:top-30" aria-label="Your account">
       <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card">

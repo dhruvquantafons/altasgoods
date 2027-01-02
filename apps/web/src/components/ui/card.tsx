@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/** The standard panel. Rises into place when scrolled to (see StoreMotion). */
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-[var(--radius-card)] border border-line bg-surface shadow-card", className)} {...props} />;
+  return <div data-reveal="" className={cn("rounded-[var(--radius-card)] border border-line bg-surface shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({

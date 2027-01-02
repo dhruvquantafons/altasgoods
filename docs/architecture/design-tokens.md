@@ -43,11 +43,11 @@ Chart categorical slots, validated for colour vision deficiency in this order: `
 
 ## Glass theme (customer store)
 
-The store, checkout, sign-in and the not-found page are dark and frosted; staff screens keep the light values above. A layout opts in with `data-theme="glass"`, and the block `:root:has([data-theme="glass"])` in `globals.css` redefines the same tokens, so components keep using the same class names.
+The store, checkout, sign-in and the not-found page are dark and frosted; staff screens use the daylight theme below. A layout opts in with `data-theme="glass"`, and the block `:root:has([data-theme="glass"])` in `globals.css` redefines the same tokens, so components keep using the same class names.
 
 | Piece | Use |
 |---|---|
-| `bg-surface` | Cards. A veil of white in the store, plain white for staff |
+| `bg-surface` | Cards. A veil of white in the store, clear white for staff |
 | `bg-white` | Something that must hide what is behind it. Solid navy in the store |
 | `bg-veil`, `ring-backdrop` | White in every theme; the page colour behind a ring |
 | `glass`, `glass-bar` | Floating panels; bars that contain menus (the frost sits on a pseudo element) |
@@ -57,18 +57,24 @@ The store, checkout, sign-in and the not-found page are dark and frosted; staff 
 | `data-reveal`, `data-reveal="each"`, `data-drift` | Scroll motion, run by `StoreMotion` in the store layout |
 | `lit-still` | With `lit` on a large panel such as the footer: the light follows the pointer, the panel does not lift |
 | `link-slide` | Text link that steps aside and draws its underline on hover |
-| `rise-in` | The direct children of a page wrapper rise into place one after another as the page opens (account pages). |
-| `SelectMenu` | Mounted once per layout; shows the glass list for every `<select>` in the store. Keep using `Select` or a plain `<select>` |
+| `rise-in` | The direct children of a page wrapper rise into place one after another as the page opens (account and staff pages) |
+| `SelectMenu` | Mounted once per layout, store and staff; shows the glass list for every `<select>`. Keep using `Select` or a plain `<select>` |
 | `glass:` variant | A one-off difference for the store only |
 
 Text and solid fills have their own tokens (`--text-color-*`, `--background-color-*`) because the theme lightens `text-brand-700` but keeps `bg-brand-700` dark. Under `prefers-reduced-motion` nothing rises, drifts or loops.
+
+## Daylight theme (staff screens)
+
+AltasGoods Control, Shipping, Care Desk, the workspaces page and the signed-out page use the same glass by day: clear white panes over a pale sky, blue on one side and marigold on the other. `DashboardShell` opts in with `data-theme="daylight"`; `DaylightBackdrop` draws the sky. Neutral fills (`bg-ink-50` to `bg-ink-200`) are veils of blue, and neutral text is a step darker than the base values so it reads on tinted glass.
+
+`glass`, `glass-bar` and `lit` take their colours from `--glass-fill`, `--glass-line`, `--glass-shadow`, `--lit-light`, `--lit-line` and `--lit-shadow`, which this theme sets. Every `Card` rises in when scrolled to; only cards that are links lift. `chart-line`, `chart-wash` and `chart-bar` draw a chart once as it appears.
 
 ## Shape and elevation
 
 | Token | Value |
 |---|---|
 | Radius: controls | 8px |
-| Radius: cards | 12px (`--radius-card`) |
+| Radius: cards | 12px (`--radius-card`), 18px in the store and on staff screens |
 | Radius: dialogs | 16px |
 | Radius: pills, badges | 9999px |
 | shadow-card | `0 1px 2px rgb(10 13 19 / 0.03)` (cards rely on the border) |

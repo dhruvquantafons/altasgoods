@@ -185,7 +185,7 @@ export function Notice({ tone = "info", icon: Icon, title, children, action, cla
     accent: "border-accent-100 bg-accent-50 text-accent-800",
   };
   return (
-    <div className={cn("flex gap-3 rounded-lg border px-3.5 py-3 text-[13px]", styles[tone], className)}>
+    <div className={cn("flex gap-3 rounded-xl border px-4 py-3.5 text-[13px]", styles[tone], className)}>
       {Icon && <Icon size={17} strokeWidth={1.9} aria-hidden="true" className="mt-px shrink-0" />}
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}

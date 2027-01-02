@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCheck, Clock3, Inbox, MessagesSquare, Timer, UserX } from "lucide-react";
+import { ArrowRight, ChartSpline, CheckCheck, Clock3, Inbox, MessagesSquare, Timer, UserX } from "lucide-react";
 import { AreaChart } from "@/components/charts/area-chart";
 import { BarList, StackedBar } from "@/components/charts/static";
 import { durationLabel, formatTime, Mono } from "@/components/logistics/ops-ui";
@@ -104,7 +104,7 @@ export default async function CareDeskOverview() {
               }
             />
             {atRisk.length === 0 ? (
-              <EmptyState icon={CheckCheck} title="No replies are overdue" description="Every open ticket is inside its reply target." />
+              <EmptyState icon={CheckCheck} title="No replies are overdue" description="Every open ticket is inside its reply target." className="py-8" />
             ) : (
               <ul className="mt-2 divide-y divide-line">
                 {atRisk.slice(0, 8).map(({ t, sla }) => {
@@ -137,17 +137,21 @@ export default async function CareDeskOverview() {
 
           <Card>
             <CardHeader title="Tickets, last 14 days" description="Created and resolved per day" />
-            <div className="px-5 pt-3 pb-5">
-              <AreaChart
-                data={chart}
-                series={[
-                  { key: "created", label: "Created" },
-                  { key: "resolved", label: "Resolved", slot: 2 },
-                ]}
-                height={240}
-                ariaLabel="Tickets created and resolved per day over the last 14 days"
-              />
-            </div>
+            {chart.some((d) => d.created || d.resolved) ? (
+              <div className="px-5 pt-3 pb-5">
+                <AreaChart
+                  data={chart}
+                  series={[
+                    { key: "created", label: "Created" },
+                    { key: "resolved", label: "Resolved", slot: 2 },
+                  ]}
+                  height={240}
+                  ariaLabel="Tickets created and resolved per day over the last 14 days"
+                />
+              </div>
+            ) : (
+              <EmptyState icon={ChartSpline} title="No tickets in the last 14 days" description="The daily chart starts with the next ticket." className="py-8" />
+            )}
           </Card>
         </div>
 
@@ -179,7 +183,7 @@ export default async function CareDeskOverview() {
           <Card>
             <CardHeader title="Channel mix" description="Open tickets by contact channel" action={<MessagesSquare size={17} className="text-ink-400" aria-hidden="true" />} />
             <div className="px-5 pt-4 pb-5">
-              <StackedBar segments={byChannel} />
+              {active.length ? <StackedBar segments={byChannel} /> : <p className="text-sm text-ink-500">No open tickets.</p>}
             </div>
           </Card>
         </div>
