@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Truck } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ProductShot } from "./product-shot";
 import { AddToCartButton, WishlistButton } from "./cart-buttons";
 import { promiseDays, promiseLabel } from "./delivery";
 import { DeliveryText } from "./store-settings";
@@ -62,7 +63,7 @@ export function ProductCard({
 
   return (
     <article className={cn("group lit flex flex-col rounded-[20px] border border-line bg-surface p-2 sm:p-2.5", className)}>
-      <div className="shot relative aspect-square overflow-hidden rounded-[13px] bg-ink-50">
+      <ProductShot className="aspect-square" frame="rounded-[13px] bg-ink-50">
         <Image
           src={p.image}
           alt={p.title}
@@ -78,7 +79,7 @@ export function ProductCard({
         {!available && (
           <span className="absolute inset-x-2.5 bottom-2.5 rounded-lg bg-white/95 py-1.5 text-center text-xs font-semibold text-ink-700 shadow-xs">Currently unavailable</span>
         )}
-      </div>
+      </ProductShot>
 
       <div className="mt-3 flex flex-1 flex-col px-1 pb-1.5">
         <p className="truncate text-[13px] font-semibold text-ink-900">{brand}</p>

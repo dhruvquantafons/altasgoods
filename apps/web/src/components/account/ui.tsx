@@ -6,6 +6,7 @@ import { ProductImage } from "@/components/commerce/product-image";
 import { IconTile, Price, RatingPill } from "@/components/ui/misc";
 import type { Product } from "@/lib/types";
 import type { Tone } from "@/lib/status";
+import { ProductShot } from "@/components/store/product-shot";
 import { cn, formatCompact } from "@/lib/utils";
 import { TRACK_STEPS } from "./lib";
 
@@ -71,9 +72,9 @@ export function MoreLink({ href, children = "View all" }: { href: string; childr
 export function ProductTile({ product, note, className }: { product: Product; note?: string; className?: string }) {
   return (
     <Link href={`/p/${product.slug}`} className={cn("shot-card group block min-w-0", className)}>
-      <div className="shot relative overflow-hidden rounded-xl">
+      <ProductShot className="aspect-square" frame="rounded-xl">
         <ProductImage src={product.image} alt={product.title} rounded="xl" sizes="(min-width: 1280px) 170px, (min-width: 640px) 25vw, 42vw" className="shot-photo" />
-      </div>
+      </ProductShot>
       <p className="mt-3 line-clamp-2 text-[13px] leading-snug font-medium text-ink-800 group-hover:text-brand-700">{product.title}</p>
       <div className="mt-1.5 flex items-center gap-1.5">
         <RatingPill value={product.rating} />

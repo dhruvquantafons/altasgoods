@@ -13,6 +13,7 @@ import { getStoreBanners } from "@/lib/store-banners";
 import { getStoreCatalog } from "@/lib/store-catalog";
 import { getBrandSpotlights } from "@/lib/store-content";
 import { getLiveSales, getStoreCoupons } from "@/lib/store-promotions";
+import { ProductShot } from "@/components/store/product-shot";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
@@ -190,7 +191,7 @@ export default async function HomePage() {
                 </span>
                 <span className="mt-2 font-display text-xl font-semibold tracking-tight text-ink-900 lg:text-2xl">{b.brand}</span>
                 <span className="mt-1 text-[13px] text-ink-600">{b.tagline}</span>
-                <span className="shot relative mt-5 aspect-[4/3] overflow-hidden rounded-xl bg-white/60">
+                <ProductShot className="mt-5 aspect-[4/3]" frame="rounded-xl bg-white/60">
                   <Image
                     src={b.image}
                     alt=""
@@ -198,7 +199,7 @@ export default async function HomePage() {
                     sizes="(min-width: 1024px) 22vw, 45vw"
                     className="shot-photo object-cover"
                   />
-                </span>
+                </ProductShot>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-900">
                   Visit store <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>

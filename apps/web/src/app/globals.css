@@ -473,12 +473,16 @@
 }
 
 /*
- * A product photo that turns towards the pointer in 3D. Goes on the photo's
- * frame inside a .lit or .shot-card card, with shot-photo on the picture and
- * shot-float on what sits over it. The frame is above the card's stretched link
- * and lets clicks through, so the heart on it still works.
+ * A product photo that turns towards the pointer in 3D: the frame inside
+ * ProductShot, in a .lit or .shot-card card. It is above the card's stretched
+ * link and lets clicks through, so the heart on it still works.
+ *
+ * Where it can turn, the frame is laid out at twice its size and shown at half:
+ * browsers tilt a finished picture of the frame, which at single size is blurry.
  */
 @utility shot {
+  position: absolute;
+  inset: 0;
   z-index: 2;
   pointer-events: none;
   transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 450ms;
@@ -499,12 +503,16 @@
     z-index: 1;
     opacity: 0;
     transition: opacity 350ms;
-    background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.5), transparent 55%);
-    mix-blend-mode: soft-light;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.14), transparent 50%);
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    inset: 0 auto auto 0;
+    zoom: 2;
+    width: 200%;
+    height: 200%;
+    transform: translate(-25%, -25%) perspective(320px) rotateX(0deg) rotateY(0deg) scale(0.5);
     :is(.lit, .shot-card):hover & {
-      transform: perspective(640px) rotateX(calc(var(--py, 0) * -11deg)) rotateY(calc(var(--px, 0) * 13deg)) scale(1.035);
+      transform: translate(-25%, -25%) perspective(320px) rotateX(calc(var(--py, 0) * -11deg)) rotateY(calc(var(--px, 0) * 13deg)) scale(0.5175);
       box-shadow: 0 26px 44px -20px rgb(64 118 255 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.2);
       &::before {
         animation: shot-sweep 950ms 60ms cubic-bezier(0.3, 0.6, 0.3, 1);
