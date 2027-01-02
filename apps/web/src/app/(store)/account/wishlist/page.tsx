@@ -1,3 +1,4 @@
+import { PopularProducts } from "@/components/account/popular";
 import { SavedItems } from "@/components/account/saved-items";
 import { PageHeader } from "@/components/ui/page-header";
 import { getStoreCatalog } from "@/lib/store-catalog";
@@ -10,7 +11,7 @@ export default async function WishlistPage() {
   return (
     <>
       <PageHeader title="Wishlist" description="Things you have saved for later." />
-      <SavedItems products={products} />
+      <SavedItems products={products} whenEmpty={<PopularProducts className="mt-6" />} />
     </>
   );
 }

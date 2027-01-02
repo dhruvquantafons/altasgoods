@@ -69,8 +69,21 @@ function useActive() {
 /** Desktop account navigation card with the shopper's identity. */
 export function AccountSidebar({ name, memberSince, counts }: AccountNavProps) {
   const isActive = useActive();
+  const pathname = usePathname();
+  const marker = useRef<HTMLSpanElement>(null);
+  const lastTop = useRef<number | null>(null);
+  // the highlight slides from the page you left to the one you opened
+  useEffect(() => {
+    const el = marker.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top - el.closest("nav")!.getBoundingClientRect().top;
+    const from = lastTop.current;
+    lastTop.current = top;
+    if (from === null || from === top || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate([{ transform: `translateY(${from - top}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  }, [pathname]);
   return (
-    <aside className="hidden lg:block" aria-label="Your account">
+    <aside className="hidden lg:block [@media(min-height:740px)]:sticky [@media(min-height:740px)]:top-30" aria-label="Your account">
       <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
         <div className="flex items-center gap-3 border-b border-line px-5 py-5">
           <Avatar name={name} size="lg" />
@@ -93,17 +106,18 @@ export function AccountSidebar({ name, memberSince, counts }: AccountNavProps) {
                         href={it.href}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium transition-colors",
-                          active ? "bg-brand-50 text-brand-800" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
+                          "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium transition-colors",
+                          active ? "text-brand-800" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
                         )}
                       >
-                        <it.icon size={17} strokeWidth={1.8} aria-hidden="true" className={active ? "text-brand-600" : "text-ink-400 group-hover:text-ink-600"} />
-                        <span className="flex-1 truncate">{it.label}</span>
+                        {active && <span ref={marker} className="absolute inset-0 rounded-lg bg-brand-50" aria-hidden="true" />}
+                        <it.icon size={17} strokeWidth={1.8} aria-hidden="true" className={cn("relative transition duration-200", active ? "text-brand-600" : "text-ink-400 group-hover:translate-x-0.5 group-hover:text-ink-600")} />
+                        <span className="relative flex-1 truncate">{it.label}</span>
                         {count ? (
                           <span
                             className={cn(
-                              "min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums",
-                              active ? "bg-white text-brand-700" : "bg-ink-100 text-ink-600",
+                              "relative min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums",
+                              active ? "bg-surface text-brand-700" : "bg-ink-100 text-ink-600",
                             )}
                           >
                             {count}
@@ -133,7 +147,7 @@ export function AccountMobileNav({ counts }: Pick<AccountNavProps, "counts">) {
   }, [pathname]);
   return (
     <nav aria-label="Your account" className="relative -mx-4 mb-6 sm:-mx-6 lg:hidden">
-      <div ref={ref} className="flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:px-6">
+      <div ref={ref} className="flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] scrollbar-none sm:px-6">
         {flat.map((it) => {
           const active = isActive(it.href);
           const count = it.count ? counts[it.count] : undefined;
@@ -149,12 +163,11 @@ export function AccountMobileNav({ counts }: Pick<AccountNavProps, "counts">) {
             >
               <it.icon size={15} strokeWidth={1.9} aria-hidden="true" />
               {it.short}
-              {count ? <span className={cn("text-[11px] font-semibold tabular-nums", active ? "text-ink-300" : "text-ink-400")}>{count}</span> : null}
+              {count ? <span className={cn("text-[11px] font-semibold tabular-nums", active ? "text-white/75" : "text-ink-400")}>{count}</span> : null}
             </Link>
           );
         })}
       </div>
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-canvas" aria-hidden="true" />
     </nav>
   );
 }

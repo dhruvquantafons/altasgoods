@@ -52,7 +52,7 @@ export async function seedSampleSale(db: Db) {
   await db.insert(t.sales).values({
     name: "AltasGoods Big Days",
     slug: "big-days",
-    headline: "Up to 20% off home, kitchen and electronics",
+    headline: "Extra 20% off home, kitchen and electronics",
     description: "Prices are cut for the whole sale and charged exactly as shown at checkout.",
     discountPercent: 20,
     scope: "CATEGORIES",

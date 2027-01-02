@@ -75,7 +75,7 @@ function SearchShell({
   const catLabel = categories.find((c) => c.slug === cat)?.name ?? "All";
   return (
     <form action="/s" method="get" role="search" onSubmit={onSubmit} className={cn("relative", className)}>
-      <div className="group flex h-11 w-full items-stretch rounded-xl border border-line-strong bg-ink-50 transition-colors focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-100">
+      <div className="group flex h-11 w-full items-stretch rounded-xl border border-line-strong bg-ink-50 transition-colors focus-within:border-brand-500 focus-within:bg-surface focus-within:ring-4 focus-within:ring-brand-100">
         <label htmlFor={`${id}-cat`} className="sr-only">
           Search in category
         </label>
@@ -84,7 +84,7 @@ function SearchShell({
             id={`${id}-cat`}
             name="cat"
             {...(onCat ? { value: cat, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => onCat(e.target.value) } : { defaultValue: cat })}
-            className="absolute inset-0 cursor-pointer opacity-0"
+            className="peer absolute inset-0 w-full cursor-pointer opacity-0"
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -95,7 +95,7 @@ function SearchShell({
           </select>
           <span
             aria-hidden="true"
-            className="pointer-events-none flex h-full max-w-40 items-center gap-1.5 rounded-l-xl border-r border-line bg-ink-100/70 pr-2.5 pl-3.5 text-[13px] font-medium text-ink-700"
+            className="pointer-events-none flex h-full max-w-40 items-center gap-1.5 rounded-l-xl border-r border-line bg-ink-100/70 pr-2.5 pl-3.5 text-[13px] font-medium text-ink-700 transition-colors duration-200 peer-hover:bg-ink-200 peer-hover:text-ink-900 peer-data-menu-open:bg-ink-200 peer-data-menu-open:text-ink-900"
           >
             <span className="truncate">{catLabel}</span>
             <ChevronDown size={14} className="shrink-0 text-ink-500" />
@@ -226,7 +226,7 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
           <ul
             id={listId}
             role="listbox"
-            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-line bg-white py-1.5 shadow-pop animate-fade-in"
+            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-pop animate-fade-in"
           >
             {matches.map((m, i) => (
               <li
@@ -276,17 +276,17 @@ export function CartButton({ compact = false }: { compact?: boolean }) {
     >
       <span className="relative">
         <ShoppingCart size={22} strokeWidth={1.8} aria-hidden="true" />
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-semibold tabular-nums ring-2 ring-white",
-            count ? "bg-brand-600 text-white" : "bg-ink-200 text-ink-600",
-          )}
-        >
-          {count > 99 ? "99+" : count}
-        </span>
+        {count > 0 && (
+          <span
+            key={count}
+            aria-hidden="true"
+            className="absolute -top-2 left-3 flex h-[18px] min-w-[18px] animate-fade-in items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] leading-none font-semibold text-white tabular-nums"
+          >
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
       </span>
-      {!compact && <span className="hidden text-sm font-semibold xl:inline">Cart</span>}
+      {!compact && <span className={cn("hidden text-sm font-semibold xl:inline", count > 99 ? "ml-3" : count > 0 && "ml-1")}>Cart</span>}
     </Link>
   );
 }
@@ -298,7 +298,7 @@ export function WishlistLink() {
       <span className="relative">
         <Heart size={21} strokeWidth={1.8} aria-hidden="true" />
         {ids.length > 0 && (
-          <span aria-hidden="true" className="absolute -top-1 -right-1 size-2 rounded-full bg-brand-600 ring-2 ring-white" />
+          <span aria-hidden="true" className="absolute -top-1 -right-1 size-2 rounded-full bg-accent-400" />
         )}
       </span>
       <span className="hidden xl:inline">Wishlist</span>
@@ -331,7 +331,7 @@ function StaffLinks({ links, onNavigate, compact }: { links: StaffLink[]; onNavi
   if (!links.length) return null;
   return (
     <div className={cn("border-t border-line", compact ? "mt-1.5 pt-1.5" : "px-2 py-3")}>
-      <p className={cn("text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase", compact ? "px-3 pt-1 pb-1" : "px-2 pb-1")}>Workspaces</p>
+      <p className={cn("text-xs font-semibold tracking-[0.06em] text-ink-400 uppercase", compact ? "px-3 pt-1 pb-1" : "px-2 pb-1")}>Workspaces</p>
       {links.map((l) => {
         const meta = STAFF_LINK_META[l.key];
         return (
@@ -412,7 +412,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
         <span className="sr-only lg:hidden">Account</span>
       </button>
       {open && (
-        <div id={menuId} className="absolute top-full right-0 z-50 mt-1.5 w-72 rounded-2xl border border-line bg-white p-2 shadow-pop animate-fade-in">
+        <div id={menuId} className="absolute top-full right-0 z-50 mt-1.5 w-72 rounded-2xl border border-line bg-surface p-2 shadow-pop animate-fade-in">
           {!customer.signedIn ? (
             <div className="rounded-xl bg-ink-50 p-3">
               <Link href="/login" className="flex h-10 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">
@@ -510,7 +510,7 @@ export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: Add
         <ChevronDown size={14} className="shrink-0 text-ink-400" aria-hidden="true" />
       </button>
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-white p-4 shadow-pop animate-fade-in">
+        <div className="absolute top-full left-0 z-50 mt-1.5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-4 shadow-pop animate-fade-in">
           <p className="font-display text-[15px] font-semibold text-ink-900">Choose your location</p>
           <p className="mt-0.5 text-[13px] text-ink-500">Delivery dates, cash on delivery and offers depend on your pincode.</p>
           <ul className="mt-3 flex flex-col gap-2">
@@ -526,7 +526,7 @@ export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: Add
                 >
                   <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-900">
                     {a.name}
-                    <span className="rounded bg-ink-100 px-1.5 py-px text-[10px] font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
+                    <span className="rounded bg-ink-100 px-1.5 py-px text-xs font-semibold tracking-wide text-ink-600 uppercase">{a.type}</span>
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-ink-500">
                     {a.line1}, {a.city} {a.pincode}
@@ -598,7 +598,7 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
         createPortal(
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px] animate-fade-in" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-white shadow-pop animate-slide-in">
+          <div className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-surface shadow-pop animate-slide-in">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <Logo size="sm" />
               <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100">
@@ -607,7 +607,7 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
             </div>
             <div className="flex-1 overflow-y-auto scrollbar-thin">
               <Link href={customer.signedIn ? "/account" : "/login"} className="flex items-center gap-3 bg-brand-950 px-4 py-4 text-white">
-                <span className="flex size-10 items-center justify-center rounded-full bg-white/10 font-display font-semibold">{customer.signedIn ? customer.firstName[0] : <UserRound size={18} aria-hidden="true" />}</span>
+                <span className="flex size-10 items-center justify-center rounded-full bg-veil/10 font-display font-semibold">{customer.signedIn ? customer.firstName[0] : <UserRound size={18} aria-hidden="true" />}</span>
                 <span className="flex-1">
                   <span className="block text-sm font-semibold">{customer.signedIn ? `Hello, ${customer.firstName}` : "Sign in"}</span>
                   <span className="block text-xs text-brand-200">{customer.signedIn ? "Your account" : "Orders, wishlist and faster checkout"}</span>

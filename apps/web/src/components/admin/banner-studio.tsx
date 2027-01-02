@@ -180,14 +180,6 @@ function BannerEditor({ placement, banner, onClose, onSaved }: { placement: Plac
               <option value="right">Right</option>
             </Select>
           </Field>
-          {hero && (
-            <Field label="Text colour" htmlFor="bn-theme" hint="Light text suits dark photos">
-              <Select id="bn-theme" value={f.theme} onChange={(e) => set("theme", e.target.value as Form["theme"])}>
-                <option value="dark">Light text, dark photo</option>
-                <option value="light">Dark text, light photo</option>
-              </Select>
-            </Field>
-          )}
           <Field label="Show from" htmlFor="bn-start" error={errors.startsAt} hint="Optional">
             <Input id="bn-start" type="datetime-local" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} />
           </Field>

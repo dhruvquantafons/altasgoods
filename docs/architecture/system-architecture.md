@@ -63,11 +63,11 @@ Why a modular monolith first: one team, one deploy, transactions across orders, 
 
 ## 3. How the web app connects to the API
 
-Screens started on `apps/web/src/lib/mock`; each export maps to an endpoint and screens move over one at a time. `apps/web/src/lib/api/` holds the typed client (generated from `packages/openapi/openapi.json` with `npm run api:types`), adapters from API shapes to the screen types, and the session cookies. Server Components call the API with the user's session; mutations go through Server Actions in `apps/web/src/app/actions/`, so tokens stay in httpOnly cookies and never reach the browser. `src/proxy.ts` refreshes expiring access tokens and guards signed-in areas.
+Screens started on `apps/web/src/lib/mock`; each export maps to an endpoint and screens move over one at a time. Sample exports that no screen uses any more have been deleted, so some names below are kept only to show which endpoint replaced them. `apps/web/src/lib/api/` holds the typed client (generated from `packages/openapi/openapi.json` with `npm run api:types`), adapters from API shapes to the screen types, and the session cookies. Server Components call the API with the user's session; mutations go through Server Actions in `apps/web/src/app/actions/`, so tokens stay in httpOnly cookies and never reach the browser. `src/proxy.ts` refreshes expiring access tokens and guards signed-in areas.
 
 | Mock export | Endpoint | Status |
 |---|---|---|
-| `products`, `getProduct`, `searchProducts` | `GET /v1/products`, `GET /v1/products/{slug}` | Search ranking and checkout pricing on the API; cards, category and product pages still render the shared sample data (same ids and prices as the seed) |
+| `products`, `getProduct` | `GET /v1/products`, `GET /v1/products/{slug}` | Search ranking and checkout pricing on the API; cards, category and product pages still render the shared sample data (same ids and prices as the seed) |
 | `categories`, `brands` | `GET /v1/categories`, `GET /v1/brands` | Endpoints live; screens still on sample data |
 | `orders`, `getOrder`, `myOrders` | `GET /v1/me/orders`, `GET /v1/me/orders/{id}` | Live in My Account and the order confirmation |
 | `sellerOrderLines(sellerId)` | `GET /v1/seller/order-items`, `GET /v1/seller/orders/{id}`, `POST /v1/seller/order-items/transition` | Live in Seller Hub orders, order detail, dashboard and sidebar counts |

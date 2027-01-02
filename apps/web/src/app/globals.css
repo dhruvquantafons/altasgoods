@@ -83,6 +83,65 @@
   --color-info-300: #7cd4fd;
   --color-info-800: #065986;
 
+  /* The same values again for text and for solid fills: the glass theme (end of file) changes these separately */
+  --color-veil: #ffffff;
+  --color-backdrop: #ffffff;
+  --background-color-white: #ffffff;
+  --background-color-ink-700: #344054;
+  --background-color-ink-800: #1d2939;
+  --background-color-ink-900: #101828;
+  --background-color-ink-950: #0b1120;
+  --text-color-ink-100: #f1f3f6;
+  --text-color-ink-200: #e4e7ec;
+  --text-color-ink-300: #d0d5dd;
+  --text-color-ink-950: #0b1120;
+  --text-color-brand-100: #e2edff;
+  --text-color-brand-200: #c5dbff;
+  --text-color-brand-300: #98bdff;
+  --text-color-brand-400: #6193ff;
+  --text-color-brand-500: #3a70f3;
+  --text-color-brand-600: #2358e0;
+  --text-color-brand-700: #1a48bc;
+  --text-color-brand-800: #163a95;
+  --text-color-brand-900: #112c6f;
+  --text-color-accent-100: #ffeac5;
+  --text-color-accent-200: #ffd78f;
+  --text-color-accent-300: #ffc357;
+  --text-color-accent-400: #ffb330;
+  --text-color-accent-500: #faa617;
+  --text-color-accent-600: #d78c00;
+  --text-color-accent-700: #9a6000;
+  --text-color-accent-800: #7d5002;
+  --text-color-accent-900: #5c3a02;
+  --text-color-success-100: #d1fadf;
+  --text-color-success-200: #a6f4c5;
+  --text-color-success-300: #6ce9a6;
+  --text-color-success-500: #12b76a;
+  --text-color-success-600: #039855;
+  --text-color-success-700: #027a48;
+  --text-color-success-800: #05603a;
+  --text-color-warning-100: #fef0c7;
+  --text-color-warning-200: #fedf89;
+  --text-color-warning-300: #fec84b;
+  --text-color-warning-500: #f79009;
+  --text-color-warning-600: #dc6803;
+  --text-color-warning-700: #b54708;
+  --text-color-warning-800: #93370d;
+  --text-color-danger-100: #fee4e2;
+  --text-color-danger-200: #fecdca;
+  --text-color-danger-300: #fda29b;
+  --text-color-danger-500: #f04438;
+  --text-color-danger-600: #d92d20;
+  --text-color-danger-700: #b42318;
+  --text-color-danger-800: #912018;
+  --text-color-info-100: #e0f2fe;
+  --text-color-info-200: #b9e6fe;
+  --text-color-info-300: #7cd4fd;
+  --text-color-info-500: #0ba5ec;
+  --text-color-info-600: #0086c9;
+  --text-color-info-700: #026aa2;
+  --text-color-info-800: #065986;
+
   /* Surfaces and lines */
   --color-canvas: #f6f7f9;
   --color-surface: #ffffff;
@@ -126,6 +185,9 @@
     to { background-position: 400px 0; }
   }
 }
+
+/* only inside the customer store, sign-in and checkout */
+@custom-variant glass (:root:has([data-theme="glass"]) &);
 
 @layer base {
   html {
@@ -180,6 +242,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -191,5 +254,289 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+/*
+ * Glass theme for the customer store: a shop after dark. One ribbon of light
+ * runs from the brand blue to marigold, and whatever floats (header, menus,
+ * dialogs, sticky bars) is frosted glass. A layout opts in with
+ * data-theme="glass"; :has() also reaches dialogs portalled to <body>.
+ * Staff screens never set it, so they keep the light theme above.
+ */
+:root:has([data-theme="glass"]) {
+  color-scheme: dark;
+  --color-canvas: #070b16;
+  --color-backdrop: #070b16;
+  --color-surface: rgb(255 255 255 / 0.055);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --background-color-white: #10182b;
+  --radius-card: 18px;
+
+  /* neutral fills are veils of white; neutral text and outlines are light */
+  --color-ink-25: rgb(255 255 255 / 0.03);
+  --color-ink-50: rgb(255 255 255 / 0.05);
+  --color-ink-100: rgb(255 255 255 / 0.085);
+  --color-ink-200: rgb(255 255 255 / 0.14);
+  --color-ink-300: rgb(255 255 255 / 0.26);
+  --color-ink-400: #8792ab;
+  --color-ink-500: #9ba6bd;
+  --color-ink-600: #b3bdd1;
+  --color-ink-700: #cad2e2;
+  --color-ink-800: #e0e6f1;
+  --color-ink-900: #f5f7fc;
+  --text-color-ink-200: #465270;
+  --text-color-ink-300: #626d86;
+  --background-color-ink-700: #435070;
+  --background-color-ink-800: #384464;
+  --background-color-ink-900: #2b3652;
+  --background-color-ink-950: #04070f;
+
+  --color-brand-50: rgb(88 138 255 / 0.12);
+  --color-brand-100: rgb(88 138 255 / 0.22);
+  --color-brand-200: rgb(88 138 255 / 0.36);
+  --text-color-brand-600: #8db2ff;
+  --text-color-brand-700: #a3c2ff;
+  --text-color-brand-800: #bdd4ff;
+  --text-color-brand-900: #d6e4ff;
+  --color-accent-50: rgb(255 179 48 / 0.12);
+  --color-accent-100: rgb(255 179 48 / 0.22);
+  --color-accent-200: rgb(255 179 48 / 0.36);
+  --text-color-accent-600: #ffc357;
+  --text-color-accent-700: #ffcb6b;
+  --text-color-accent-800: #ffd78f;
+  --text-color-accent-900: #ffe3b0;
+  --color-success-50: rgb(40 205 130 / 0.12);
+  --color-success-100: rgb(40 205 130 / 0.22);
+  --color-success-200: rgb(40 205 130 / 0.36);
+  --text-color-success-600: #4ade95;
+  --text-color-success-700: #62e3a3;
+  --text-color-success-800: #8cedbc;
+  --color-warning-50: rgb(255 170 60 / 0.12);
+  --color-warning-100: rgb(255 170 60 / 0.22);
+  --color-warning-200: rgb(255 170 60 / 0.36);
+  --text-color-warning-600: #ffb35c;
+  --text-color-warning-700: #ffc078;
+  --text-color-warning-800: #ffd09b;
+  --color-danger-50: rgb(255 100 90 / 0.12);
+  --color-danger-100: rgb(255 100 90 / 0.22);
+  --color-danger-200: rgb(255 100 90 / 0.36);
+  --text-color-danger-600: #ff8f86;
+  --text-color-danger-700: #ffa39b;
+  --text-color-danger-800: #ffbcb6;
+  --color-info-50: rgb(60 185 245 / 0.12);
+  --color-info-100: rgb(60 185 245 / 0.22);
+  --color-info-200: rgb(60 185 245 / 0.36);
+  --text-color-info-600: #62c9fb;
+  --text-color-info-700: #82d4fc;
+  --text-color-info-800: #a9e2fd;
+  --background-color-brand-700: #3268ee;
+  --color-success-700: #02804c;
+
+  background: var(--color-canvas);
+
+  body {
+    background: none;
+  }
+  ::selection {
+    background: rgb(88 138 255 / 0.45);
+    color: #fff;
+  }
+  ::view-transition {
+    background: var(--color-canvas);
+  }
+
+  /* lit top edge instead of a drop shadow */
+  .shadow-card,
+  .shadow-xs {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09);
+  }
+  .shadow-pop {
+    /* solid enough to read on machines where the browser cannot blur */
+    background: linear-gradient(rgb(34 44 72 / 0.93), rgb(17 24 44 / 0.96));
+    border-color: rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 30px 70px -20px rgb(0 0 0 / 0.75);
+  }
+}
+
+/* Frosted panel for anything that floats over the page. */
+@utility glass {
+  background: var(--glass-fill, linear-gradient(rgb(40 52 84 / 0.58), rgb(18 26 48 / 0.62)));
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 18px 50px -22px rgb(0 0 0 / 0.8);
+}
+
+/*
+ * The same for a bar that holds menus. The frost sits on a pseudo element:
+ * an element with its own backdrop-filter stops the menus inside it from
+ * blurring the page, and becomes the containing block of fixed children.
+ */
+@utility glass-bar {
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(rgb(36 47 76 / 0.62), rgb(14 20 38 / 0.7));
+    border: 1px solid rgb(255 255 255 / 0.13);
+    backdrop-filter: blur(24px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 18px 50px -24px rgb(0 0 0 / 0.9);
+  }
+}
+
+/* A card that lifts towards the pointer and catches light where the pointer is (--mx and --my come from StoreMotion). */
+@utility lit {
+  position: relative;
+  transition: translate 350ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 350ms, box-shadow 350ms;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 350ms;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(140 176 255 / 0.2), transparent 70%);
+  }
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -6px;
+      border-color: rgb(255 255 255 / 0.24);
+      box-shadow: 0 26px 50px -26px rgb(0 0 0 / 0.9);
+    }
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+}
+
+/* With lit, for a large panel: the light follows the pointer but the panel stays put. */
+@utility lit-still {
+  /* a shade deeper than glass: a large panel reads lighter than a small one */
+  --glass-fill: linear-gradient(rgb(24 32 56 / 0.6), rgb(10 15 30 / 0.66));
+  &::before {
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(140 176 255 / 0.13), transparent 70%);
+  }
+  @media (hover: hover) {
+    &:hover {
+      translate: none;
+    }
+  }
+}
+
+/* The blocks of a page rise into place one after another as it opens. */
+@utility rise-in {
+  & > * {
+    animation: rise-in 560ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  & > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  & > :nth-child(n + 4) {
+    animation-delay: 210ms;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* A text link whose underline draws itself from the left as the text steps aside. */
+@utility link-slide {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1), background-size 260ms cubic-bezier(0.2, 0.8, 0.2, 1), color 200ms;
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+  @media (hover: hover) {
+    &:hover {
+      translate: 4px 0;
+      background-size: 100% 1px;
+    }
+  }
+}
+
+/* Category dock: the icon under the pointer grows and its neighbours lean in, as in the macOS Dock. */
+@utility dock {
+  & > li {
+    transition: scale 260ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
+    transform-origin: bottom;
+  }
+  @media (hover: hover) and (min-width: 1024px) {
+    & > li:hover {
+      scale: 1.18;
+      z-index: 1;
+    }
+    & > li:hover + li,
+    & > li:has(+ li:hover) {
+      scale: 1.07;
+    }
+  }
+}
+
+/* SelectMenu: the list unfolds from its field, rows follow one after another, and the field's arrow turns. */
+.select-menu-in {
+  animation: select-menu-in 240ms cubic-bezier(0.2, 0.9, 0.25, 1.1);
+}
+.select-menu-out {
+  animation: select-menu-out 130ms ease-in forwards;
+  pointer-events: none;
+}
+.select-menu-in .select-menu-row {
+  animation: select-menu-row 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes select-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96, 0.88);
+  }
+}
+@keyframes select-menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98, 0.94);
+  }
+}
+@keyframes select-menu-row {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+:root:has([data-theme="glass"]) select {
+  cursor: pointer;
+}
+:root:has([data-theme="glass"]) select ~ span .lucide-chevron-down,
+:root:has([data-theme="glass"]) select ~ .lucide-chevron-down {
+  transition: rotate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root:has([data-theme="glass"]) select[data-menu-open] ~ .lucide-chevron-down,
+:root:has([data-theme="glass"]) select[data-menu-open] ~ span .lucide-chevron-down {
+  rotate: 180deg;
+}
+
+/* The ribbon of light: blue dusk running into marigold. */
+@utility ribbon {
+  background: linear-gradient(96deg, #173fb0 0%, #2f6bff 30%, #86a9f5 48%, #ffcf8a 62%, #ffb330 74%, #d9690b 100%);
+  border-radius: 50%;
+  filter: blur(64px);
+  animation: ribbon-drift 16s ease-in-out infinite alternate;
+}
+@keyframes ribbon-drift {
+  from {
+    transform: translate3d(-3%, 4%, 0) rotate(-11deg) scaleY(0.86);
+  }
+  to {
+    transform: translate3d(4%, -5%, 0) rotate(-5deg) scaleY(1.14);
   }
 }

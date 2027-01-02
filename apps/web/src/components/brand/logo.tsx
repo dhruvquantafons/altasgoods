@@ -56,7 +56,7 @@ export function Logo({
   );
   if (href === null) return content;
   return (
-    <Link href={href} aria-label="AltasGoods home" className="rounded-lg">
+    <Link href={href} aria-label="AltasGoods home" className="inline-flex rounded-lg">
       {content}
     </Link>
   );

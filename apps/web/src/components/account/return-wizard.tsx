@@ -101,7 +101,7 @@ function Choice({
   return (
     <label
       className={cn(
-        "relative flex cursor-pointer gap-3 rounded-xl border bg-white p-4 transition-colors",
+        "relative flex cursor-pointer gap-3 rounded-xl border bg-surface p-4 transition-colors",
         selected ? "border-brand-500 ring-1 ring-brand-500" : "border-line hover:border-line-strong",
         disabled && "cursor-not-allowed bg-ink-50/70 opacity-70 hover:border-line",
         className,
@@ -374,7 +374,7 @@ export function ReturnWizard({
                         <button
                           type="button"
                           onClick={() => setPhotos((ps) => ps.filter((x) => x.id !== p.id))}
-                          className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-line bg-white text-ink-500 shadow-xs hover:text-ink-900"
+                          className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-500 shadow-xs hover:text-ink-900"
                           aria-label={`Remove ${p.name}`}
                         >
                           <X size={12} aria-hidden="true" />

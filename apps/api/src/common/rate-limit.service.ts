@@ -23,7 +23,6 @@ return out`;
 export const RATE_LIMIT_PREFIX = "rl";
 
 export const FIFTEEN_MINUTES = 15 * 60;
-export const ONE_HOUR = 3600;
 
 /** How long to wait, in words, for a message a shopper reads. */
 export function waitMessage(seconds: number) {

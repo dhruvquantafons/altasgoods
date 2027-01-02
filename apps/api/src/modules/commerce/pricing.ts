@@ -7,7 +7,6 @@ import { istAt, istParts } from "../../common/time.js";
 /** Defaults for the delivery fee (free from ₹499) and the cash on delivery limit; staff change them in Settings. */
 export const FREE_DELIVERY_FROM_PAISE = 49_900;
 export const DELIVERY_FEE_PAISE = 4_000;
-export const COD_LIMIT_PAISE = 5_000_000;
 export const PAYMENT_WINDOW_MS = 30 * 60_000;
 
 export interface CouponRule {

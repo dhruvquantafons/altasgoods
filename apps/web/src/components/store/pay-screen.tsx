@@ -162,7 +162,7 @@ export function PayScreen({ payment, order, checkout, customer }: Props) {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-raised">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-raised">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <div className="flex items-center gap-2.5">
             <LogoMark className="size-7" />

@@ -17,7 +17,7 @@ import {
   type TicketStatus,
 } from "@/lib/status";
 import { getProduct } from "@/lib/mock";
-import { returnForItem, returnPolicyFor, SECURE_DELIVERY, type AccountReturn, type ReturnPolicy } from "@/lib/mock/account-extra";
+import { returnForItem, returnPolicyFor, type AccountReturn, type ReturnPolicy } from "@/lib/mock/account-extra";
 import { formatINR } from "@/lib/utils";
 
 /* ------------------------------ Dates (IST) ----------------------------- */
@@ -52,10 +52,6 @@ export function relativeDay(d: string | Date, now: number = Date.now()) {
   return dayLabel(d);
 }
 
-export function daysBetween(a: string | Date, b: string | Date) {
-  return Math.round((new Date(b).getTime() - new Date(a).getTime()) / DAY);
-}
-
 export function greeting(now: number = Date.now()) {
   const h = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: TZ }).format(now));
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
@@ -64,7 +60,6 @@ export function greeting(now: number = Date.now()) {
 /* ---------------------------- Order buckets ---------------------------- */
 
 export const ACTIVE_STATUSES: OrderStatus[] = ["pending_payment", "placed", "confirmed", "packed", "ready_to_ship", "shipped", "in_transit", "out_for_delivery", "undelivered"];
-export const DELIVERED_STATUSES: OrderStatus[] = ["delivered", "return_requested", "returned"];
 export const CANCELLED_STATUSES: OrderStatus[] = ["cancelled", "rto_in_transit", "returned_to_seller"];
 
 export const isActive = (s: OrderStatus) => ACTIVE_STATUSES.includes(s);
@@ -262,11 +257,6 @@ export function returnInfo(order: Order, item: OrderItem): ReturnInfo {
   const ends = new Date(new Date(d).getTime() + Math.max(policy.days, 7) * DAY);
   if (ends.getTime() < now) return { eligible: false, policy, windowEndsAt: ends.toISOString(), reason: `Return window closed on ${shortDate(ends)}` };
   return { eligible: true, policy, windowEndsAt: ends.toISOString() };
-}
-
-/** AltasGoods Secure Delivery applies to high-value or sensitive items (spec 10.14). */
-export function needsSecureDelivery(order: Order) {
-  return order.items.some((it) => it.price >= SECURE_DELIVERY.threshold || SECURE_DELIVERY.sensitiveCategories.includes(getProduct(it.productId)?.categoryId ?? ""));
 }
 
 /* ------------------------------- Payments ------------------------------- */

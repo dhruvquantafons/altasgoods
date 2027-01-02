@@ -260,7 +260,7 @@ export function CartProvider({ children, signedIn = false }: { children: ReactNo
             <span className="font-medium">{toast.message}</span>
             {toast.action &&
               (toast.action.href ? (
-                <Link href={toast.action.href} className="rounded-lg px-2.5 py-1 font-semibold text-brand-200 hover:bg-white/10">
+                <Link href={toast.action.href} className="rounded-lg px-2.5 py-1 font-semibold text-brand-200 hover:bg-veil/10">
                   {toast.action.label}
                 </Link>
               ) : (
@@ -270,7 +270,7 @@ export function CartProvider({ children, signedIn = false }: { children: ReactNo
                     toast.action?.onClick?.();
                     setToast(null);
                   }}
-                  className="rounded-lg px-2.5 py-1 font-semibold text-brand-200 hover:bg-white/10"
+                  className="rounded-lg px-2.5 py-1 font-semibold text-brand-200 hover:bg-veil/10"
                 >
                   {toast.action.label}
                 </button>

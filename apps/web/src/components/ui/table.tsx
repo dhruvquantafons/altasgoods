@@ -1,5 +1,4 @@
-import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -51,60 +50,5 @@ export function TD({ className, align, ...props }: ComponentProps<"td"> & { alig
       )}
       {...props}
     />
-  );
-}
-
-/** Toolbar row above a table: search, filters on the left, actions on the right. */
-export function TableToolbar({ children, actions, className }: { children?: ReactNode; actions?: ReactNode; className?: string }) {
-  return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-3 px-5 py-3.5", className)}>
-      <div className="flex flex-1 flex-wrap items-center gap-2">{children}</div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
-    </div>
-  );
-}
-
-/** Pagination footer. Pass prevHref / nextHref (e.g. "?page=2") to make the buttons navigate. */
-export function TableFooter({
-  shown,
-  total,
-  label = "results",
-  prevHref,
-  nextHref,
-}: {
-  shown: number;
-  total: number;
-  label?: string;
-  prevHref?: string;
-  nextHref?: string;
-}) {
-  const btn = "inline-flex h-8 items-center rounded-lg border border-line-strong bg-white px-3 text-[13px] font-medium";
-  return (
-    <div className="flex items-center justify-between border-t border-line px-5 py-3 text-[13px] text-ink-500">
-      <span>
-        Showing <span className="font-medium text-ink-800">{shown}</span> of{" "}
-        <span className="font-medium text-ink-800">{total.toLocaleString("en-IN")}</span> {label}
-      </span>
-      <div className="flex items-center gap-1.5">
-        {prevHref ? (
-          <Link href={prevHref} scroll={false} className={`${btn} text-ink-700 hover:bg-ink-50`}>
-            Previous
-          </Link>
-        ) : (
-          <span aria-disabled="true" className={`${btn} text-ink-400`}>
-            Previous
-          </span>
-        )}
-        {nextHref ? (
-          <Link href={nextHref} scroll={false} className={`${btn} text-ink-700 hover:bg-ink-50`}>
-            Next
-          </Link>
-        ) : (
-          <span aria-disabled="true" className={`${btn} text-ink-400`}>
-            Next
-          </span>
-        )}
-      </div>
-    </div>
   );
 }

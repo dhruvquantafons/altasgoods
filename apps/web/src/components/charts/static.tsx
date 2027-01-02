@@ -131,32 +131,3 @@ export function StackedBar({
     </div>
   );
 }
-
-/* -------------------------------- Funnel ------------------------------ */
-
-/** Ordered stages; bars step down the brand ramp and show stage conversion. */
-export function Funnel({ stages, className }: { stages: { stage: string; value: number }[]; className?: string }) {
-  const max = Math.max(1, ...stages.map((s) => s.value));
-  const ramp = ["var(--color-brand-700)", "var(--color-brand-600)", "var(--color-brand-500)", "var(--color-brand-400)", "var(--color-brand-300)"];
-  return (
-    <ol className={cn("flex flex-col gap-3", className)}>
-      {stages.map((s, i) => {
-        const prev = stages[i - 1]?.value;
-        return (
-          <li key={s.stage}>
-            <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
-              <span className="text-ink-700">{s.stage}</span>
-              <span className="tabular-nums">
-                <span className="font-medium text-ink-900">{formatValue(s.value, "compact")}</span>
-                {prev && <span className="ml-2 text-ink-400">{((s.value / prev) * 100).toFixed(1)}% of previous</span>}
-              </span>
-            </div>
-            <div className="h-2 w-full rounded-full bg-ink-100">
-              <div className="h-full rounded-full" style={{ width: `${(s.value / max) * 100}%`, background: ramp[Math.min(i, ramp.length - 1)] }} />
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}

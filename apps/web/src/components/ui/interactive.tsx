@@ -4,57 +4,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/* -------------------------------- Tabs -------------------------------- */
-
-/** Client-side tabs for switching panels without navigation. */
-export function Tabs({
-  tabs,
-  defaultTab,
-  className,
-  variant = "underline",
-}: {
-  tabs: { key: string; label: ReactNode; content: ReactNode }[];
-  defaultTab?: string;
-  className?: string;
-  variant?: "underline" | "pill";
-}) {
-  const [active, setActive] = useState(defaultTab ?? tabs[0]?.key);
-  const id = useId();
-  return (
-    <div className={className}>
-      <div
-        role="tablist"
-        className={cn(variant === "pill" ? "inline-flex gap-1 rounded-xl bg-ink-100 p-1" : "flex gap-6 overflow-x-auto border-b border-line scrollbar-none")}
-      >
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            role="tab"
-            id={`${id}-${t.key}`}
-            aria-selected={t.key === active}
-            aria-controls={`${id}-${t.key}-panel`}
-            onClick={() => setActive(t.key)}
-            className={cn(
-              "relative shrink-0 text-sm font-medium transition-colors",
-              variant === "pill"
-                ? cn("h-8 rounded-lg px-3 text-[13px]", t.key === active ? "bg-white text-ink-900 shadow-xs" : "text-ink-500 hover:text-ink-800")
-                : cn("h-11", t.key === active ? "text-ink-900" : "text-ink-500 hover:text-ink-800"),
-            )}
-          >
-            {t.label}
-            {variant === "underline" && t.key === active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand-600" />}
-          </button>
-        ))}
-      </div>
-      {tabs.map((t) => (
-        <div key={t.key} role="tabpanel" id={`${id}-${t.key}-panel`} aria-labelledby={`${id}-${t.key}`} hidden={t.key !== active} className="pt-5">
-          {t.content}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* ------------------------------- Modal -------------------------------- */
 
 /** Centered dialog (or right-side sheet with side="right"). Controlled. */
@@ -105,7 +54,7 @@ export function Modal({
           aria-modal="true"
           tabIndex={-1}
           className={cn(
-            "flex w-full flex-col bg-white shadow-pop outline-none animate-fade-in",
+            "flex w-full flex-col bg-surface shadow-pop outline-none animate-fade-in",
             width,
             side === "right" ? "h-full" : "max-h-[90vh] rounded-2xl",
           )}
@@ -168,7 +117,7 @@ export function Switch({
         on ? "bg-brand-600" : "bg-ink-200",
       )}
     >
-      <span className={cn("inline-block size-4 rounded-full bg-white shadow-xs transition-transform", on ? "translate-x-[18px]" : "translate-x-0.5")} />
+      <span className={cn("inline-block size-4 rounded-full bg-veil shadow-xs transition-transform", on ? "translate-x-[18px]" : "translate-x-0.5")} />
     </button>
   );
   if (!label) return btn;
@@ -223,7 +172,7 @@ export function Popover({
       {open && (
         <div
           className={cn(
-            "absolute top-full z-40 mt-2 min-w-56 rounded-xl border border-line bg-white p-1.5 shadow-pop animate-fade-in",
+            "absolute top-full z-40 mt-2 min-w-56 rounded-xl border border-line bg-surface p-1.5 shadow-pop animate-fade-in",
             align === "end" ? "right-0" : "left-0",
             className,
           )}

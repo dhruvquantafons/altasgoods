@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Check } from "lucide-react";
 import { ProductImage } from "@/components/commerce/product-image";
-import { Price, RatingPill } from "@/components/ui/misc";
+import { IconTile, Price, RatingPill } from "@/components/ui/misc";
 import type { Product } from "@/lib/types";
 import type { Tone } from "@/lib/status";
 import { cn, formatCompact } from "@/lib/utils";
 import { TRACK_STEPS } from "./lib";
 
-/** Account section card: white surface, hairline border, optional header row. */
+/** Account section card: hairline border, optional header row, light under the pointer. Rises into place when scrolled to. */
 export function Panel({
   title,
   description,
@@ -28,7 +28,7 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn("rounded-[var(--radius-card)] border border-line bg-surface shadow-card", className)}>
+    <section id={id} data-reveal="" className={cn("lit lit-still rounded-[var(--radius-card)] border border-line bg-surface shadow-card", className)}>
       {(title || action) && (
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 sm:px-6">
           <div className="min-w-0">
@@ -40,6 +40,20 @@ export function Panel({
       )}
       <div className={cn("px-5 pt-4 pb-5 sm:px-6", !(title || action) && "pt-5", bodyClassName)}>{children}</div>
     </section>
+  );
+}
+
+/** A section with nothing in it yet: what will show here and, if there is one, the next step. Compact, so an empty page is not a tall one. */
+export function EmptyNote({ icon, title, children, action, className }: { icon: LucideIcon; title: string; children: ReactNode; action?: ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex items-start gap-4", className)}>
+      <IconTile icon={icon} tone="brand" />
+      <div className="min-w-0">
+        <p className="text-[13.5px] font-semibold text-ink-900">{title}</p>
+        <p className="mt-0.5 max-w-prose text-[13px] leading-relaxed text-pretty text-ink-500">{children}</p>
+        {action && <div className="mt-3">{action}</div>}
+      </div>
+    </div>
   );
 }
 
@@ -58,7 +72,7 @@ export function ProductTile({ product, note, className }: { product: Product; no
   return (
     <Link href={`/p/${product.slug}`} className={cn("group block min-w-0", className)}>
       <div className="overflow-hidden rounded-xl">
-        <ProductImage src={product.image} alt={product.title} rounded="xl" sizes="(min-width: 1280px) 170px, (min-width: 640px) 25vw, 42vw" className="transition-transform duration-300 group-hover:scale-[1.02]" />
+        <ProductImage src={product.image} alt={product.title} rounded="xl" sizes="(min-width: 1280px) 170px, (min-width: 640px) 25vw, 42vw" className="transition-transform duration-500 ease-out group-hover:scale-[1.06]" />
       </div>
       <p className="mt-3 line-clamp-2 text-[13px] leading-snug font-medium text-ink-800 group-hover:text-brand-700">{product.title}</p>
       <div className="mt-1.5 flex items-center gap-1.5">
@@ -76,7 +90,7 @@ export function ProductRail({ children, className }: { children: ReactNode; clas
   return (
     <div
       className={cn(
-        "-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-1 scrollbar-none sm:-mx-6 sm:px-6",
+        "relative -mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-1 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6",
         "[&>*]:w-[42%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-[28%] md:[&>*]:w-[22%] xl:grid xl:grid-cols-6 xl:overflow-visible xl:[&>*]:w-auto",
         className,
       )}
@@ -124,25 +138,6 @@ export function KeyValue({ label, value, strong, tone, className }: { label: Rea
   );
 }
 
-const tileTone: Record<Tone, string> = {
-  neutral: "bg-ink-100 text-ink-600",
-  info: "bg-info-50 text-info-600",
-  brand: "bg-brand-50 text-brand-600",
-  success: "bg-success-50 text-success-600",
-  warning: "bg-warning-50 text-warning-600",
-  danger: "bg-danger-50 text-danger-600",
-  accent: "bg-accent-50 text-accent-700",
-};
-
-/** Round icon chip used in lists. */
-export function IconDot({ icon: Icon, tone = "neutral", className }: { icon: LucideIcon; tone?: Tone; className?: string }) {
-  return (
-    <span className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full", tileTone[tone], className)}>
-      <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-    </span>
-  );
-}
-
 /** Vertical event list where future steps are hollow (returns, tickets). */
 export function StepList({ items, className }: { items: { label: string; at?: string; note?: string; done: boolean }[]; className?: string }) {
   const lastDone = items.map((i) => i.done).lastIndexOf(true);
@@ -156,7 +151,7 @@ export function StepList({ items, className }: { items: { label: string; at?: st
           <span
             className={cn(
               "relative mt-0.5 flex size-[19px] shrink-0 items-center justify-center rounded-full",
-              it.done ? (i === lastDone ? "bg-brand-600 text-white ring-4 ring-brand-50" : "bg-brand-100 text-brand-700") : "border border-dashed border-ink-300 bg-white",
+              it.done ? (i === lastDone ? "bg-brand-600 text-white ring-4 ring-brand-50" : "bg-brand-100 text-brand-700") : "border border-dashed border-ink-300 bg-surface",
             )}
             aria-hidden="true"
           >

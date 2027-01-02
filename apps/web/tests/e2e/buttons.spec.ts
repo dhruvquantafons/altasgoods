@@ -47,6 +47,8 @@ async function snapshot(page: Page) {
       scroll: [...document.querySelectorAll("*")].reduce((n, e) => n + (e.scrollLeft > 0 ? Math.round(e.scrollLeft) : 0), 0),
       inputs: [...document.querySelectorAll("input,textarea,select")].map((i) => ((i as HTMLInputElement).checked ? "1" : "0") + (i as HTMLInputElement).value).join("|"),
       focus: document.activeElement?.tagName ?? "",
+      // digits are masked in the text, so a quantity stepper shows up as its minus button becoming usable
+      disabled: [...document.querySelectorAll("button")].map((b) => (b.disabled ? "1" : "0")).join(""),
       signals: (window as unknown as { __signals: number }).__signals ?? 0,
     };
   });
@@ -54,7 +56,7 @@ async function snapshot(page: Page) {
 
 type Snap = Awaited<ReturnType<typeof snapshot>>;
 const responded = (a: Snap, b: Snap, textIsStable: boolean) =>
-  a.url !== b.url || a.dialogs !== b.dialogs || a.states !== b.states || a.labels !== b.labels || a.scroll !== b.scroll || a.inputs !== b.inputs || a.signals !== b.signals || (textIsStable && a.text !== b.text);
+  a.url !== b.url || a.dialogs !== b.dialogs || a.states !== b.states || a.labels !== b.labels || a.scroll !== b.scroll || a.inputs !== b.inputs || a.disabled !== b.disabled || a.signals !== b.signals || (textIsStable && a.text !== b.text);
 
 /** Distinct button names visible in a region, in page order. */
 async function buttonNames(page: Page, within?: string) {
@@ -68,7 +70,16 @@ async function buttonNames(page: Page, within?: string) {
   return names.slice(0, MAX_BUTTONS);
 }
 
-const button = (page: Page, name: string, within?: string) => (within ? page.locator(within).last() : page.locator("body")).getByRole("button", { name, exact: true }).first();
+/**
+ * A wishlist heart is renamed when it is pressed, and also just after the page
+ * loads, when what this browser saved earlier is read. So it is found under
+ * either name; otherwise one saved on a page before would vanish mid-click.
+ */
+const accessibleName = (name: string) => {
+  const title = /^(?:Save|Remove) (.+) (?:to|from) wishlist$/.exec(name)?.[1];
+  return title ? new RegExp(`^(Save|Remove) ${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} (to|from) wishlist$`) : name;
+};
+const button = (page: Page, name: string, within?: string) => (within ? page.locator(within).last() : page.locator("body")).getByRole("button", { name: accessibleName(name), exact: true }).first();
 
 for (const area of AREAS) {
   test(`every button responds: ${area.name}`, async ({ browser }) => {

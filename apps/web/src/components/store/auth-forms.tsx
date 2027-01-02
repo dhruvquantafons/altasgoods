@@ -174,7 +174,7 @@ function CodeInput({ digits, setDigits, error, onTyped }: { digits: string[]; se
               if (e.key === "ArrowRight" && i < OTP_LENGTH - 1) refs.current[i + 1]?.focus();
             }}
             className={cn(
-              "size-12 rounded-xl border bg-white text-center font-display text-xl font-semibold text-ink-900 tabular-nums transition-colors focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none sm:size-14",
+              "size-12 rounded-xl border bg-surface text-center font-display text-xl font-semibold text-ink-900 tabular-nums transition-colors focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none sm:size-14",
               error ? "border-danger-500" : d ? "border-ink-400" : "border-line-strong",
             )}
           />

@@ -37,7 +37,3 @@ export function CardBody({ className, ...props }: ComponentProps<"div">) {
 export function CardFooter({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("flex items-center gap-3 border-t border-line px-5 py-3.5", className)} {...props} />;
 }
-
-export function Divider({ className, vertical }: { className?: string; vertical?: boolean }) {
-  return <div role="separator" className={cn(vertical ? "w-px self-stretch bg-line" : "h-px w-full bg-line", className)} />;
-}

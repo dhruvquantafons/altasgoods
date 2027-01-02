@@ -4,10 +4,8 @@
  * pick products take the live catalog's products (lib/store-catalog.ts);
  * client components receive plain snapshots built at the bottom of this file.
  */
-import type { Brand, Category, Product, Seller } from "../types";
-import { addDays, MOCK_EPOCH, seeded } from "../utils";
-import { coupons } from "./engagement";
-import type { BankOffer, CartProduct, CouponLite, NavCategory, Suggestion, WalletLite } from "@/components/store/types";
+import type { Brand, Category, Product } from "../types";
+import type { CartProduct, NavCategory, Suggestion } from "@/components/store/types";
 
 /* ----------------------------- Hero slides ---------------------------- */
 
@@ -33,7 +31,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     alt: "Lit clay diya with warm bokeh lights in the dark",
     eyebrow: "AltasGoods Big Days, live now",
     title: "The festive sale, done calmly",
-    body: "Up to 60% off across 30 categories. Real prices, honest timers and easy returns on every deal.",
+    body: "Extra 20% off home, kitchen and electronics. Real prices, honest timers and easy returns on every deal.",
     cta: "Shop the sale",
     href: "/deals",
     align: "left",
@@ -46,7 +44,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     alt: "Partly open laptop glowing with colourful light in a dark room",
     eyebrow: "New: Kestrel Air 14",
     title: "Thin, light and ready for anything",
-    body: "Core Ultra 7, 16 GB, 1 TB SSD from ₹84,990. No cost EMI from ₹14,165 a month.",
+    body: "Core Ultra 7, 16 GB and a 1 TB SSD in a slim body that goes anywhere.",
     cta: "Explore laptops",
     href: "/p/laptop-air",
     align: "left",
@@ -103,104 +101,6 @@ export const PROMO_TILES = [
     align: "left" as const,
   },
 ];
-
-/* -------------------------------- Deals ------------------------------- */
-
-export interface DealSlot {
-  productId: string;
-  kind: "deal_of_the_day" | "flash";
-  startsAt: string;
-  endsAt: string;
-  /** share of the deal allocation already sold, from real allocation data */
-  claimedPct: number;
-}
-
-const endOfToday = "2026-10-01T23:59:00+05:30";
-const hoursFromNow = (h: number) => new Date(MOCK_EPOCH.getTime() + h * 3600_000).toISOString();
-
-export const DEALS_OF_THE_DAY: DealSlot[] = [
-  { productId: "p-headphones-studio", kind: "deal_of_the_day", startsAt: "2026-10-01T00:00:00+05:30", endsAt: endOfToday, claimedPct: 64 },
-  { productId: "p-airfryer-crisp", kind: "deal_of_the_day", startsAt: "2026-10-01T00:00:00+05:30", endsAt: endOfToday, claimedPct: 48 },
-  { productId: "p-phone-nova", kind: "deal_of_the_day", startsAt: "2026-10-01T00:00:00+05:30", endsAt: endOfToday, claimedPct: 71 },
-  { productId: "p-kurta-ethnic", kind: "deal_of_the_day", startsAt: "2026-10-01T00:00:00+05:30", endsAt: endOfToday, claimedPct: 39 },
-  { productId: "p-sofa-oslo", kind: "deal_of_the_day", startsAt: "2026-10-01T00:00:00+05:30", endsAt: endOfToday, claimedPct: 22 },
-];
-
-const flash: [string, number, number][] = [
-  ["p-earbuds-pods", 2.2, 82],
-  ["p-watch-smart", 3.6, 57],
-  ["p-backpack-urban", 5.1, 44],
-  ["p-almonds-premium", 6.4, 68],
-  ["p-speaker-boom", 7.8, 35],
-  ["p-blender-pro", 9.2, 26],
-  ["p-cushions-linen", 10.5, 18],
-  ["p-serum-glow", 11.6, 52],
-];
-
-/** Blu Flash Deals: up to 12 hours, quantity capped (spec 10.16). */
-export const FLASH_DEALS: DealSlot[] = flash.map(([productId, h, claimedPct]) => ({
-  productId,
-  kind: "flash",
-  startsAt: hoursFromNow(h - 12),
-  endsAt: hoursFromNow(h),
-  claimedPct,
-}));
-
-export function dealFor(productId: string) {
-  return DEALS_OF_THE_DAY.find((d) => d.productId === productId) ?? FLASH_DEALS.find((d) => d.productId === productId);
-}
-
-/* ---------------------------- Bank offers ----------------------------- */
-
-export const BANK_OFFERS: BankOffer[] = [
-  { id: "bo-kaveri", kind: "Bank offer", bank: "Kaveri Bank", title: "10% instant discount with Kaveri Bank credit cards", detail: "Up to ₹1,500 off on orders of ₹5,000 and above. Once per card during AltasGoods Big Days.", minOrder: 5000, percent: 10, cap: 1500, method: "card" },
-  { id: "bo-sahyadri", kind: "Bank offer", bank: "Sahyadri Bank", title: "Flat ₹750 off with Sahyadri Bank debit card EMI", detail: "On orders of ₹15,000 and above, 6 month tenure or longer.", minOrder: 15000, flat: 750, method: "emi" },
-  { id: "bo-upi", kind: "UPI offer", title: "Flat ₹150 off on UPI payments", detail: "On orders of ₹1,999 and above. Applied automatically when you pay by UPI.", minOrder: 1999, flat: 150, method: "upi" },
-  { id: "bo-emi", kind: "No cost EMI", title: "No cost EMI for 3 and 6 months", detail: "On orders of ₹3,000 and above with Kaveri Bank and Coral Bank credit cards. Interest is given as an upfront discount.", minOrder: 3000, method: "emi" },
-  { id: "bo-paylater", kind: "Cashback", title: "₹100 back as AltasGoods Credits on your first Pay Later order", detail: "Credited within 48 hours of delivery. Minimum order ₹999.", minOrder: 999, flat: 100, method: "paylater" },
-  { id: "bo-coral", kind: "Partner offer", bank: "Coral Bank", title: "5% back as AltasGoods Credits with the AltasGoods Coral credit card", detail: "On card spends, up to ₹500 back a month.", minOrder: 0, percent: 5 },
-];
-
-export function bankOffersFor(price: number) {
-  return BANK_OFFERS.filter((o) => price >= o.minOrder || o.kind === "Partner offer");
-}
-
-/** Instant bank discount for a payment method and order value, the best single offer (one per order). */
-export function bestInstantOffer(total: number, method: BankOffer["method"]) {
-  const eligible = BANK_OFFERS.filter((o) => o.method === method && total >= o.minOrder && (o.flat || o.percent) && o.kind !== "Cashback");
-  const value = (o: BankOffer) => (o.flat ? o.flat : Math.min(Math.floor((total * (o.percent ?? 0)) / 100), o.cap ?? Infinity));
-  return eligible.sort((a, b) => value(b) - value(a))[0];
-}
-
-export const NET_BANKING_BANKS = ["Kaveri Bank", "Sahyadri Bank", "Coral Bank", "Deccan National Bank", "Narmada Bank", "Vindhya Co-operative Bank"];
-
-/* ------------------------------- Coupons ------------------------------ */
-
-/** Customer-facing coupons. Bank-specific codes are surfaced as bank offers instead. */
-export function storefrontCoupons(): CouponLite[] {
-  return coupons
-    .filter((c) => c.status === "active" && c.fundedBy !== "seller" && !/HDFC/i.test(c.code))
-    .map((c) => ({
-      code: c.code,
-      description: c.description.replace(/(\d[\d,]*)/g, (m) => (/^\d/.test(m) && Number(m.replace(/,/g, "")) >= 100 ? `₹${m}` : m)),
-      type: c.type,
-      value: c.value,
-      maxDiscount: c.maxDiscount,
-      minOrder: c.minOrder,
-      endsAt: c.endsAt,
-      fundedBy: c.fundedBy === "bank" ? ("bank" as const) : ("store" as const),
-      upiOnly: c.code.startsWith("UPI") || undefined,
-      firstOrderOnly: c.code === "BLUFIRST" || undefined,
-    }));
-}
-
-/* ------------------------------- Wallet ------------------------------- */
-
-export const CUSTOMER_WALLET: WalletLite = {
-  credits: 1299,
-  giftCard: 500,
-  payLaterLimit: 20000,
-};
 
 /* ------------------------------ Search ------------------------------- */
 
@@ -299,143 +199,6 @@ export function topBrandsIn(products: Product[], categoryId: string) {
   return [...counts.entries()].sort((a, b) => b[1].n - a[1].n).map(([id, b]) => ({ id, name: b.name, slug: b.slug }));
 }
 
-/* ------------------------------ Ratings ------------------------------ */
-
-/** Star distribution whose weighted mean equals the product rating (deterministic). */
-export function ratingHistogram(avg: number, count: number) {
-  const mean = (l: number) => {
-    const w = [1, 2, 3, 4, 5].map((k) => Math.exp(l * k));
-    const s = w.reduce((a, b) => a + b, 0);
-    return w.reduce((a, x, i) => a + x * (i + 1), 0) / s;
-  };
-  let lo = -6;
-  let hi = 6;
-  for (let i = 0; i < 60; i++) {
-    const mid = (lo + hi) / 2;
-    if (mean(mid) < avg) lo = mid;
-    else hi = mid;
-  }
-  const l = (lo + hi) / 2;
-  const w = [5, 4, 3, 2, 1].map((k) => Math.exp(l * k));
-  const s = w.reduce((a, b) => a + b, 0);
-  return [5, 4, 3, 2, 1].map((stars, i) => ({ stars, count: Math.round((w[i]! / s) * count), pct: Math.round((w[i]! / s) * 100) }));
-}
-
-/** Aspect ratings shown under the histogram, by category. */
-export function aspectRatings(p: Product) {
-  const r = seeded(p.id.length * 31 + Math.round(p.rating * 10));
-  const cat = p.categorySlug;
-  const labels: Record<string, string[]> = {
-    mobiles: ["Camera", "Battery", "Display", "Value for money"],
-    electronics: ["Sound or performance", "Build quality", "Battery", "Value for money"],
-    fashion: ["Fit", "Fabric quality", "Colour", "Value for money"],
-    home: ["Quality", "Design", "Assembly", "Value for money"],
-    appliances: ["Performance", "Ease of use", "Build quality", "Value for money"],
-    beauty: ["Effectiveness", "Texture", "Fragrance", "Value for money"],
-    grocery: ["Freshness", "Taste", "Packaging", "Value for money"],
-    books: ["Print quality", "Story", "Binding", "Value for money"],
-    sports: ["Grip", "Durability", "Comfort", "Value for money"],
-    toys: ["Safety", "Fun", "Durability", "Value for money"],
-  };
-  return (labels[cat ?? ""] ?? labels.electronics!).map((label) => ({ label, value: Math.min(5, Math.round((p.rating - 0.3 + r() * 0.6) * 10) / 10) }));
-}
-
-/* -------------------------------- Q&A -------------------------------- */
-
-export interface Answer {
-  by: string;
-  role: "seller" | "brand" | "buyer";
-  body: string;
-  at: string;
-  helpful: number;
-}
-export interface Question {
-  id: string;
-  question: string;
-  askedBy: string;
-  askedAt: string;
-  votes: number;
-  answers: Answer[];
-}
-
-const qaByCat: Record<string, [string, string, Answer["role"]][]> = {
-  mobiles: [
-    ["Does it support dual 5G SIM?", "Yes, both SIM slots support 5G standalone and non-standalone networks used in India.", "brand"],
-    ["Is the charger included in the box?", "Yes, a 67 W charger and a USB-C cable are included in the box.", "seller"],
-    ["How is the battery life with heavy use?", "I get a full day with about 7 hours of screen time, including some gaming.", "buyer"],
-  ],
-  electronics: [
-    ["Does it work with both Android and iPhone?", "Yes, it pairs over Bluetooth with any phone, tablet or laptop.", "brand"],
-    ["Is there a GST invoice for business purchases?", "Yes, a GST invoice is generated for every order. Add your GSTIN at checkout to claim input tax credit.", "seller"],
-    ["How long does it take to charge fully?", "About 1.5 hours from empty with a 20 W charger.", "buyer"],
-  ],
-  fashion: [
-    ["Is the size true to fit?", "Yes, it is a regular fit. If you are between sizes, go one size up for a relaxed look.", "seller"],
-    ["Does the colour fade after washing?", "Mine still looks new after a dozen washes on a cold cycle.", "buyer"],
-    ["Can I exchange for a different size?", "Yes, size exchange is free within 10 days of delivery. Pickup and the new size are delivered in one visit.", "seller"],
-  ],
-  home: [
-    ["Is assembly included?", "Free assembly is included in Bengaluru, Mumbai, Delhi NCR, Pune, Hyderabad and Chennai.", "seller"],
-    ["How do I clean it?", "Wipe with a soft dry cloth. Avoid harsh chemicals on the finish.", "brand"],
-    ["Is the colour the same as in the photos?", "Very close. It looks slightly warmer in daylight.", "buyer"],
-  ],
-  appliances: [
-    ["What is the warranty period?", "2 years comprehensive warranty from the brand. Register on the brand site within 30 days.", "brand"],
-    ["Is it safe for daily use?", "Yes, it has overload protection and auto shut-off.", "seller"],
-    ["Does it come with a recipe book?", "Yes, a small recipe booklet is included in the box.", "buyer"],
-  ],
-  beauty: [
-    ["Is it suitable for sensitive skin?", "It is dermatologically tested and fragrance free. Do a patch test first if your skin is very sensitive.", "brand"],
-    ["What is the expiry date on current stock?", "Current stock expires in September 2028.", "seller"],
-    ["How long does one bottle last?", "About two months with daily use.", "buyer"],
-  ],
-  grocery: [
-    ["What is the roast date?", "We ship stock roasted within the last 3 weeks. The roast date is printed on the pouch.", "seller"],
-    ["Is the pouch resealable?", "Yes, it has a zip lock and a one-way valve.", "buyer"],
-    ["Is this FSSAI certified?", "Yes, the FSSAI licence number is printed on the pack.", "seller"],
-  ],
-  books: [
-    ["Is this the unabridged edition?", "Yes, it is the complete and unabridged text.", "seller"],
-    ["Is the paper quality good?", "Thick, acid-free paper. Lovely to read.", "buyer"],
-    ["Does it come gift wrapped?", "Gift wrap can be added at checkout for selected sellers.", "seller"],
-  ],
-  sports: [
-    ["Is it suitable for beginners?", "Yes, it is designed for everyday training at any level.", "brand"],
-    ["Does it smell when new?", "A mild smell for the first day, it goes away quickly.", "buyer"],
-    ["What is the warranty?", "6 months against manufacturing defects.", "seller"],
-  ],
-  toys: [
-    ["Is it safe for a 1 year old?", "Yes, it is BIS certified and uses non-toxic, child safe finishes.", "brand"],
-    ["Are the pieces large enough to avoid choking?", "Yes, every piece is larger than the small parts safety limit.", "seller"],
-    ["Does it come in a storage box?", "Yes, it comes in a sturdy cotton drawstring bag.", "buyer"],
-  ],
-};
-
-const askers = ["Pranav K.", "Shalini M.", "Abdul R.", "Neha G.", "Joseph T.", "Kriti S.", "Manoj V.", "Divya P."];
-const buyerNames = ["Verified buyer, Pune", "Verified buyer, Kochi", "Verified buyer, Jaipur", "Verified buyer, Delhi"];
-
-export function questionsFor(p: Product): Question[] {
-  const r = seeded(p.title.length * 13 + 7);
-  const cat = p.categorySlug || "electronics";
-  const brand = p.brandName || "Brand";
-  return (qaByCat[cat] ?? qaByCat.electronics!).map(([q, a, role], i) => ({
-    id: `q-${p.slug}-${i}`,
-    question: q,
-    askedBy: askers[Math.floor(r() * askers.length)]!,
-    askedAt: addDays(MOCK_EPOCH, -Math.floor(10 + r() * 120)).toISOString(),
-    votes: Math.floor(4 + r() * 80),
-    answers: [
-      {
-        by: role === "brand" ? `${brand} (brand)` : role === "seller" ? "AltasGoods" : buyerNames[i % buyerNames.length]!,
-        role,
-        body: a,
-        at: addDays(MOCK_EPOCH, -Math.floor(2 + r() * 9)).toISOString(),
-        helpful: Math.floor(r() * 60),
-      },
-    ],
-  }));
-}
-
 /* --------------------------- Policy and legal -------------------------- */
 
 export function returnPolicyFor(p: Product, windowDays?: number) {
@@ -447,7 +210,9 @@ export function returnPolicyFor(p: Product, windowDays?: number) {
   if (cat === "mobiles") return { days: 7, short: "7 day replacement", detail: "Replacement within 7 days for defective, damaged or wrong items. Reset the device and remove locks before pickup." };
   if (cat === "beauty") return { days: 7, short: "7 day return if unopened", detail: "Refund if unopened and sealed. Replacement if damaged or wrong." };
   if (cat === "grocery") return { days: 2, short: "2 day refund on damage", detail: "Refund for damaged, expired or wrong items reported within 2 days." };
-  return { days: windowDays ?? 7, short: `${windowDays ?? 7} day replacement`, detail: "Replacement within 7 days for defective, damaged or wrong items." };
+  // the API honours damage and wrong-item claims for at least 7 days, whatever the product says
+  const days = Math.max(7, windowDays ?? 7);
+  return { days, short: `${days} day replacement`, detail: `Replacement within ${days} days for defective, damaged or wrong items.` };
 }
 
 export function warrantyFor(p: Product) {
@@ -459,32 +224,6 @@ export function warrantyFor(p: Product) {
   if (cat === "appliances") return "2 years comprehensive brand warranty";
   return "No warranty applicable";
 }
-
-const sellerStreets = ["Unit 4, Commerce House, Station Road", "Plot 18, Industrial Area Phase 1", "B-27, Trade Centre, Ring Road", "12, Warehouse Lane, Industrial Estate", "G-14, Market Complex, Main Road", "Survey 88, Logistics Park Road", "C-56, Business Park, Sector 2", "Door 41, Godown Street", "7, Merchant Arcade, Park Road"];
-
-export function sellerAddress(s: Seller) {
-  const i = Math.abs([...s.id].reduce((a, c) => a + c.charCodeAt(0), 0)) % sellerStreets.length;
-  return `${sellerStreets[i]}, ${s.city}, ${s.state} ${s.pincode}`;
-}
-
-export function sellerGrievance(s: Seller) {
-  return { name: s.ownerName, email: `grievance@${s.slug}.in`, phone: s.phone };
-}
-
-/* --------------------------- Sell on AltasGoods --------------------------- */
-
-export const SELL_STEPS = [
-  { title: "Register in 10 minutes", body: "Mobile number, GSTIN (or PAN for GST exempt categories like books), bank account and pickup address." },
-  { title: "List your products", body: "Match an existing BSIN or create a new listing with photos, price, stock and the legal declarations we check for you." },
-  { title: "Receive orders", body: "Orders confirm automatically. Pack before your dispatch-by date and AltasGoods Logistics picks up from your door." },
-  { title: "Get paid fast", body: "Payouts run every Monday, Wednesday and Friday, as soon as delivery plus 2 days for Platinum sellers." },
-];
-
-export const SELL_PROGRAMS = [
-  { name: "AltasGoods Fulfilled", icon: "Warehouse", body: "Send stock to our fulfilment centres. We store, pack, ship and handle returns. Automatically AltasGoods Assured." },
-  { name: "AltasGoods Ship", icon: "Truck", body: "You pack at your warehouse, AltasGoods Logistics picks up and delivers to 19,000+ pincodes." },
-  { name: "Self Ship", icon: "PackageCheck", body: "Use your own courier and upload tracking. Prepaid orders only, ideal for niche or local sellers." },
-];
 
 /* ------------------------- Client snapshots --------------------------- */
 
@@ -511,7 +250,7 @@ export function toCartProduct(p: Product): CartProduct {
       stock: o.stock,
       deliveryDays: o.deliveryDays,
       codAvailable: o.codAvailable,
-      returnWindowDays: returnPolicyFor(p, o.returnWindowDays).days,
+      returnPolicy: returnPolicyFor(p, o.returnWindowDays).short,
       assured: p.assured,
     },
   };
@@ -552,4 +291,3 @@ export function searchSuggestions(categories: Category[], brands: Brand[], produ
     ...products.filter(isBrowsable).map((p) => ({ label: p.title.split(/[,(]/)[0]!.trim(), href: `/p/${p.slug}`, kind: "product" as const, context: p.categoryName })),
   ];
 }
-

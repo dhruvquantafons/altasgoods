@@ -21,18 +21,16 @@ export default async function AccountLayout({ children }: LayoutProps<"/account"
     returns: returns.filter((r) => !["completed", "rejected", "cancelled"].includes(r.status)).length,
   };
   return (
-    <div className="flex-1 bg-canvas">
-      <div className="mx-auto w-full max-w-[1400px] px-4 pt-5 pb-16 sm:px-6 lg:px-8 lg:pt-10 lg:pb-20">
-        <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
-          <AccountSidebar
-            name={user?.name ?? user?.email ?? "Your account"}
-            memberSince={user ? new Date(user.createdAt).getFullYear().toString() : undefined}
-            counts={counts}
-          />
-          <div className="min-w-0">
-            <AccountMobileNav counts={counts} />
-            {children}
-          </div>
+    <div className="mx-auto w-full max-w-[1400px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-10">
+      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <AccountSidebar
+          name={user?.name ?? user?.email ?? "Your account"}
+          memberSince={user ? new Date(user.createdAt).getFullYear().toString() : undefined}
+          counts={counts}
+        />
+        <div className="min-w-0">
+          <AccountMobileNav counts={counts} />
+          <div className="rise-in">{children}</div>
         </div>
       </div>
     </div>

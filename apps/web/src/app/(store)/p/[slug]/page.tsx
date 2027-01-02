@@ -61,11 +61,9 @@ function buildVariants(p: Product, price: number): PdpVariant[] {
   });
 }
 
-
 export default async function ProductPage(props: PageProps<"/p/[slug]">) {
-  const { company: COMPANY, grievance: GRIEVANCE_OFFICER } = await getStoreSettings();
   const { slug } = await props.params;
-  const catalog = await getStoreCatalog();
+  const [{ company: COMPANY, grievance: GRIEVANCE_OFFICER }, catalog] = await Promise.all([getStoreSettings(), getStoreCatalog()]);
   const p = catalog.product(slug);
   if (!p) {
     // a product whose address was changed: send old links to the new one
@@ -84,18 +82,19 @@ export default async function ProductPage(props: PageProps<"/p/[slug]">) {
   const legal = legalDeclarations(p, COMPANY);
   const origin = legal.find((l) => l.label === "Country of origin");
   // published reviews; signed in, the API also says whether this customer can review it
-  const [reviewData, user] = await Promise.all([
+  const [reviewData, user, coupons] = await Promise.all([
     (await api())
       .GET("/v1/products/{slug}/reviews", { params: { path: { slug: p.slug }, query: { pageSize: 50 } } })
       .then((r) => r.data)
       .catch(() => undefined),
     currentUser(),
+    getStoreCoupons(),
   ]);
   const reviews = reviewData?.items ?? [];
   const fbt = [p, ...frequentlyBoughtWith(catalog.products, p)];
   const similar = similarProducts(catalog.products, p);
   // the listed coupon worth the most on this product alone
-  const coupon = (await getStoreCoupons())
+  const coupon = coupons
     .filter((c) => offer.price >= c.minOrder)
     .sort((a, b) => (b.type === "flat" ? b.value : (offer.price * b.value) / 100) - (a.type === "flat" ? a.value : (offer.price * a.value) / 100))[0];
   const badge = cardBadge(p, !!deal);
@@ -216,22 +215,20 @@ export default async function ProductPage(props: PageProps<"/p/[slug]">) {
       </PdpProvider>
 
       {/* In-page navigation */}
-      <nav aria-label="On this page" className="sticky top-[108px] z-20 -mx-4 mt-12 border-y border-line bg-white/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:top-16 lg:mx-0 lg:rounded-xl lg:border lg:px-2">
+      <nav aria-label="On this page" className="sticky top-[108px] z-20 -mx-4 mt-12 border-y border-line bg-white/70 px-4 backdrop-blur-2xl sm:-mx-6 sm:px-6 lg:top-[84px] lg:mx-0 lg:rounded-xl lg:border lg:px-2">
         <ul className="flex gap-1 overflow-x-auto scrollbar-none">
           {[
-            ["#details", "Details", true],
-            ["#returns", "Returns and warranty", true],
-            ["#reviews", "Reviews", true],
-            ["#similar", "Similar products", true],
-          ]
-            .filter(([, , show]) => show)
-            .map(([href, label]) => (
-              <li key={href as string} className="shrink-0">
-                <a href={href as string} className="flex h-11 items-center rounded-lg px-3 text-[13px] font-medium text-ink-600 hover:text-ink-900">
-                  {label}
-                </a>
-              </li>
-            ))}
+            ["#details", "Details"],
+            ["#returns", "Returns and warranty"],
+            ["#reviews", "Reviews"],
+            ["#similar", "Similar products"],
+          ].map(([href, label]) => (
+            <li key={href} className="shrink-0">
+              <a href={href} className="flex h-11 items-center rounded-lg px-3 text-[13px] font-medium text-ink-600 hover:text-ink-900">
+                {label}
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
 
@@ -255,7 +252,7 @@ export default async function ProductPage(props: PageProps<"/p/[slug]">) {
         <h2 id="pdp-details" className="text-xl font-semibold tracking-tight text-ink-900 lg:text-2xl">
           Product details
         </h2>
-        <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:gap-14">
           <div>
             <h3 className="text-base font-semibold text-ink-900">Description</h3>
             <p className="mt-3 max-w-[720px] text-[15px] leading-relaxed text-ink-700">{p.description}</p>
@@ -267,7 +264,7 @@ export default async function ProductPage(props: PageProps<"/p/[slug]">) {
             <p className="mt-1 text-[13px] text-ink-500">Declarations under the Legal Metrology (Packaged Commodities) Rules, 2011</p>
             <dl className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line text-sm">
               {legal.map((l) => (
-                <div key={l.label} className="grid grid-cols-[150px_1fr] gap-4 px-4 py-2.5 sm:grid-cols-[180px_1fr]">
+                <div key={l.label} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-4 px-4 py-2.5 sm:grid-cols-[180px_1fr]">
                   <dt className="text-ink-500">{l.label}</dt>
                   <dd className="text-ink-800">{l.placeholder ? <Placeholder>{l.value}</Placeholder> : l.value}</dd>
                 </div>
@@ -282,12 +279,12 @@ export default async function ProductPage(props: PageProps<"/p/[slug]">) {
                   <p className="mb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase">{g.group}</p>
                   <dl className="divide-y divide-line overflow-hidden rounded-xl border border-line text-sm">
                     {g.items.map((it) => (
-                      <div key={it.label} className="grid grid-cols-[150px_1fr] gap-4 px-4 py-2.5 sm:grid-cols-[180px_1fr]">
+                      <div key={it.label} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-4 px-4 py-2.5 sm:grid-cols-[180px_1fr]">
                         <dt className="text-ink-500">{it.label}</dt>
                         <dd className="text-ink-800">{it.value}</dd>
                       </div>
                     ))}
-                    <div className="grid grid-cols-[150px_1fr] gap-4 px-4 py-2.5 sm:grid-cols-[180px_1fr]">
+                    <div className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-4 px-4 py-2.5 sm:grid-cols-[180px_1fr]">
                       <dt className="text-ink-500">{g === p.specs[0] ? "BSIN" : "Listed on AltasGoods"}</dt>
                       <dd className={g === p.specs[0] ? "font-mono text-[13px] text-ink-800" : "text-ink-800"}>
                         {g === p.specs[0] ? `B0${p.sku.replace(/\W/g, "").slice(-8)}` : formatDayMonthYear(p.createdAt)}

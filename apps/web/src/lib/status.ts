@@ -157,29 +157,6 @@ export const PAYMENT_STATUS: StatusMap<PaymentStatus> = {
   cod_collected: { label: "COD collected", tone: "success" },
 };
 
-/* --------------------------- Seller account -------------------------- */
-
-export type SellerStatus =
-  | "registration_started"
-  | "documents_submitted"
-  | "under_review"
-  | "action_required"
-  | "active"
-  | "on_hold"
-  | "suspended"
-  | "deactivated";
-
-export const SELLER_STATUS: StatusMap<SellerStatus> = {
-  registration_started: { label: "Registering", tone: "neutral" },
-  documents_submitted: { label: "Docs submitted", tone: "info" },
-  under_review: { label: "Under review", tone: "info" },
-  action_required: { label: "Action required", tone: "warning" },
-  active: { label: "Active", tone: "success" },
-  on_hold: { label: "On hold", tone: "warning" },
-  suspended: { label: "Suspended", tone: "danger" },
-  deactivated: { label: "Deactivated", tone: "neutral" },
-};
-
 /* ------------------------------ Listing ------------------------------ */
 
 export type ListingStatus =
@@ -191,30 +168,6 @@ export type ListingStatus =
   | "suppressed"
   | "rejected"
   | "blocked";
-
-export const LISTING_STATUS: StatusMap<ListingStatus> = {
-  draft: { label: "Draft", tone: "neutral" },
-  pending_review: { label: "In review", tone: "info" },
-  live: { label: "Live", tone: "success" },
-  inactive: { label: "Inactive", tone: "neutral" },
-  out_of_stock: { label: "Out of stock", tone: "warning" },
-  suppressed: { label: "Suppressed", tone: "warning", description: "Hidden from search until quality issues are fixed" },
-  rejected: { label: "Rejected", tone: "danger" },
-  blocked: { label: "Blocked", tone: "danger" },
-};
-
-/* ----------------------------- Settlement ---------------------------- */
-
-export type SettlementStatus = "open" | "scheduled" | "processing" | "paid" | "on_hold" | "failed";
-
-export const SETTLEMENT_STATUS: StatusMap<SettlementStatus> = {
-  open: { label: "Open", tone: "neutral", description: "Current cycle still accumulating orders" },
-  scheduled: { label: "Scheduled", tone: "info" },
-  processing: { label: "Processing", tone: "brand" },
-  paid: { label: "Paid", tone: "success" },
-  on_hold: { label: "On hold", tone: "warning" },
-  failed: { label: "Failed", tone: "danger" },
-};
 
 /* ------------------------------ Shipment ----------------------------- */
 
@@ -233,42 +186,6 @@ export type ShipmentStatus =
   | "rto_delivered"
   | "lost"
   | "damaged";
-
-export const SHIPMENT_STATUS: StatusMap<ShipmentStatus> = {
-  manifested: { label: "Manifested", tone: "neutral" },
-  pickup_scheduled: { label: "Pickup scheduled", tone: "info" },
-  picked_up: { label: "Picked up", tone: "info" },
-  at_origin_hub: { label: "At origin hub", tone: "brand" },
-  in_transit: { label: "In transit", tone: "brand" },
-  at_destination_hub: { label: "At delivery hub", tone: "brand" },
-  out_for_delivery: { label: "Out for delivery", tone: "accent" },
-  delivered: { label: "Delivered", tone: "success" },
-  ndr: { label: "NDR", tone: "warning", description: "Non-delivery report raised after a failed attempt" },
-  rto_initiated: { label: "RTO initiated", tone: "danger" },
-  rto_in_transit: { label: "RTO in transit", tone: "danger" },
-  rto_delivered: { label: "RTO delivered", tone: "neutral" },
-  lost: { label: "Lost", tone: "danger" },
-  damaged: { label: "Damaged", tone: "danger" },
-};
-
-export type NdrReason =
-  | "customer_unavailable"
-  | "address_incomplete"
-  | "customer_refused"
-  | "cod_not_ready"
-  | "reschedule_requested"
-  | "premises_closed"
-  | "out_of_delivery_area";
-
-export const NDR_REASON: Record<NdrReason, string> = {
-  customer_unavailable: "Customer not available",
-  address_incomplete: "Incomplete address",
-  customer_refused: "Refused by customer",
-  cod_not_ready: "COD amount not ready",
-  reschedule_requested: "Customer asked to reschedule",
-  premises_closed: "Premises closed",
-  out_of_delivery_area: "Outside delivery area",
-};
 
 /* ------------------------------- Support ----------------------------- */
 
@@ -296,12 +213,3 @@ export const TICKET_PRIORITY: StatusMap<TicketPriority> = {
 /* ------------------------------ Marketing ---------------------------- */
 
 export type CouponStatus = "scheduled" | "active" | "paused" | "expired";
-
-export const COUPON_STATUS: StatusMap<CouponStatus> = {
-  scheduled: { label: "Scheduled", tone: "info" },
-  active: { label: "Active", tone: "success" },
-  paused: { label: "Paused", tone: "warning" },
-  expired: { label: "Expired", tone: "neutral" },
-};
-
-
