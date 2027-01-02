@@ -3,7 +3,7 @@
 import { signOut } from "@/app/actions/auth";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronDown,
@@ -59,6 +59,7 @@ function SearchShell({
   onQ,
   onCat,
   onSubmit,
+  busy,
   inputProps,
   children,
 }: {
@@ -69,13 +70,14 @@ function SearchShell({
   onQ?: (v: string) => void;
   onCat?: (v: string) => void;
   onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
+  busy?: boolean;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   children?: React.ReactNode;
 }) {
   const id = useId();
   const catLabel = categories.find((c) => c.slug === cat)?.name ?? "All";
   return (
-    <form action="/s" method="get" role="search" onSubmit={onSubmit} className={cn("relative", className)}>
+    <form action="/s" method="get" role="search" aria-busy={busy} onSubmit={onSubmit} className={cn("relative", className)}>
       <div className="group flex h-11 w-full items-stretch rounded-xl border border-line-strong bg-ink-50 transition-colors focus-within:border-brand-500 focus-within:bg-surface focus-within:ring-4 focus-within:ring-brand-100">
         <label htmlFor={`${id}-cat`} className="sr-only">
           Search in category
@@ -118,9 +120,9 @@ function SearchShell({
         <button
           type="submit"
           aria-label="Search"
-          className="m-1 flex w-11 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700"
+          className="m-1 flex w-11 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition-colors after:ms-0! hover:bg-brand-700"
         >
-          <Search size={18} strokeWidth={2} aria-hidden="true" />
+          {!busy && <Search size={18} strokeWidth={2} aria-hidden="true" />}
         </button>
       </div>
       {children}
@@ -130,6 +132,7 @@ function SearchShell({
 
 function SearchBoxInner({ categories, suggestions, className, initialQ, initialCat }: SearchProps & { initialQ: string; initialCat: string }) {
   const router = useRouter();
+  const [loading, startTransition] = useTransition();
   const [q, setQ] = useState(initialQ);
   const [cat, setCat] = useState(initialCat);
   const [open, setOpen] = useState(false);
@@ -153,16 +156,28 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
 
   const go = (href: string) => {
     setOpen(false);
-    router.push(href);
+    startTransition(() => router.push(href));
+  };
+
+  const search = (category: string) => {
+    const sp = new URLSearchParams();
+    if (q.trim()) sp.set("q", q.trim());
+    if (category) sp.set("cat", category);
+    go(`/s${sp.size ? `?${sp}` : ""}`);
+  };
+
+  // choosing a category acts at once: it searches there for what is typed, or opens the category when nothing is
+  const onCat = (category: string) => {
+    setCat(category);
+    if (q.trim()) search(category);
+    else if (category) go(`/c/${category}`);
+    else if (initialCat) go("/s");
   };
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (open && active >= 0 && matches[active]) return go(matches[active].href);
-    const sp = new URLSearchParams();
-    if (q.trim()) sp.set("q", q.trim());
-    if (cat) sp.set("cat", cat);
-    go(`/s${sp.size ? `?${sp}` : ""}`);
+    search(cat);
   };
 
   const highlight = (label: string) => {
@@ -191,7 +206,8 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
           setOpen(true);
           setActive(-1);
         }}
-        onCat={setCat}
+        onCat={onCat}
+        busy={loading}
         onSubmit={onSubmit}
         inputProps={{
           role: "combobox",

@@ -185,3 +185,17 @@ test("a search form shows that results are loading", async ({ page }) => {
   await expect(page).toHaveURL(/\/help\?q=refund/);
   await expect(form).toHaveAttribute("aria-busy", "false");
 });
+
+test("choosing a category in the search box opens it, or searches there for what is typed", async ({ page }) => {
+  await page.goto("/help");
+  const category = page.getByLabel("Search in category").first();
+  const box = page.getByRole("combobox", { name: "Search AltasGoods" }).first();
+  await category.selectOption({ label: "Electronics" });
+  await expect(page).toHaveURL(/\/c\/electronics$/);
+  await expect(category).toHaveValue("electronics");
+  await box.fill("phone");
+  await category.selectOption({ label: "Mobiles & Tablets" });
+  await expect(page).toHaveURL(/\/s\?q=phone&cat=mobiles$/);
+  await category.selectOption("");
+  await expect(page).toHaveURL(/\/s\?q=phone$/);
+});
