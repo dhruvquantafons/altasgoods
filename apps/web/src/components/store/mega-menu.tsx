@@ -3,26 +3,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { ArrowRight, ChevronDown, LayoutGrid, Timer } from "lucide-react";
 import { cn, formatINR } from "@/lib/utils";
 import { NamedIcon } from "./icons";
 import type { NavCategory } from "./types";
 
 const OPEN_DELAY = 300;
-const SWITCH_DELAY = 90;
+const SWITCH_DELAY = 150;
 const CLOSE_DELAY = 300;
 
 /**
  * Category row with a hover-intent mega menu: opens after 300 ms, closes after
  * a 300 ms grace period, switches categories quickly once open (tolerates the
- * diagonal path), also opens on click and keyboard, closes on Escape.
+ * diagonal path), also opens on click and keyboard, closes on Escape and when
+ * a link in it is followed.
  */
 export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[]; dealLabel: string }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(categories[0]?.slug ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const wasShown = useRef(false);
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -59,6 +61,12 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
     timer.current = setTimeout(() => setOpen(false), CLOSE_DELAY);
   };
   const stay = () => clearTimeout(timer.current);
+  // following a link closes the menu even when only the query changes (one search to another), which the path check above cannot see
+  const closeOnLink = (e: ReactMouseEvent<HTMLElement>) => {
+    if (!(e.target as Element).closest("a")) return;
+    clearTimeout(timer.current);
+    setOpen(false);
+  };
 
   const cat = categories.find((c) => c.slug === active) ?? categories[0];
 
@@ -120,16 +128,27 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
           id="mega-menu-panel"
           className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-[22px] border border-line bg-surface shadow-pop animate-fade-in"
           onMouseEnter={stay}
+          onClick={closeOnLink}
         >
           <div className="grid grid-cols-[15rem_1fr]">
             <ul className="border-r border-line bg-ink-25 py-3" role="list">
               {categories.map((c) => (
                 <li key={c.slug}>
-                  <button
-                    type="button"
+                  <Link
+                    href={`/c/${c.slug}`}
                     onMouseEnter={() => intent(c.slug)}
                     onFocus={() => setActive(c.slug)}
-                    onClick={() => setActive(c.slug)}
+                    onPointerDown={() => {
+                      wasShown.current = active === c.slug;
+                    }}
+                    onClick={(e) => {
+                      // a first tap shows the category, as hovering does with a mouse; the next one opens it
+                      const touch = e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType === "touch";
+                      if (!touch || wasShown.current) return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setActive(c.slug);
+                    }}
                     aria-current={active === c.slug ? "true" : undefined}
                     className={cn(
                       "flex w-full items-center gap-3 px-5 py-2 text-left text-[13px] font-medium transition-colors",
@@ -138,7 +157,7 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
                   >
                     <NamedIcon name={c.icon} size={16} className={active === c.slug ? "text-brand-600" : "text-ink-400"} />
                     <span className="flex-1">{c.name}</span>
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
