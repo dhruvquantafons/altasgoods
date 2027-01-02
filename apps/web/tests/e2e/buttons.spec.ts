@@ -35,13 +35,13 @@ const SIGNALS = () => {
 async function snapshot(page: Page) {
   return page.evaluate(() => {
     const mask = (s: string) => s.replace(/\d/g, "0");
-    const ATTRS = ["aria-expanded", "aria-pressed", "aria-selected", "aria-checked", "aria-current", "aria-hidden", "data-state"];
+    const ATTRS = ["aria-expanded", "aria-pressed", "aria-selected", "aria-checked", "aria-current", "aria-hidden", "aria-busy", "data-state"];
     const state = (e: Element) => ATTRS.map((a) => e.getAttribute(a) ?? "").join("") + (e instanceof HTMLDetailsElement ? String(e.open) : "");
     return {
       url: location.href,
       text: mask(document.body.innerText),
       dialogs: document.querySelectorAll('[role="dialog"],[role="alertdialog"],dialog[open]').length,
-      states: [...document.querySelectorAll("[aria-expanded],[aria-pressed],[aria-selected],[aria-checked],[aria-current],[aria-hidden],[data-state],details")].map(state).join(","),
+      states: [...document.querySelectorAll("[aria-expanded],[aria-pressed],[aria-selected],[aria-checked],[aria-current],[aria-hidden],[aria-busy],[data-state],details")].map(state).join(","),
       // a toggle that renames itself (Pause and Play), and rails or galleries that scroll sideways
       labels: [...document.querySelectorAll("button[aria-label]")].map((b) => b.getAttribute("aria-label")).join("|"),
       scroll: [...document.querySelectorAll("*")].reduce((n, e) => n + (e.scrollLeft > 0 ? Math.round(e.scrollLeft) : 0), 0),
@@ -111,7 +111,8 @@ for (const area of AREAS) {
         .evaluate((el) => {
           const selected = ["aria-pressed", "aria-selected", "aria-checked"].some((a) => el.getAttribute(a) === "true") || (el.getAttribute("aria-current") ?? "false") !== "false";
           const form = el.closest("form");
-          const search = !!form && form.method === "get" && (el as HTMLButtonElement).type === "submit";
+          // the attribute: a field called "method" (on Payments) hides form.method
+          const search = form?.getAttribute("method") === "get" && (el as HTMLButtonElement).type === "submit";
           return selected || search;
         })
         .catch(() => false);
