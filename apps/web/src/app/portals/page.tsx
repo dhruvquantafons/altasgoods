@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Headset, PackageCheck, ShoppingCart, Truck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { DaylightBackdrop, StoreMotion } from "@/components/store/store-motion";
 import { WORKSPACES } from "@/components/shell/workspaces";
 import { IconTile } from "@/components/ui/misc";
 import { currentUser } from "@/lib/api/server";
 import { isAdmin } from "@/lib/api/staff";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Workspaces" };
 
@@ -49,8 +51,10 @@ export default async function PortalsPage() {
   if (!user || !isAdmin(user.staffRoles)) notFound();
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="border-b border-line bg-white">
+    <div data-theme="daylight" className="min-h-screen">
+      <DaylightBackdrop />
+      <StoreMotion />
+      <header className="glass-bar sticky top-0 z-20">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
           <Logo label="Workspaces" />
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900">
@@ -60,17 +64,18 @@ export default async function PortalsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">
+      <main className="rise-in mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">
         <div className="max-w-2xl">
           <h1 className="text-[30px] leading-[1.15] font-semibold text-ink-900 sm:text-[36px]">Workspaces</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-600">Everything that runs AltasGoods, one click away.</p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {WORKSPACES.map((w) => (
-            <div key={w.key} className="flex flex-col rounded-2xl border border-line bg-white p-6 transition-shadow hover:shadow-raised">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+          {/* three across, then two wider ones, so the last row is full */}
+          {WORKSPACES.map((w, i) => (
+            <div key={w.key} className={cn("lit group flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-card", i < 3 ? "lg:col-span-2" : "lg:col-span-3")}>
               <div className="flex items-start justify-between">
-                <IconTile icon={w.icon} tone="brand" size="lg" />
+                <IconTile icon={w.icon} tone="brand" size="lg" className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
                 <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-medium text-ink-600">{w.audience}</span>
               </div>
               <h2 className="mt-5 text-lg font-semibold text-ink-900">{w.name}</h2>
@@ -78,7 +83,7 @@ export default async function PortalsPage() {
               <ul className="mt-5 flex flex-1 flex-col border-t border-line pt-3">
                 {keyPages[w.key]?.map((p) => (
                   <li key={p.href}>
-                    <Link href={p.href} className="flex items-center justify-between rounded-lg py-1.5 text-[13px] text-ink-700 hover:text-brand-700">
+                    <Link href={p.href} className="relative z-10 flex items-center justify-between rounded-lg py-1.5 text-[13px] text-ink-700 hover:text-brand-700">
                       {p.label}
                       <ArrowRight size={14} className="text-ink-300" aria-hidden="true" />
                     </Link>
@@ -87,7 +92,7 @@ export default async function PortalsPage() {
               </ul>
               <Link
                 href={w.href}
-                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink-900 text-sm font-medium text-white transition-colors hover:bg-ink-800"
+                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink-900 text-sm font-medium text-white transition-colors after:absolute after:inset-0 hover:bg-ink-800"
               >
                 Open {w.name}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -100,10 +105,10 @@ export default async function PortalsPage() {
           <h2 id="lifecycle" className="text-xl font-semibold text-ink-900">
             How an order moves through AltasGoods
           </h2>
-          <ol className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ol data-reveal="each" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {lifecycle.map((s, i) => (
               <li key={s.title}>
-                <Link href={s.href} className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition-shadow hover:shadow-raised">
+                <Link href={s.href} className="lit flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-card">
                   <div className="flex items-center justify-between">
                     <span className="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                       <s.icon size={18} strokeWidth={1.8} aria-hidden="true" />

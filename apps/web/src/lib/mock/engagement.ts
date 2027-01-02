@@ -1,7 +1,6 @@
-import type { Coupon, Notification, Review, Ticket } from "../types";
+import type { Coupon, Ticket } from "../types";
 import type { OrderStatus, TicketPriority, TicketStatus } from "../status";
-import { addDays, between, MOCK_EPOCH, pick, seeded } from "../utils";
-import { products } from "./catalog";
+import { MOCK_EPOCH, pick, seeded } from "../utils";
 import { orders } from "./orders";
 
 /* ------------------------------- Tickets ------------------------------ */
@@ -68,43 +67,6 @@ export const tickets: Ticket[] = Array.from({ length: 48 }, (_, i) => {
   };
 }).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
 
-/* ------------------------------- Reviews ------------------------------ */
-
-const reviewBodies: [number, string, string][] = [
-  [5, "Exceeded expectations", "Build quality is excellent and it arrived a day early. Packaging was neat and secure. Highly recommend."],
-  [5, "Worth every rupee", "Have been using it for three weeks now. Performs exactly as described and looks premium."],
-  [4, "Very good, minor niggles", "Great value for the price. Took off one star because the manual could be clearer."],
-  [4, "Solid purchase", "Does the job well. Delivery associate was polite and the OTP based handover felt secure."],
-  [3, "Decent but not great", "It is okay for the price. Expected slightly better finish based on the photos."],
-  [2, "Quality could be better", "Started showing wear within two weeks. Customer support was helpful with the replacement though."],
-  [1, "Not as described", "The colour is very different from the listing images. Returned it."],
-  [5, "Beautifully made", "Feels handcrafted and premium. Gifted it and they loved it."],
-];
-const reviewers = ["Aditi R.", "Sanjay K.", "Fathima N.", "Rohan D.", "Megha S.", "Vikram P.", "Ira M.", "Naveen T.", "Ritu B.", "Harish V."];
-const rv = seeded(1618);
-
-export const reviews: Review[] = products.flatMap((p, pi) =>
-  Array.from({ length: 4 }, (_, k) => {
-    const [rating, title, body] = reviewBodies[(pi + k * 3) % reviewBodies.length]!;
-    return {
-      id: `rv-${pi}-${k}`,
-      productId: p.id,
-      author: pick(rv, reviewers),
-      rating,
-      title,
-      body,
-      createdAt: addDays(MOCK_EPOCH, -between(rv, 1, 160)).toISOString(),
-      verified: rv() > 0.12,
-      helpful: between(rv, 0, 240),
-      status: (k === 3 && pi % 6 === 0 ? "flagged" : k === 2 && pi % 9 === 0 ? "pending" : "published") as Review["status"],
-    };
-  }),
-);
-
-export function reviewsFor(productId: string) {
-  return reviews.filter((r) => r.productId === productId && r.status === "published");
-}
-
 /* ------------------------------- Coupons ------------------------------ */
 
 export const coupons: Coupon[] = [
@@ -116,21 +78,4 @@ export const coupons: Coupon[] = [
   { id: "cp-7", code: "HDFC1500", description: "Instant 1,500 off on HDFC credit cards", type: "flat", value: 1500, minOrder: 14999, usage: 6230, limit: 20000, startsAt: "2026-09-26T00:00:00+05:30", endsAt: "2026-10-05T23:59:00+05:30", status: "active", fundedBy: "bank" },
   { id: "cp-8", code: "MONSOON15", description: "Monsoon sale 15% off fashion", type: "percent", value: 15, maxDiscount: 800, minOrder: 999, usage: 22145, limit: 30000, startsAt: "2026-07-01T00:00:00+05:30", endsAt: "2026-07-31T23:59:00+05:30", status: "expired", fundedBy: "blubuy" },
   { id: "cp-9", code: "APEXKITCHEN", description: "Apex Retail: 300 off kitchen appliances", type: "flat", value: 300, minOrder: 2999, usage: 118, limit: 1000, startsAt: "2026-09-15T00:00:00+05:30", endsAt: "2026-10-15T23:59:00+05:30", status: "paused", fundedBy: "seller" },
-];
-
-/* ---------------------------- Notifications --------------------------- */
-
-const t = (mins: number) => new Date(MOCK_EPOCH.getTime() - mins * 60_000).toISOString();
-
-export const adminNotifications: Notification[] = [
-  { id: "a-1", kind: "alert", title: "Payment gateway latency high", body: "UPI success rate dipped to 94.1% in the last 15 minutes.", at: t(6), read: false, href: "/admin/payments" },
-  { id: "a-2", kind: "account", title: "4 sellers awaiting KYC review", body: "Oldest application is 3 days old.", at: t(40), read: false, href: "/admin/sellers/approvals" },
-  { id: "a-3", kind: "system", title: "Catalog queue above threshold", body: "212 listings pending review, SLA is 48 hours.", at: t(130), read: false, href: "/admin/catalog" },
-  { id: "a-4", kind: "order", title: "Big Days hourly peak", body: "19,867 orders placed between 9 and 10 PM yesterday, the busiest hour of the sale so far.", at: t(720), read: true },
-];
-
-export const customerNotifications: Notification[] = [
-  { id: "c-1", kind: "order", title: "Your order is out for delivery", body: "Auralis Studio ANC headphones will arrive today by 7 PM. Share OTP 4821 at delivery.", at: t(30), read: false, href: "/account/orders" },
-  { id: "c-2", kind: "promo", title: "Big Days: 2 days left", body: "Extra 10% off with code BIGDAYS10 on orders above 999.", at: t(240), read: false, href: "/deals" },
-  { id: "c-3", kind: "payment", title: "Refund credited", body: "₹1,299 has been credited to your AltasGoods Credits balance.", at: t(1500), read: true, href: "/account/wallet" },
 ];

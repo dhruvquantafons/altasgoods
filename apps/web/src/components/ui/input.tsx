@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const field =
-  "w-full rounded-lg border border-line-strong bg-white text-sm text-ink-900 shadow-xs placeholder:text-ink-400 " +
+  "w-full rounded-lg border border-line-strong bg-surface text-sm text-ink-900 shadow-xs placeholder:text-ink-400 " +
   "transition-colors hover:border-ink-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 " +
   "disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-400 aria-invalid:border-danger-500 aria-invalid:focus:ring-danger-100";
 

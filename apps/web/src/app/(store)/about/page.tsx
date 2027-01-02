@@ -27,7 +27,7 @@ export default async function AboutPage() {
       <div className={cn(STORE_CONTAINER, "mt-10 lg:mt-14")}>
         <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {about.numbers.map((n) => (
-            <div key={n.label} className="rounded-2xl border border-line bg-white p-6">
+            <div key={n.label} className="rounded-2xl border border-line bg-surface p-6">
               <dd className="font-display text-3xl font-semibold tracking-tight text-ink-900">{n.value}</dd>
               <dt className="mt-1 text-sm text-ink-500">{n.label}</dt>
             </div>
@@ -63,7 +63,7 @@ export default async function AboutPage() {
             {about.principles.map((p, i) => {
               const Icon = principleIcons[i % principleIcons.length]!;
               return (
-                <div key={p.title} className="rounded-2xl border border-line bg-white p-6">
+                <div key={p.title} className="rounded-2xl border border-line bg-surface p-6">
                   <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                     <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
                   </span>
@@ -82,7 +82,7 @@ export default async function AboutPage() {
           <ol className="mt-8 grid gap-6 border-l border-line pl-6 lg:grid-cols-5 lg:gap-4 lg:border-t lg:border-l-0 lg:pt-6 lg:pl-0">
             {about.milestones.map((m) => (
               <li key={m.title} className="relative">
-                <span className="absolute top-1.5 -left-[29px] size-2.5 rounded-full bg-brand-600 ring-4 ring-white lg:-top-[30px] lg:left-0" aria-hidden="true" />
+                <span className="absolute top-1.5 -left-[29px] size-2.5 rounded-full bg-brand-600 ring-4 ring-backdrop lg:-top-[30px] lg:left-0" aria-hidden="true" />
                 <p className="text-[13px] font-semibold text-brand-700">{m.date}</p>
                 <p className="mt-1 text-[15px] font-semibold text-ink-900">{m.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-ink-500">{m.body}</p>
@@ -97,7 +97,7 @@ export default async function AboutPage() {
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {about.offices.map((o) => (
-              <div key={o.city} className="rounded-2xl border border-line bg-white p-6">
+              <div key={o.city} className="rounded-2xl border border-line bg-surface p-6">
                 <Building2 size={19} strokeWidth={1.8} className="text-ink-400" aria-hidden="true" />
                 <p className="mt-4 text-[15px] font-semibold text-ink-900">{o.city}</p>
                 {o.note && <p className="text-[13px] font-medium text-brand-700">{o.note}</p>}
@@ -118,7 +118,7 @@ export default async function AboutPage() {
             </span>
             <ArrowRight size={20} className="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </Link>
-          <Link href="/contact" className="group flex items-center justify-between rounded-2xl border border-line bg-white p-6 lg:p-8">
+          <Link href="/contact" className="group flex items-center justify-between rounded-2xl border border-line bg-surface p-6 lg:p-8">
             <span>
               <span className="block font-display text-lg font-semibold text-ink-900">Talk to us</span>
               <span className="mt-1 block text-sm text-ink-500">Questions about an order, a product or bulk buying? We reply within a day.</span>

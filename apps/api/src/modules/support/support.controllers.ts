@@ -229,7 +229,7 @@ export class CustomerSupportController {
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 4 * 1024 * 1024, files: 1 } }))
   async attach(@CurrentUser() u: AuthUser, @Param("id", ticketId) id: string, @UploadedFile() file: Upload) {
     await this.svc.customerTicket(u.id, id);
-    return this.svc.attach(id, { id: u.id }, file);
+    return this.svc.attach(id, { id: u.id, customer: true }, file);
   }
 
   @Get("attachments/:id")

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, PackageSearch, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, PackageSearch, Search, ShoppingBag } from "lucide-react";
 import { AutoSubmitSelect } from "@/components/account/auto-submit-select";
 import { CANCELLED_STATUSES, isActive } from "@/components/account/lib";
 import { OrderCard } from "@/components/account/order-card";
+import { PopularProducts } from "@/components/account/popular";
+import { Panel } from "@/components/account/ui";
 import { ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/misc";
@@ -15,13 +17,19 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Your orders" };
 
-const RANGES = [
-  { key: "30d", label: "Last 30 days" },
-  { key: "3m", label: "Last 3 months" },
-  { key: "2026", label: "2026" },
-  { key: "2025", label: "2025" },
-  { key: "all", label: "All time" },
-] as const;
+const istYear = (t: number | string) => Number(new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(t)));
+
+/** Time filters: two recent periods, this year and the one before, or everything. */
+function rangesFor(now: number) {
+  const year = istYear(now);
+  return [
+    { key: "30d", label: "Last 30 days" },
+    { key: "3m", label: "Last 3 months" },
+    { key: String(year), label: String(year) },
+    { key: String(year - 1), label: String(year - 1) },
+    { key: "all", label: "All time" },
+  ];
+}
 
 const STATUSES = [
   { key: "all", label: "All orders" },
@@ -31,27 +39,17 @@ const STATUSES = [
   { key: "cancelled", label: "Cancelled" },
 ] as const;
 
-type RangeKey = (typeof RANGES)[number]["key"];
 type StatusKey = (typeof STATUSES)[number]["key"];
 
 const PAGE_SIZE = 8;
 // returns are not in the API yet
 const withReturns = new Set<string>();
 
-function inRange(o: Order, range: RangeKey, now: number) {
-  const t = new Date(o.placedAt).getTime();
-  const year = Number(new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(o.placedAt)));
-  switch (range) {
-    case "30d":
-      return now - t <= 30 * 86400_000;
-    case "3m":
-      return now - t <= 92 * 86400_000;
-    case "2026":
-    case "2025":
-      return year === Number(range);
-    default:
-      return true;
-  }
+function inRange(o: Order, range: string, now: number) {
+  const age = now - new Date(o.placedAt).getTime();
+  if (range === "30d") return age <= 30 * 86400_000;
+  if (range === "3m") return age <= 92 * 86400_000;
+  return range === "all" || istYear(o.placedAt) === Number(range);
 }
 
 function inStatus(o: Order, status: StatusKey) {
@@ -79,11 +77,12 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
   const sp = await props.searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const q = one(sp.q).trim();
-  const range = (RANGES.find((r) => r.key === one(sp.range))?.key ?? "3m") as RangeKey;
+  const now = serverNow();
+  const ranges = rangesFor(now);
+  const range = ranges.find((r) => r.key === one(sp.range))?.key ?? "3m";
   const status = (STATUSES.find((s) => s.key === one(sp.status))?.key ?? "all") as StatusKey;
 
   const orders = await loadAccountOrders();
-  const now = serverNow();
   const base = orders.filter((o) => inRange(o, range, now) && matches(o, q));
   const filtered = base.filter((o) => inStatus(o, status));
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -101,7 +100,24 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
     return `/account/orders${qs ? `?${qs}` : ""}`;
   };
 
-  const rangeLabel = RANGES.find((r) => r.key === range)!.label.toLowerCase();
+  const rangeLabel = ranges.find((r) => r.key === range)!.label.toLowerCase();
+
+  if (!orders.length)
+    return (
+      <>
+        <PageHeader title="Your orders" description="Track packages, cancel before they ship, return or replace, and buy your favourites again." />
+        <Panel className="mb-6">
+          <EmptyState
+            icon={ShoppingBag}
+            title="No orders yet"
+            description="Your first order will show up here, with live tracking and its invoice."
+            action={<ButtonLink href="/s">Start shopping</ButtonLink>}
+            className="py-8"
+          />
+        </Panel>
+        <PopularProducts />
+      </>
+    );
 
   return (
     <>
@@ -120,7 +136,7 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
           {status !== "all" && <input type="hidden" name="status" value={status} />}
           <Input name="q" defaultValue={q} icon={Search} placeholder="Search your orders" aria-label="Search your orders" className="min-w-0 flex-1 lg:w-72" />
           <AutoSubmitSelect name="range" defaultValue={range} aria-label="Time range" className="w-36 shrink-0">
-            {RANGES.map((r) => (
+            {ranges.map((r) => (
               <option key={r.key} value={r.key}>
                 {r.label}
               </option>
@@ -130,7 +146,7 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
       </div>
 
       <p className="mb-4 text-[13px] text-ink-500">
-        <span className="font-medium text-ink-800">{filtered.length}</span> {filtered.length === 1 ? "order" : "orders"} placed in the {range === "all" ? "lifetime of your account" : range === "2026" || range === "2025" ? `year ${range}` : rangeLabel}
+        <span className="font-medium text-ink-800">{filtered.length}</span> {filtered.length === 1 ? "order" : "orders"} placed in the {range === "all" ? "lifetime of your account" : /^\d+$/.test(range) ? `year ${range}` : rangeLabel}
         {q && (
           <>
             {" "}
@@ -143,11 +159,11 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
         <div className="rounded-[var(--radius-card)] border border-line bg-surface">
           <EmptyState
             icon={PackageSearch}
-            title={q ? "No orders match your search" : "No orders here yet"}
-            description={q ? "Try a different product name or the full order number, or widen the time range." : "Orders you place in this period will show up here."}
+            title={q ? "No orders match your search" : "No orders here"}
+            description={q ? "Try a different product name or the full order number, or widen the time range." : "You have no orders like this in the chosen period."}
             action={
               <ButtonLink href="/account/orders?range=all" variant="secondary">
-                Clear filters
+                Show all orders
               </ButtonLink>
             }
           />
@@ -172,7 +188,7 @@ export default async function OrdersPage(props: PageProps<"/account/orders">) {
               aria-current={n === page ? "page" : undefined}
               className={cn(
                 "inline-flex size-9 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors",
-                n === page ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-white hover:text-ink-900",
+                n === page ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-surface hover:text-ink-900",
               )}
             >
               {n}

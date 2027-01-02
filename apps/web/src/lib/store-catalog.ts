@@ -82,6 +82,13 @@ function toProduct(p: ApiProduct, brand: Brand | undefined, category: Category |
   };
 }
 
+/** Rows by id and by slug; the first row with a key keeps it. */
+function indexed<T extends { id: string; slug: string }>(rows: T[]) {
+  const map = new Map<string, T>();
+  for (const r of rows) for (const key of [r.id, r.slug]) if (!map.has(key)) map.set(key, r);
+  return map;
+}
+
 function build(snapshot: Snapshot, available: boolean): StoreCatalog {
   const brands: Brand[] = snapshot.brands.map((b) => ({ id: b.id, slug: b.slug, name: b.name, verified: true }));
   const categories: Category[] = snapshot.categories.map((c) => ({
@@ -98,14 +105,18 @@ function build(snapshot: Snapshot, available: boolean): StoreCatalog {
   const products = snapshot.products.map((p) => toProduct(p, brandById.get(p.brandId), categoryById.get(p.categoryId)));
   // a category added in AltasGoods Control may have no image yet: use one of its products' photos
   for (const c of categories) c.image ??= products.find((p) => p.categoryId === c.id)?.image;
+  // pages look products up by id or slug many times per render
+  const productBy = indexed(products);
+  const categoryBy = indexed(categories);
+  const brandBy = indexed(brands);
   return {
     available,
     products,
     categories,
     brands,
-    product: (key) => products.find((p) => p.id === key || p.slug === key),
-    category: (key) => categories.find((c) => c.id === key || c.slug === key),
-    brand: (key) => brands.find((b) => b.id === key || b.slug === key),
+    product: (key) => productBy.get(key),
+    category: (key) => categoryBy.get(key),
+    brand: (key) => brandBy.get(key),
     inCategory: (slug) => products.filter((p) => p.categorySlug === slug),
   };
 }

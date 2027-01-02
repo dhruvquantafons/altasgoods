@@ -162,7 +162,7 @@ export function PayScreen({ payment, order, checkout, customer }: Props) {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-raised">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-raised">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <div className="flex items-center gap-2.5">
             <LogoMark className="size-7" />
@@ -256,18 +256,18 @@ export function PayScreen({ payment, order, checkout, customer }: Props) {
                 </Link>
               </>
             ) : state.kind === "retry" ? (
-              <button type="button" onClick={retry} disabled={!!busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:bg-brand-300">
+              <button type="button" onClick={retry} disabled={!!busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
                 {busy === "retry" && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
                 Try again
               </button>
             ) : checkout ? (
-              <button type="button" onClick={payWithRazorpay} disabled={!!busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:bg-brand-300">
+              <button type="button" onClick={payWithRazorpay} disabled={!!busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
                 {busy === "pay" && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
                 Pay {paise(payment.amountPaise)}
               </button>
             ) : (
               <>
-                <button type="button" onClick={() => act("SUCCESS")} disabled={!!busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:bg-brand-300">
+                <button type="button" onClick={() => act("SUCCESS")} disabled={!!busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
                   {busy === "pay" && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
                   Pay {paise(payment.amountPaise)}
                 </button>

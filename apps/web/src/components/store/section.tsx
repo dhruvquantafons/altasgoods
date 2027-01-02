@@ -26,7 +26,7 @@ export function SectionTitle({
     <div className={cn("mb-5 flex items-end justify-between gap-4 lg:mb-6", className)}>
       <div className="min-w-0">
         {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
-        <h2 id={id} className="text-xl font-semibold tracking-tight text-ink-900 lg:text-[26px] lg:leading-tight">
+        <h2 id={id} className="text-2xl font-medium tracking-[-0.03em] text-ink-900 lg:text-4xl lg:leading-tight">
           {title}
         </h2>
         {description && <p className="mt-1 text-sm text-ink-500 lg:text-[15px]">{description}</p>}

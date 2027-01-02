@@ -1,9 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { CartProvider } from "@/components/store/cart-context";
 import { StoreFooter } from "@/components/store/store-footer";
+import { StoreBackdrop, StoreMotion } from "@/components/store/store-motion";
 import { StoreHeader } from "@/components/store/store-header";
 import { api, currentUser } from "@/lib/api/server";
 import { toAddressLite } from "@/lib/api/store-adapters";
+import { SelectMenu } from "@/components/store/select-menu";
+import { PageToast } from "@/components/ui/interactive";
 import { StoreSettingsProvider } from "@/components/store/store-settings";
 import { navCategories, searchSuggestions } from "@/lib/mock/store-extra";
 import { getStoreCatalog } from "@/lib/store-catalog";
@@ -16,6 +19,8 @@ export const metadata: Metadata = {
     template: "%s | AltasGoods",
   },
 };
+
+export const viewport: Viewport = { themeColor: "#070b16" };
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [user, catalog, settings] = await Promise.all([currentUser(), getStoreCatalog(), getStoreSettings()]);
@@ -30,7 +35,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       }}
     >
       <CartProvider signedIn={!!user}>
-        <div className="flex min-h-screen flex-col bg-white">
+        <div data-theme="glass" className="flex min-h-screen flex-col">
+          <StoreBackdrop />
+          <SelectMenu />
+          <StoreMotion />
           {settings.notice.enabled && settings.notice.message && (
             <p role="status" className="bg-ink-900 px-4 py-2 text-center text-[13px] font-medium text-white">
               {settings.notice.message}
@@ -54,7 +62,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             )}
             {children}
           </main>
-          <StoreFooter company={settings.company} grievance={settings.grievance} />
+          <StoreFooter company={settings.company} grievance={settings.grievance} codEnabled={settings.cod.enabled} />
+          <PageToast />
         </div>
       </CartProvider>
     </StoreSettingsProvider>

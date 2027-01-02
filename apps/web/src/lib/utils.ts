@@ -62,10 +62,6 @@ function trim(n: number) {
   return n >= 100 ? n.toFixed(0) : n.toFixed(1).replace(/\.0$/, "");
 }
 
-export function formatPercent(value: number, digits = 1) {
-  return `${value.toFixed(digits).replace(/\.0+$/, "")}%`;
-}
-
 export function discountPercent(price: number, mrp: number) {
   if (!mrp || mrp <= price) return 0;
   // Always round down so the advertised discount is never overstated.
@@ -77,7 +73,6 @@ export function discountPercent(price: number, mrp: number) {
 const TZ = "Asia/Kolkata";
 const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
 const dateShort = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: TZ });
-const timeFmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 const dateTime = new Intl.DateTimeFormat("en-IN", {
   timeZone: TZ,
   day: "numeric",
@@ -95,10 +90,6 @@ export function formatDateShort(d: string | Date) {
 }
 export function formatDateTime(d: string | Date) {
   return dateTime.format(new Date(d));
-}
-/** "10:30 am" in IST. */
-export function formatTime(d: string | Date) {
-  return timeFmt.format(new Date(d));
 }
 
 /** Hour of the day (0 to 23) in IST, independent of the machine time zone. */

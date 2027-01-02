@@ -223,7 +223,7 @@ export function SettingsForm({ initial, savedNote, canEdit = true }: { initial: 
         {text("grievance", "resolutionDays", "Resolve complaints within (days)", { type: "number" })}
       </Section>
 
-      <div className={cn("fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur lg:left-64", !canEdit && "hidden")}>
+      <div className={cn("fixed inset-x-3 bottom-3 z-20 rounded-[18px] border shadow-pop lg:right-8 lg:left-73", !canEdit && "hidden")}>
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <p className="text-[13px] text-ink-500">{dirty ? "You have unsaved changes." : (savedNote ?? "All changes saved.")}</p>
           <div className="flex gap-2">

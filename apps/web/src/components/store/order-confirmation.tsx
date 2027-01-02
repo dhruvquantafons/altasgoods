@@ -43,7 +43,7 @@ export function OrderConfirmation({ fallback, requestedId, firstName, phone }: {
         <p className="mt-2 max-w-lg text-[15px] text-ink-600">
           We have sent the confirmation to {phone} by SMS and to your email. {order.cod ? `Please keep ${formatINR(order.payable)} ready at delivery, or pay by UPI at the door.` : ""}
         </p>
-        <div className="mt-5 flex items-center gap-2 rounded-xl border border-line bg-white py-1.5 pr-1.5 pl-4">
+        <div className="mt-5 flex items-center gap-2 rounded-xl border border-line bg-surface py-1.5 pr-1.5 pl-4">
           <span className="text-[13px] text-ink-500">Order ID</span>
           <span className="font-mono text-[15px] font-semibold text-ink-900">{order.id}</span>
           <button
@@ -63,7 +63,7 @@ export function OrderConfirmation({ fallback, requestedId, firstName, phone }: {
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <section aria-label="Your shipment" className="rounded-2xl border border-line bg-white">
+          <section aria-label="Your shipment" className="rounded-2xl border border-line bg-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
               <div>
                 <p className="flex items-center gap-2 text-xs font-medium text-ink-500">
@@ -95,7 +95,7 @@ export function OrderConfirmation({ fallback, requestedId, firstName, phone }: {
             </ul>
           </section>
 
-          <section aria-labelledby="next-heading" className="rounded-2xl border border-line bg-white p-5">
+          <section aria-labelledby="next-heading" className="rounded-2xl border border-line bg-surface p-5">
             <h2 id="next-heading" className="text-base font-semibold text-ink-900">
               What happens next
             </h2>
@@ -113,14 +113,14 @@ export function OrderConfirmation({ fallback, requestedId, firstName, phone }: {
         </div>
 
         <aside className="flex flex-col gap-4">
-          <section aria-label="Payment" className="rounded-2xl border border-line bg-white p-5">
+          <section aria-label="Payment" className="rounded-2xl border border-line bg-surface p-5">
             <p className="text-xs font-semibold tracking-wider text-ink-500 uppercase">{order.cod ? "To pay on delivery" : "Amount paid"}</p>
             <p className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink-900 tabular-nums">{formatINR(order.payable)}</p>
             <p className="mt-1 text-[13px] text-ink-600">{order.paymentLabel}</p>
             {order.savings > 0 && <p className="mt-3 rounded-lg bg-success-50 px-3 py-2 text-[13px] font-semibold text-success-700">You saved {formatINR(order.savings)} on this order</p>}
           </section>
 
-          <section aria-label="Delivery address" className="rounded-2xl border border-line bg-white p-5 text-[13px]">
+          <section aria-label="Delivery address" className="rounded-2xl border border-line bg-surface p-5 text-[13px]">
             <p className="flex items-center gap-2 text-sm font-semibold text-ink-900">
               <MapPin size={16} className="text-ink-500" aria-hidden="true" /> Delivering to {order.address.name}
             </p>
@@ -130,7 +130,7 @@ export function OrderConfirmation({ fallback, requestedId, firstName, phone }: {
             </p>
           </section>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-5 text-[13px]">
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-5 text-[13px]">
             <input type="checkbox" checked={whatsapp} onChange={(e) => setWhatsapp(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-brand-600" />
             <span>
               <span className="block font-semibold text-ink-900">Get delivery updates on WhatsApp</span>
@@ -142,7 +142,7 @@ export function OrderConfirmation({ fallback, requestedId, firstName, phone }: {
             <Link href="/account/orders" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">
               <Package size={16} aria-hidden="true" /> View or track order
             </Link>
-            <Link href="/" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-white text-sm font-semibold text-ink-800 hover:bg-ink-50">
+            <Link href="/" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface text-sm font-semibold text-ink-800 hover:bg-ink-50">
               Continue shopping <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>

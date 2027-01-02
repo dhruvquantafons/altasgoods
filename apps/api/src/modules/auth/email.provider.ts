@@ -54,7 +54,8 @@ export class SmtpEmailProvider implements EmailProvider, OnApplicationBootstrap,
       const info = await this.transport.sendMail({ from: this.config.EMAIL_FROM, to, subject, text, html });
       return { messageId: typeof info?.messageId === "string" ? info.messageId : undefined };
     } catch (e) {
-      this.logger.error(`Could not send "${subject}" to ${to}: ${(e as Error).message}`);
+      // the subject of a code email starts with the code, which still works when the email did not go out
+      this.logger.error(`Could not send "${subject.replace(/^\d{6}\b/, "******")}" to ${to}: ${(e as Error).message}`);
       throw e;
     }
   }

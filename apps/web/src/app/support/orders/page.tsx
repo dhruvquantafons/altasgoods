@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Form from "next/form";
 import { ChevronRight, PackageSearch, Search } from "lucide-react";
 import { ProductImage } from "@/components/commerce/product-image";
+import { QueryForm } from "@/components/ui/query-form";
 import { one } from "@/components/logistics/ops-ui";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,12 +27,12 @@ export default async function OrderLookupPage(props: PageProps<"/support/orders"
       <PageHeader title="Order lookup" description="Find an order by its ID, the courier AWB, or the customer's name or email." />
 
       <Card className="mb-6">
-        <Form action="/support/orders" className="flex flex-col gap-3 p-5 sm:flex-row">
+        <QueryForm action="/support/orders" className="flex flex-col gap-3 p-5 sm:flex-row">
           <Input name="q" defaultValue={q} icon={Search} inputSize="lg" placeholder="Order ID, AWB, customer name or email" aria-label="Order ID, AWB, customer name or email" className="flex-1" />
           <Button type="submit" size="lg">
             Find order
           </Button>
-        </Form>
+        </QueryForm>
       </Card>
 
       <Card>

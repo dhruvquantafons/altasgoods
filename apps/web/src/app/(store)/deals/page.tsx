@@ -58,7 +58,7 @@ export default async function DealsPage(props: PageProps<"/deals">) {
           <div className="relative grid gap-8 px-6 py-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-12 lg:py-14">
             <div>
               {sale && (
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent-300 ring-1 ring-white/15">
+                <p className="inline-flex items-center gap-2 rounded-full bg-veil/10 px-3 py-1 text-xs font-semibold text-accent-300 ring-1 ring-white/15">
                   <span className="size-1.5 rounded-full bg-accent-400" aria-hidden="true" /> Live now, {formatPromise(sale.startsAt)} to {formatPromise(sale.endsAt)}
                 </p>
               )}
@@ -71,7 +71,7 @@ export default async function DealsPage(props: PageProps<"/deals">) {
               {coupons.length > 0 && (
                 <ul className="mt-6 flex flex-wrap gap-2 text-[13px]">
                   {coupons.slice(0, 2).map((c) => (
-                    <li key={c.code} className="flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1.5 text-white/90 ring-1 ring-white/10">
+                    <li key={c.code} className="flex items-center gap-1.5 rounded-full bg-veil/[0.08] px-3 py-1.5 text-white/90 ring-1 ring-white/10">
                       <Tag size={14} className="text-accent-300" aria-hidden="true" /> {c.description} with {c.code}
                     </li>
                   ))}
@@ -137,7 +137,7 @@ export default async function DealsPage(props: PageProps<"/deals">) {
         <Section className="mt-10" labelledBy="deals-sale">
           <SectionTitle id="deals-sale" title={sale ? `In the ${sale.name}` : "On sale"} description="Sale prices, charged exactly as shown at checkout" />
           {onSale.length ? (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-6">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4" data-reveal="each">
               {onSale.map((p) => (
                 <li key={p.id} className="flex">
                   <DealCard product={p} className="w-full" />

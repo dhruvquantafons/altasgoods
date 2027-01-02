@@ -5,24 +5,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, LayoutGrid, Timer } from "lucide-react";
+import { followsLink } from "@/components/ui/follow-link";
 import { cn, formatINR } from "@/lib/utils";
 import { NamedIcon } from "./icons";
 import type { NavCategory } from "./types";
 
 const OPEN_DELAY = 300;
-const SWITCH_DELAY = 90;
+const SWITCH_DELAY = 150;
 const CLOSE_DELAY = 300;
 
 /**
  * Category row with a hover-intent mega menu: opens after 300 ms, closes after
  * a 300 ms grace period, switches categories quickly once open (tolerates the
- * diagonal path), also opens on click and keyboard, closes on Escape.
+ * diagonal path), also opens on click and keyboard, closes on Escape and when
+ * a link in it is followed.
  */
 export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[]; dealLabel: string }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(categories[0]?.slug ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const wasShown = useRef(false);
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -59,6 +62,10 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
     timer.current = setTimeout(() => setOpen(false), CLOSE_DELAY);
   };
   const stay = () => clearTimeout(timer.current);
+  const closeNow = () => {
+    clearTimeout(timer.current);
+    setOpen(false);
+  };
 
   const cat = categories.find((c) => c.slug === active) ?? categories[0];
 
@@ -84,7 +91,8 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
         </button>
         <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden="true" />
         <div className="relative min-w-0 flex-1">
-          <ul className="flex items-center gap-0.5 overflow-x-auto pr-6 scrollbar-none">
+          {/* the faded edge hints at more categories when the row scrolls (narrow desktops) */}
+          <ul className="flex items-center gap-0.5 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] scrollbar-none">
             {categories.map((c) => (
               <li key={c.slug} className="shrink-0">
                 <Link
@@ -92,6 +100,7 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
                   title={c.name}
                   onMouseEnter={() => intent(c.slug)}
                   onFocus={() => open && setActive(c.slug)}
+                  onClick={closeNow}
                   className={cn(
                     "flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-2.5",
                     open && active === c.slug ? "bg-ink-100 text-ink-900" : "text-ink-700 hover:bg-ink-50 hover:text-ink-900",
@@ -104,8 +113,6 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
               </li>
             ))}
           </ul>
-          {/* fade edge hints at more categories when the row scrolls (narrow desktops) */}
-          <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent" aria-hidden="true" />
         </div>
         <Link
           href="/deals"
@@ -119,27 +126,38 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
       {open && cat && (
         <div
           id="mega-menu-panel"
-          className="absolute inset-x-0 top-full z-40 -mt-px overflow-hidden rounded-b-2xl border border-line bg-white shadow-pop animate-fade-in"
+          className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-[22px] border border-line bg-surface shadow-pop animate-fade-in"
           onMouseEnter={stay}
+          onClick={(e) => followsLink(e) && closeNow()}
         >
           <div className="grid grid-cols-[15rem_1fr]">
             <ul className="border-r border-line bg-ink-25 py-3" role="list">
               {categories.map((c) => (
                 <li key={c.slug}>
-                  <button
-                    type="button"
+                  <Link
+                    href={`/c/${c.slug}`}
                     onMouseEnter={() => intent(c.slug)}
                     onFocus={() => setActive(c.slug)}
-                    onClick={() => setActive(c.slug)}
+                    onPointerDown={() => {
+                      wasShown.current = active === c.slug;
+                    }}
+                    onClick={(e) => {
+                      // a first tap shows the category, as hovering does with a mouse; the next one opens it
+                      const touch = e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType === "touch";
+                      if (!touch || wasShown.current) return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setActive(c.slug);
+                    }}
                     aria-current={active === c.slug ? "true" : undefined}
                     className={cn(
                       "flex w-full items-center gap-3 px-5 py-2 text-left text-[13px] font-medium transition-colors",
-                      active === c.slug ? "bg-white text-brand-700 shadow-[inset_2px_0_0_var(--color-brand-600)]" : "text-ink-700 hover:text-ink-900",
+                      active === c.slug ? "bg-surface text-brand-700 shadow-[inset_2px_0_0_var(--color-brand-600)]" : "text-ink-700 hover:text-ink-900",
                     )}
                   >
                     <NamedIcon name={c.icon} size={16} className={active === c.slug ? "text-brand-600" : "text-ink-400"} />
                     <span className="flex-1">{c.name}</span>
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>

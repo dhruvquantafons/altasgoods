@@ -87,16 +87,6 @@ export const currentUser = cache(async (): Promise<User | null> => {
   return r.response.ok && r.data ? r.data : null;
 });
 
-/** Whether the API is reachable; pages fall back gracefully when it is not. */
-export async function apiAvailable() {
-  try {
-    const r = await fetch(`${apiUrl()}/health`, { cache: "no-store", signal: AbortSignal.timeout(1500) });
-    return r.ok;
-  } catch {
-    return false;
-  }
-}
-
 /** Whether the signed-in staff member may open this area, and so download its exports. */
 export async function canSeeArea(area: Area) {
   const user = await currentUser();

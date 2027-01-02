@@ -7,11 +7,16 @@ import type { LucideIcon } from "lucide-react";
 import { Bell, ChevronsUpDown, CircleHelp, LayoutGrid, LogOut, Menu, Search, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Avatar, Kbd } from "@/components/ui/misc";
+import { followsLink } from "@/components/ui/follow-link";
 import { Popover } from "@/components/ui/interactive";
 import type { Notification } from "@/lib/types";
 import { useNow } from "@/components/now-provider";
 import { cn, timeAgo } from "@/lib/utils";
 import { signOut } from "@/app/actions/auth";
+import { canSee, staffWorkspaceLinks } from "@/lib/api/staff";
+import { DaylightBackdrop, StoreMotion } from "@/components/store/store-motion";
+import { SelectMenu } from "@/components/store/select-menu";
+import { useSlidingMarker } from "./use-sliding-marker";
 import { WORKSPACES, type Workspace } from "./workspaces";
 
 export interface NavItem {
@@ -32,6 +37,8 @@ export interface ShellProps {
   workspace: Workspace["key"];
   nav: NavGroup[];
   user: { name: string; role: string };
+  /** the staff roles, so links only lead where they may go */
+  roles: readonly string[];
   notifications?: Notification[];
   searchPlaceholder?: string;
   /** where the top bar search submits (as ?q=), e.g. "/seller/orders" */
@@ -48,12 +55,17 @@ function isActive(pathname: string, item: NavItem) {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-function SidebarNav({ nav, pathname, onNavigate }: { nav: NavGroup[]; pathname: string; onNavigate?: () => void }) {
+function SidebarNav({ nav, pathname }: { nav: NavGroup[]; pathname: string }) {
+  const marker = useSlidingMarker(pathname);
+  // on a short screen the open page's link can be below the fold of the menu
+  useEffect(() => {
+    marker.current?.scrollIntoView({ block: "nearest" });
+  }, [marker, pathname]);
   return (
-    <nav className="flex flex-col gap-6">
+    <nav aria-label="Workspace" className="relative flex flex-col gap-4">
       {nav.map((group, gi) => (
         <div key={group.label ?? gi}>
-          {group.label && <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase">{group.label}</p>}
+          {group.label && <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.04em] text-ink-500">{group.label}</p>}
           <ul className="flex flex-col gap-0.5">
             {group.items.map((item) => {
               const active = isActive(pathname, item);
@@ -62,20 +74,31 @@ function SidebarNav({ nav, pathname, onNavigate }: { nav: NavGroup[]; pathname: 
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group flex h-9 items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors",
-                      active ? "bg-brand-50 text-brand-700" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
+                      "group relative flex h-9 items-center gap-3 rounded-[10px] px-3 text-[13.5px] font-medium transition-colors",
+                      active ? "text-white" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
                     )}
                   >
-                    <Icon size={18} strokeWidth={1.8} className={cn("shrink-0", active ? "text-brand-600" : "text-ink-400 group-hover:text-ink-600")} aria-hidden="true" />
-                    <span className="flex-1 truncate">{item.label}</span>
+                    {active && (
+                      <span
+                        ref={marker}
+                        className="absolute inset-0 scroll-my-10 rounded-[10px] bg-linear-to-b from-brand-500 to-brand-600 shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_8px_18px_-10px_rgb(35_88_224/0.9)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon
+                      size={18}
+                      strokeWidth={1.8}
+                      className={cn("relative shrink-0 transition duration-200", active ? "text-white" : "text-ink-400 group-hover:scale-110 group-hover:text-brand-600")}
+                      aria-hidden="true"
+                    />
+                    <span className="relative flex-1 truncate">{item.label}</span>
                     {item.badge !== undefined && (
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
-                          active ? "bg-brand-100 text-brand-700" : "bg-ink-100 text-ink-600",
+                          "relative min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums",
+                          active ? "bg-veil/25 text-white" : "bg-accent-100 text-accent-800",
                         )}
                       >
                         {item.badge}
@@ -92,7 +115,9 @@ function SidebarNav({ nav, pathname, onNavigate }: { nav: NavGroup[]; pathname: 
   );
 }
 
-function WorkspaceSwitcher({ current }: { current: Workspace }) {
+function WorkspaceSwitcher({ current, roles }: { current: Workspace; roles: readonly string[] }) {
+  const staffLinks = staffWorkspaceLinks(roles);
+  const open = WORKSPACES.filter((w) => w.key === "store" || w.key === "account" || w.key === current.key || staffLinks.some((l) => l.key === w.key));
   return (
     <Popover
       align="start"
@@ -101,8 +126,8 @@ function WorkspaceSwitcher({ current }: { current: Workspace }) {
       trigger={(open) => (
         <button
           className={cn(
-            "flex w-full items-center gap-2.5 rounded-xl border border-line bg-white px-2.5 py-2 text-left transition-colors hover:bg-ink-50",
-            open && "bg-ink-50",
+            "flex w-full items-center gap-2.5 rounded-xl border border-line bg-surface px-2.5 py-2 text-left transition-colors hover:border-brand-300",
+            open && "border-brand-300",
           )}
           aria-label="Switch workspace"
         >
@@ -119,8 +144,8 @@ function WorkspaceSwitcher({ current }: { current: Workspace }) {
     >
       {(close) => (
         <div>
-          <p className="px-2.5 pt-1.5 pb-2 text-[11px] font-semibold tracking-[0.06em] text-ink-400 uppercase">AltasGoods workspaces</p>
-          {WORKSPACES.map((w) => (
+          <p className="px-2.5 pt-1.5 pb-2 text-[11px] font-semibold text-ink-500">AltasGoods workspaces</p>
+          {open.map((w) => (
             <Link
               key={w.key}
               href={w.href}
@@ -134,12 +159,14 @@ function WorkspaceSwitcher({ current }: { current: Workspace }) {
               </span>
             </Link>
           ))}
-          <div className="mt-1 border-t border-line pt-1">
-            <Link href="/portals" onClick={close} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-700 hover:bg-ink-50">
-              <LayoutGrid size={16} className="text-ink-500" aria-hidden="true" />
-              All workspaces
-            </Link>
-          </div>
+          {canSee(roles, "portals") && (
+            <div className="mt-1 border-t border-line pt-1">
+              <Link href="/portals" onClick={close} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-700 hover:bg-ink-50">
+                <LayoutGrid size={16} className="text-ink-500" aria-hidden="true" />
+                All workspaces
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </Popover>
@@ -151,11 +178,12 @@ function Notifications({ items }: { items: Notification[] }) {
   const unread = items.filter((n) => !n.read).length;
   return (
     <Popover
-      className="w-[22rem] p-0"
+      // wider than the room beside the bell on a phone, so there it spans the screen
+      className="w-[22rem] p-0 max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto"
       trigger={() => (
         <button className="relative flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800" aria-label={`Notifications, ${unread} unread`}>
           <Bell size={18} strokeWidth={1.8} />
-          {unread > 0 && <span className="absolute top-2 right-2 size-2 rounded-full bg-danger-500 ring-2 ring-white" />}
+          {unread > 0 && <span className="absolute top-2 right-2 size-2 rounded-full bg-danger-500 ring-2 ring-white motion-safe:animate-pulse" />}
         </button>
       )}
     >
@@ -165,6 +193,7 @@ function Notifications({ items }: { items: Notification[] }) {
             <p className="text-sm font-semibold text-ink-900">Notifications</p>
             {unread > 0 && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{unread} new</span>}
           </div>
+          {items.length === 0 && <p className="px-4 py-8 text-center text-[13px] text-ink-500">Nothing needs your attention right now.</p>}
           <ul className="max-h-96 divide-y divide-line overflow-y-auto scrollbar-thin">
             {items.map((n) => {
               const body = (
@@ -200,7 +229,7 @@ function Notifications({ items }: { items: Notification[] }) {
  * The shared frame for Seller Central, Admin, Logistics and Support:
  * fixed sidebar on desktop, slide-in drawer on mobile, sticky top bar.
  */
-export function DashboardShell({ workspace, nav, user, notifications = [], searchPlaceholder = "Search", searchAction, context, sidebarFooter, children }: ShellProps) {
+export function DashboardShell({ workspace, nav, user, roles, notifications = [], searchPlaceholder = "Search", searchAction, context, sidebarFooter, children }: ShellProps) {
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
   const current = WORKSPACES.find((w) => w.key === workspace)!;
@@ -211,7 +240,15 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
   const searchHref = searchAction ?? current.href;
 
   useEffect(() => {
-    document.body.style.overflow = drawer ? "hidden" : "";
+    if (!drawer) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      // also runs when the drawer's link leads out of this workspace; the next page must still scroll
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
+    };
   }, [drawer]);
 
   // Ctrl+K or Cmd+K focuses the search box from anywhere
@@ -226,14 +263,14 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const sidebar = (onNavigate?: () => void) => (
+  const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center px-5">
         <Logo href={current.href} label={current.name} size="sm" />
       </div>
-      <div className="flex-1 overflow-y-auto px-3 pt-2 pb-6 scrollbar-thin">
-        <div className="mb-5 px-0.5">{context ?? <WorkspaceSwitcher current={current} />}</div>
-        <SidebarNav nav={nav} pathname={pathname} onNavigate={onNavigate} />
+      <div className="flex-1 overflow-y-auto px-3 pt-2 pb-6 [mask-image:linear-gradient(#000_calc(100%-1.75rem),transparent)] scrollbar-thin">
+        <div className="mb-5 px-0.5">{context ?? <WorkspaceSwitcher current={current} roles={roles} />}</div>
+        <SidebarNav nav={nav} pathname={pathname} />
       </div>
       {sidebarFooter && <div className="px-3 pb-3">{sidebarFooter}</div>}
       <div className="border-t border-line p-3">
@@ -254,23 +291,26 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
   );
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white lg:block">{sidebar()}</aside>
+    <div data-theme="daylight" className="min-h-screen">
+      <DaylightBackdrop />
+      <SelectMenu />
+      <StoreMotion />
+      <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-62 overflow-hidden rounded-[22px] lg:block">{sidebar}</aside>
 
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink-950/40 animate-fade-in" onClick={() => setDrawer(false)} aria-hidden="true" />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-pop animate-slide-in">
+          <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-pop animate-slide-in" onClick={(e) => followsLink(e) && setDrawer(false)}>
             <button onClick={() => setDrawer(false)} className="absolute top-4 right-3 rounded-lg p-1.5 text-ink-500 hover:bg-ink-100" aria-label="Close menu">
               <X size={18} />
             </button>
-            {sidebar(() => setDrawer(false))}
+            {sidebar}
           </aside>
         </div>
       )}
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+      <div className="lg:pt-3 lg:pl-65">
+        <header className="glass-bar sticky top-0 z-20 flex h-16 items-center gap-3 px-4 sm:px-6 lg:top-3 lg:mx-auto lg:h-14 lg:w-[calc(100%-4rem)] lg:max-w-[1376px] lg:rounded-[18px] lg:px-4">
           <button onClick={() => setDrawer(true)} className="-ml-1.5 rounded-lg p-2 text-ink-600 hover:bg-ink-100 lg:hidden" aria-label="Open menu">
             <Menu size={20} />
           </button>
@@ -282,7 +322,7 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
               name="q"
               aria-label={searchPlaceholder}
               placeholder={searchPlaceholder}
-              className="h-9 w-full rounded-lg border border-transparent bg-ink-100/70 pr-14 pl-9 text-[13px] text-ink-900 placeholder:text-ink-400 transition-colors focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-100 focus:outline-none"
+              className="h-9 w-full rounded-lg border border-transparent bg-ink-100 pr-14 pl-9 text-[13px] text-ink-900 placeholder:text-ink-400 transition-colors focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-100 focus:outline-none"
             />
             <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 gap-1">
               <Kbd>Ctrl</Kbd>
@@ -293,9 +333,11 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
             <Link href={searchHref} className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800 md:hidden" aria-label="Search">
               <Search size={18} strokeWidth={1.8} />
             </Link>
-            <Link href="/portals" className="hidden size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800 sm:flex" aria-label="All workspaces">
-              <LayoutGrid size={18} strokeWidth={1.8} />
-            </Link>
+            {canSee(roles, "portals") && (
+              <Link href="/portals" className="hidden size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800 sm:flex" aria-label="All workspaces">
+                <LayoutGrid size={18} strokeWidth={1.8} />
+              </Link>
+            )}
             <Link href="/help" className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800" aria-label="Help">
               <CircleHelp size={18} strokeWidth={1.8} />
             </Link>
@@ -336,7 +378,7 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
             </Popover>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="rise-in mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">{children}</main>
       </div>
     </div>
   );

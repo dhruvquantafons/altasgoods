@@ -1,19 +1,19 @@
 import Link from "next/link";
-import { ArrowRight, IndianRupee, PackageCheck, ReceiptIndianRupee, RotateCcw, ShoppingCart, TriangleAlert, Truck } from "lucide-react";
+import { ArrowRight, ChartSpline, IndianRupee, PackageCheck, ReceiptIndianRupee, RotateCcw, ShoppingCart, TriangleAlert, Truck } from "lucide-react";
 import { PlaceholderBanner } from "@/components/admin/placeholder-banner";
 import { AreaChart } from "@/components/charts/area-chart";
 import { ProductImage } from "@/components/commerce/product-image";
 import { StatusBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/misc";
+import { EmptyState, IconTile } from "@/components/ui/misc";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { loadOverview, loadSettings } from "@/lib/api/admin-system";
 import { paise, uiOrderStatus, uiPaymentMethod } from "@/lib/api/format";
 import { canEditArea, currentUser } from "@/lib/api/server";
 import { ORDER_STATUS, PAYMENT_METHOD } from "@/lib/status";
-import { formatDateShort, formatDateTime, formatNumber } from "@/lib/utils";
+import { cn, formatDateShort, formatDateTime, formatNumber } from "@/lib/utils";
 
 export const metadata = { title: "Overview" };
 
@@ -30,6 +30,7 @@ export default async function AdminOverview() {
     { label: "Refunds pending", value: o.work.refundsPending, hint: o.work.refundsPending ? paise(o.work.refundsPendingPaise) : undefined, href: "/admin/payments?tab=refunds", icon: ReceiptIndianRupee },
     { label: "Refunds needing attention", value: o.work.refundsNeedAttention, href: "/admin/payments?tab=refunds&status=NEEDS_ATTENTION", icon: TriangleAlert },
   ];
+  const waiting = work.some((w) => w.value > 0);
 
   return (
     <>
@@ -45,6 +46,29 @@ export default async function AdminOverview() {
 
       <PlaceholderBanner fields={placeholders} className="mb-6" />
 
+      <section aria-labelledby="waiting" className="mb-6">
+        <h2 id="waiting" className="mb-3 text-[15px] font-semibold text-ink-900">
+          {waiting ? "Waiting for you" : "Nothing is waiting for you"}
+        </h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {work.map((w) => (
+            <li key={w.label}>
+              <Link href={w.href} className="lit group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
+                <span className="flex items-center justify-between">
+                  <IconTile icon={w.icon} size="sm" tone={w.value ? "accent" : "neutral"} className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+                  <ArrowRight size={15} className="text-ink-300 transition group-hover:translate-x-1 group-hover:text-brand-600" aria-hidden="true" />
+                </span>
+                <span className={cn("mt-3 text-2xl leading-none font-semibold tracking-tight tabular-nums", w.value ? "text-ink-900" : "text-ink-400")}>{w.value}</span>
+                <span className="mt-1.5 text-xs text-ink-500">
+                  {w.label}
+                  {w.hint ? `, ${w.hint}` : ""}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:gap-4">
         <StatCard label="Sales today" value={paise(o.today.revenuePaise)} icon={IndianRupee} footer={`${formatNumber(o.today.orders)} order${o.today.orders === 1 ? "" : "s"} since midnight`} />
         <StatCard label="Last 7 days" value={paise(o.last7Days.revenuePaise)} icon={IndianRupee} footer={`${formatNumber(o.last7Days.orders)} orders`} />
@@ -52,39 +76,23 @@ export default async function AdminOverview() {
         <StatCard label="Average order" value={paise(o.averageOrderPaise)} icon={ShoppingCart} footer="Over the last 30 days" />
       </div>
 
-      <Card className="mb-6">
-        <CardHeader title="Waiting for you" description="Order lines, returns and refunds that need someone from the store" />
-        <ul className="grid grid-cols-2 gap-px overflow-hidden border-t border-line bg-line sm:grid-cols-3 xl:grid-cols-6">
-          {work.map((w) => (
-            <li key={w.label} className="bg-white">
-              <Link href={w.href} className="flex h-full items-center gap-3 px-5 py-4 hover:bg-ink-50/70">
-                <w.icon size={18} className={w.value ? "text-brand-600" : "text-ink-300"} aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block text-xl font-semibold text-ink-900 tabular-nums">{w.value}</span>
-                  <span className="block text-xs text-ink-500">
-                    {w.label}
-                    {w.hint ? `, ${w.hint}` : ""}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
           <Card>
             <CardHeader title="Orders, last 14 days" description="Orders that went through each day (India time), cancellations left out" />
-            <div className="px-5 pt-3 pb-5">
-              <AreaChart data={chart} series={[{ key: "orders", label: "Orders" }]} height={240} ariaLabel="Orders per day over the last 14 days" />
-            </div>
+            {chart.some((d) => d.orders) ? (
+              <div className="px-5 pt-3 pb-5">
+                <AreaChart data={chart} series={[{ key: "orders", label: "Orders" }]} height={240} ariaLabel="Orders per day over the last 14 days" />
+              </div>
+            ) : (
+              <EmptyState icon={ChartSpline} title="No orders in the last 14 days" description="The daily chart starts with the next order." className="py-8" />
+            )}
           </Card>
 
           <Card>
             <CardHeader title="Latest orders" action={<ButtonLink href="/admin/orders?view=all" variant="ghost" size="xs" iconRight={ArrowRight}>All orders</ButtonLink>} />
             {o.latestOrders.length === 0 ? (
-              <EmptyState icon={ShoppingCart} title="No orders yet" description="Orders appear here as customers place them." />
+              <EmptyState icon={ShoppingCart} title="No orders yet" description="Orders appear here as customers place them." className="py-8" />
             ) : (
               <ul className="mt-2 divide-y divide-line">
                 {o.latestOrders.map((r) => (

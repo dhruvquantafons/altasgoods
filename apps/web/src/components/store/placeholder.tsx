@@ -6,7 +6,7 @@ import { mailtoHref, PLACEHOLDER_TEXT, realText, telHref } from "@/lib/legal";
 /** Marks a detail the store has not supplied yet, so it is never mistaken for real data. */
 export function Placeholder({ children }: { children: ReactNode }) {
   return (
-    <Badge tone="warning" icon={TriangleAlert}>
+    <Badge tone="warning" icon={TriangleAlert} className="max-w-full whitespace-normal">
       {children}
     </Badge>
   );

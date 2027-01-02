@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { env } from "../src/config/env.js";
 import { createDb } from "../src/db/client.js";
 import { offers, orderItems, orders, payments, refunds, returns } from "../src/db/schema.js";
@@ -47,6 +47,10 @@ beforeAll(async () => {
   auditor = (await signIn(t.http, "audit.orders@altasgoods.in", "chosen-password-1")).auth;
   const a = await t.http.get("/v1/me/addresses").set(shopper).expect(200);
   addressId = a.body[0].id;
+});
+// one shopper places more orders here than the hourly limit allows, and that limit is not under test
+beforeEach(async () => {
+  await t.http.post("/v1/dev/rate-limits/reset").expect(200);
 });
 afterAll(async () => {
   await t.close();

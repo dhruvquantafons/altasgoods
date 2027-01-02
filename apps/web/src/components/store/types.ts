@@ -11,7 +11,8 @@ export interface CartOffer {
   stock: number;
   deliveryDays: number;
   codAvailable: boolean;
-  returnWindowDays: number;
+  /** the return terms in a few words, as the product page states them: "7 day replacement" */
+  returnPolicy: string;
   assured: boolean;
 }
 
@@ -55,12 +56,6 @@ export interface CouponLite {
   fundedBy: "store" | "bank";
   upiOnly?: boolean;
   firstOrderOnly?: boolean;
-}
-
-export interface WalletLite {
-  credits: number;
-  giftCard: number;
-  payLaterLimit: number;
 }
 
 export interface AddressLite {

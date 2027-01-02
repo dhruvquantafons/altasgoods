@@ -6,14 +6,16 @@
  *
  * The password is asked for without echoing it. Where there is no terminal
  * (a hosting console, for example), set ADMIN_PASSWORD for the one run instead.
- * An existing account keeps its password unless a new one is given.
+ * An existing account keeps its password unless a new one is given. One whose
+ * email was never confirmed needs a new one: whoever signed up with the address
+ * may not be its owner. A new password signs the account out everywhere.
  */
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
 import { sql } from "drizzle-orm";
 import { hashPassword } from "../modules/auth/password.js";
 import { createDb } from "./client.js";
-import { STAFF_ROLES, users, type StaffRole } from "./schema.js";
+import { sessions, STAFF_ROLES, users, type StaffRole } from "./schema.js";
 
 function ask(question: string, hidden: boolean) {
   return new Promise<string>((resolve) => {
@@ -49,17 +51,20 @@ const [existing] = await db.select().from(users).where(sql`lower(${users.email})
 
 let password = process.env.ADMIN_PASSWORD;
 if (password === undefined && process.stdin.isTTY) {
-  const hint = existing ? " (leave empty to keep the current one)" : "";
+  const hint = existing?.emailVerifiedAt ? " (leave empty to keep the current one)" : "";
   password = await ask(`Password for ${email}${hint}: `, true);
   if (password && (await ask("Type it again: ", true)) !== password) fail("The passwords do not match");
 }
 if (password && (password.length < 8 || password.length > 128)) fail("Use a password of 8 to 128 characters");
+if (existing && !existing.emailVerifiedAt && !password) fail(`${email} never confirmed its address, so its password cannot be trusted: set a new one here`);
 if (!existing && !password) fail("A new account needs a password: run this in a terminal, or set ADMIN_PASSWORD");
 
 const passwordHash = password ? await hashPassword(password) : undefined;
 if (existing) {
   const staffRoles = [...new Set([...existing.staffRoles, role])];
-  await db.update(users).set({ staffRoles, status: "ACTIVE", ...(values.name ? { name: values.name } : {}), ...(passwordHash ? { passwordHash } : {}) }).where(sql`${users.id} = ${existing.id}`);
+  await db.update(users).set({ staffRoles, status: "ACTIVE", ...(values.name ? { name: values.name } : {}), ...(passwordHash ? { passwordHash, mustChangePassword: false, emailVerifiedAt: existing.emailVerifiedAt ?? new Date() } : {}) }).where(sql`${users.id} = ${existing.id}`);
+  // a refresh token from before would pick up the new role
+  if (passwordHash) await db.update(sessions).set({ revokedAt: new Date() }).where(sql`${sessions.userId} = ${existing.id} and ${sessions.revokedAt} is null`);
   console.log(`${email} now has: ${staffRoles.join(", ")}${passwordHash ? ". Password updated." : ""}`);
 } else {
   await db.insert(users).values({ email, name: values.name ?? null, passwordHash, staffRoles: [role], emailVerifiedAt: new Date() });

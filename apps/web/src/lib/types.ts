@@ -4,21 +4,7 @@
  * Money is always in whole rupees (INR) unless a field says otherwise.
  */
 
-import type {
-  CouponStatus,
-  ListingStatus,
-  NdrReason,
-  OrderStatus,
-  PaymentMethod,
-  PaymentStatus,
-  RefundStatus,
-  ReturnStatus,
-  SellerStatus,
-  SettlementStatus,
-  ShipmentStatus,
-  TicketPriority,
-  TicketStatus,
-} from "./status";
+import type { CouponStatus, ListingStatus, OrderStatus, PaymentMethod, PaymentStatus, ShipmentStatus, TicketPriority, TicketStatus } from "./status";
 
 export type ID = string;
 
@@ -135,48 +121,6 @@ export interface Customer {
   riskScore: number; // 0-100, higher is riskier (COD and return abuse signals)
 }
 
-export interface Seller {
-  id: ID;
-  slug: string;
-  displayName: string;
-  legalName: string;
-  ownerName: string;
-  email: string;
-  phone: string;
-  gstin: string;
-  pan: string;
-  city: string;
-  state: string;
-  pincode: string;
-  joinedAt: string;
-  status: SellerStatus;
-  tier: "Bronze" | "Silver" | "Gold" | "Platinum";
-  rating: number;
-  ratingCount: number;
-  categories: ID[];
-  liveListings: number;
-  gmv30d: number;
-  orders30d: number;
-  fulfillment: ("blubuy_fulfilled" | "easy_ship" | "self_ship")[];
-  health: AccountHealth;
-}
-
-export interface AccountHealth {
-  /** Order Defect Rate percent, target under 1 */
-  odr: number;
-  /** Pre-fulfilment cancellation rate percent, target under 2.5 */
-  cancellationRate: number;
-  /** Late dispatch rate percent, target under 4 */
-  lateDispatchRate: number;
-  /** Valid tracking rate percent, target over 95 */
-  validTrackingRate: number;
-  /** Return rate percent (informational) */
-  returnRate: number;
-  policyViolations: number;
-  /** 0-1000 composite score */
-  score: number;
-}
-
 /* ------------------------------ Orders ----------------------------- */
 
 export interface OrderItem {
@@ -230,55 +174,6 @@ export interface Order {
   returns?: import("@/lib/mock/account-extra").AccountReturn[];
 }
 
-export interface ReturnRequest {
-  id: ID;
-  orderId: ID;
-  itemId: ID;
-  productTitle: string;
-  image: string;
-  customerName: string;
-  sellerId: ID;
-  reason: string;
-  type: "refund" | "replacement";
-  status: ReturnStatus;
-  amount: number;
-  requestedAt: string;
-  updatedAt: string;
-}
-
-export interface Refund {
-  id: ID;
-  orderId: ID;
-  returnId?: ID;
-  customerName: string;
-  amount: number;
-  method: PaymentMethod | "bluwallet";
-  status: RefundStatus;
-  initiatedAt: string;
-}
-
-/* --------------------------- Money flows --------------------------- */
-
-export interface FeeLine {
-  label: string; // "Commission", "Fixed closing fee", "Shipping fee", "Collection fee", "GST on fees", "TCS", "TDS"
-  amount: number; // negative = deduction
-}
-
-export interface Settlement {
-  id: ID;
-  sellerId: ID;
-  periodStart: string;
-  periodEnd: string;
-  scheduledFor: string;
-  orders: number;
-  grossSales: number;
-  fees: FeeLine[];
-  refunds: number;
-  netPayout: number;
-  status: SettlementStatus;
-  utr?: string;
-}
-
 /* --------------------------- Marketing ----------------------------- */
 
 export interface Coupon {
@@ -297,21 +192,7 @@ export interface Coupon {
   fundedBy: "blubuy" | "seller" | "bank";
 }
 
-
 /* --------------------------- Engagement ---------------------------- */
-
-export interface Review {
-  id: ID;
-  productId: ID;
-  author: string;
-  rating: number;
-  title: string;
-  body: string;
-  createdAt: string;
-  verified: boolean;
-  helpful: number;
-  status: "published" | "pending" | "flagged" | "removed";
-}
 
 export interface Ticket {
   id: ID;
@@ -329,73 +210,7 @@ export interface Ticket {
   messages: { from: "customer" | "agent" | "system"; author: string; body: string; at: string }[];
 }
 
-/* ---------------------------- Logistics ---------------------------- */
-
-export interface Hub {
-  id: ID;
-  code: string; // "BLR-HSR-01"
-  name: string;
-  type: "fulfillment_center" | "sort_center" | "delivery_hub";
-  city: string;
-  capacity: number;
-  utilisation: number; // percent
-  manager: string;
-}
-
-export interface DeliveryAssociate {
-  id: ID;
-  name: string;
-  phone: string;
-  hubId: ID;
-  vehicle: "bike" | "scooter" | "van" | "ev";
-  status: "on_route" | "available" | "off_duty" | "on_break";
-  assigned: number;
-  delivered: number;
-  failed: number;
-  codCollected: number;
-  rating: number;
-}
-
-export interface Shipment {
-  id: ID; // AWB number
-  orderId: ID;
-  sellerId: ID;
-  customerName: string;
-  city: string;
-  pincode: string;
-  originHubId: ID;
-  destinationHubId: ID;
-  status: ShipmentStatus;
-  weightKg: number;
-  cod: boolean;
-  codAmount: number;
-  promisedBy: string;
-  attempts: number;
-  ndrReason?: NdrReason;
-  associateId?: ID;
-  lastUpdate: string;
-}
-
 /* ---------------------------- Platform ----------------------------- */
-
-export interface StaffMember {
-  id: ID;
-  name: string;
-  email: string;
-  role: string;
-  team: string;
-  lastActive: string;
-  status: "active" | "invited" | "disabled";
-}
-
-export interface AuditEvent {
-  id: ID;
-  actor: string;
-  action: string;
-  target: string;
-  at: string;
-  ip: string;
-}
 
 export interface Notification {
   id: ID;
@@ -405,10 +220,4 @@ export interface Notification {
   read: boolean;
   kind: "order" | "payment" | "account" | "promo" | "system" | "alert";
   href?: string;
-}
-
-/** A single point on a time series chart. */
-export interface SeriesPoint {
-  date: string;
-  [key: string]: number | string;
 }

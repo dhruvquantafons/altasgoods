@@ -183,18 +183,21 @@ export function EmailButton({ email, verified }: { email: string; verified: bool
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"enter" | "code" | "done">("enter");
   const [value, setValue] = useState("");
+  const [password, setPassword] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [code, setCode] = useState("");
   const [devCode, setDevCode] = useState<string | undefined>();
   const [resent, setResent] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const changing = verified;
+  // fixed when the dialog opens: the page refreshes behind it once the code is right
+  const [changing, setChanging] = useState(verified);
 
   const send = async (to: string, again = false) => {
     if (!validEmail(to)) return setErr("Enter a valid email address.");
+    if (changing && !password) return setErr("Enter your password.");
     setBusy(true);
-    const r = await requestEmailCode(to.trim());
+    const r = await requestEmailCode(to.trim(), changing ? password : undefined);
     setBusy(false);
     if (!r.ok) return setErr(r.error);
     setErr("");
@@ -212,6 +215,7 @@ export function EmailButton({ email, verified }: { email: string; verified: bool
     setBusy(false);
     if (!r.ok) return setErr(r.error);
     setErr("");
+    setPassword("");
     setStep("done");
     router.refresh();
   };
@@ -219,16 +223,21 @@ export function EmailButton({ email, verified }: { email: string; verified: bool
   const start = () => {
     setErr("");
     setValue("");
+    setPassword("");
     setCode("");
     setOpen(true);
-    if (changing) setStep("enter");
+    setChanging(verified);
+    if (verified) setStep("enter");
     else {
       setStep("code");
       void send(email);
     }
   };
 
-  const close = () => setOpen(false);
+  const close = () => {
+    setPassword("");
+    setOpen(false);
+  };
 
   return (
     <>
@@ -271,9 +280,21 @@ export function EmailButton({ email, verified }: { email: string; verified: bool
         }
       >
         {step === "enter" && (
-          <Field label="New email address" htmlFor="pf-email" error={err || undefined}>
-            <Input id="pf-email" type="email" autoComplete="email" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-invalid={Boolean(err)} />
-          </Field>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send(value);
+            }}
+          >
+            <Field label="New email address" htmlFor="pf-email">
+              <Input id="pf-email" type="email" autoComplete="email" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
+            </Field>
+            <Field label="Your password" htmlFor="pf-email-password" error={err || undefined}>
+              <Input id="pf-email-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(err)} />
+            </Field>
+            <button type="submit" hidden disabled={busy} />
+          </form>
         )}
         {step === "code" && (
           <div>
