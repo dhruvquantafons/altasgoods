@@ -128,7 +128,7 @@ export class AuthController {
   @HttpCode(200)
   @ApiResponse({ status: 200, standardSchema: emailOtpResponse })
   requestEmailOtp(@CurrentUser() user: AuthUser, @Body({ schema: emailOtpBody }) body: z.infer<typeof emailOtpBody>) {
-    return this.auth.requestEmailOtp(user.id, body.email);
+    return this.auth.requestEmailOtp(user.id, body.email, body.password);
   }
 
   @ApiBearerAuth()

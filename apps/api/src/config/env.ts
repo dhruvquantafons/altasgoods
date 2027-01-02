@@ -57,6 +57,9 @@ function postgresUsesTls(url: string) {
   }
 }
 
+/** A secret still holding the placeholder from .env.example, which anyone can read. */
+const isPlaceholder = (secret: string | undefined) => !!secret && /change-?me/i.test(secret);
+
 const schema = z.object({
   /** Required, no default: a forgotten value must fail startup, not quietly run as development. */
   NODE_ENV: z.enum(["development", "test", "production"], "NODE_ENV must be set to development, test or production"),
@@ -127,6 +130,10 @@ const schema = z.object({
     ctx.addIssue({ code: "custom", path: ["EMAIL_PROVIDER"], message: "Use smtp in production" });
   }
   if (v.NODE_ENV === "production") {
+    // with a known JWT_SECRET anyone could write themselves a Super Admin token
+    for (const key of ["JWT_SECRET", "PAYMENTS_WEBHOOK_SECRET", "CRON_SECRET"] as const) {
+      if (isPlaceholder(v[key])) ctx.addIssue({ code: "custom", path: [key], message: "Still the example value. Generate one with: openssl rand -base64 48" });
+    }
     // a managed Postgres or Redis is reached across a network: plaintext there hands over the whole store
     if (!onThisHost(v.DATABASE_URL) && !postgresUsesTls(v.DATABASE_URL)) {
       ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "Add ?sslmode=verify-full (or at least ?sslmode=require) to reach a remote database over TLS" });
@@ -184,14 +191,6 @@ export const onVercel = () => !!process.env.VERCEL;
 
 /** One-time codes in API responses and the dev endpoints' extras: development only, never test or production. */
 export const devToolsEnabled = () => env().NODE_ENV === "development";
-
-/**
- * Demo data is made with the payment sandbox and the simulated courier, so
- * seeding never charges a card or books a real parcel. For seed scripts only.
- */
-export function useDemoProviders() {
-  cached = { ...env(), PAYMENTS_PROVIDER: "sandbox", LOGISTICS_PROVIDER: "simulated" };
-}
 
 /** The database this process should use (tests always use the test database). */
 export const databaseUrl = () => (env().NODE_ENV === "test" ? env().TEST_DATABASE_URL : env().DATABASE_URL);

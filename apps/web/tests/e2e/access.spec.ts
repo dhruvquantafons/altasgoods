@@ -69,11 +69,17 @@ test("Shipping and the workspace launcher are for admins only", async ({ browser
     await agent.goto(path);
     await expect(agent, path).toHaveURL(/as=staff&denied=1/);
   }
+  // and is not offered what they cannot open
+  await agent.goto("/support");
+  await agent.getByRole("button", { name: "Switch workspace" }).click();
+  await expect(agent.getByRole("link", { name: /Care Desk Tickets/ })).toBeVisible();
+  await expect(agent.locator('a[href="/portals"], a[href="/logistics"], a[href="/admin"]')).toHaveCount(0);
   await agentCtx.close();
 
   const ctx = await signedIn(browser, ACCOUNTS.staff);
   const admin = await ctx.newPage();
   await admin.goto("/logistics");
+  await expect(admin.getByRole("link", { name: "All workspaces" })).toBeVisible();
   await expect(admin.getByRole("heading", { name: "Shipping", level: 1 })).toBeVisible();
   await admin.goto("/portals");
   await expect(admin.getByRole("heading", { name: "Workspaces", level: 1 })).toBeVisible();

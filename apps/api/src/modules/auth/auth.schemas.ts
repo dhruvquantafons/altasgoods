@@ -48,7 +48,10 @@ export const sessionResponse = z.object({
 export const refreshBody = z.object({ refreshToken: z.string().min(20) });
 export const tokenPairResponse = z.object({ accessToken: z.string(), refreshToken: z.string(), expiresIn: z.number().int() });
 
-export const emailOtpBody = z.object({ email });
+export const emailOtpBody = z.object({
+  email,
+  password: z.string().max(128).optional().describe("The current password; needed when the email is not the one already on the account"),
+});
 export const emailOtpResponse = z.object({
   email: z.string().describe("Masked address the code was sent to"),
   expiresAt: z.iso.datetime(),

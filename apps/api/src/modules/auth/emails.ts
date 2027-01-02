@@ -68,6 +68,12 @@ export function passwordChangedEmail(to: string): EmailMessage {
   return { to, subject: "Your AltasGoods password was changed", text: lines.join("\n\n"), html: layout("Password changed", lines, { footer: "AltasGoods will never call you or ask for your password." }) };
 }
 
+/** Sent to the old address, which is the only place the owner would hear about a change they did not make. */
+export function emailChangedEmail(to: string, newEmail: string): EmailMessage {
+  const lines = [`The sign in email for your AltasGoods account was just changed to ${newEmail}. This address no longer signs in.`, "If this was not you, contact AltasGoods support now."];
+  return { to, subject: "Your AltasGoods sign in email was changed", text: lines.join("\n\n"), html: layout("Sign in email changed", lines, { footer: "AltasGoods will never call you or ask for your password." }) };
+}
+
 /** Invites someone to AltasGoods Control: the link lets them choose a password and signs them in. */
 export function staffInviteEmail(to: string, name: string | null, link: string, hours: number): EmailMessage {
   const lines = [

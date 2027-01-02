@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconTile } from "@/components/ui/misc";
 import { Sparkline } from "@/components/charts/static";
 
 /**
@@ -35,12 +36,12 @@ export function StatCard({
   const good = delta === undefined ? true : delta >= 0 === upIsGood;
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-[13px] font-medium text-ink-500">{label}</p>
-        {Icon && <Icon size={17} strokeWidth={1.8} className="text-ink-400" aria-hidden="true" />}
+        {Icon && <IconTile icon={Icon} size="sm" className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />}
       </div>
-      <div className="mt-2.5 flex items-end justify-between gap-3">
-        <p className="min-w-0 truncate text-[26px] leading-none font-semibold tracking-tight text-ink-900">{value}</p>
+      <div className="mt-1.5 flex items-end justify-between gap-3">
+        <p className="min-w-0 truncate text-[26px] leading-[1.25] font-semibold tracking-tight text-ink-900">{value}</p>
         {trend && <Sparkline values={trend} tone={good ? "brand" : "danger"} className="shrink-0" />}
       </div>
       {delta !== undefined && (
@@ -56,7 +57,7 @@ export function StatCard({
       {footer && <div className="mt-4 border-t border-line pt-3 text-xs text-ink-500">{footer}</div>}
     </>
   );
-  const cls = cn("block rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-card", href && "transition-shadow hover:shadow-raised", className);
+  const cls = cn("lit group block rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-card", !href && "lit-still", className);
   return href ? (
     <Link href={href} className={cls}>
       {body}

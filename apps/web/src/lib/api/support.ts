@@ -5,10 +5,9 @@ import type { TicketPriority, TicketStatus as UiStatus } from "@/lib/status";
 import type { Ticket } from "@/lib/types";
 import { UI_TICKET_STATUS } from "@/lib/support-status";
 import { api, unwrap } from "./server";
-import type { ApiTicketStatus, TicketDetail, TicketSummary } from "./types";
+import type { TicketDetail, TicketSummary } from "./types";
 
 export { UI_TICKET_STATUS };
-export const API_TICKET_STATUS = Object.fromEntries(Object.entries(UI_TICKET_STATUS).map(([k, v]) => [v, k])) as Record<UiStatus, ApiTicketStatus>;
 
 const ACTIVE: UiStatus[] = ["open", "in_progress", "awaiting_customer", "pending_internal", "escalated", "reopened"];
 export const isActiveTicket = (t: { status: UiStatus }) => ACTIVE.includes(t.status);

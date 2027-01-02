@@ -14,12 +14,3 @@ export function paginated<T extends z.ZodType>(item: T) {
     total: z.number().int(),
   });
 }
-
-export const problemSchema = z.object({
-  type: z.string(),
-  title: z.string(),
-  status: z.number().int(),
-  code: z.string(),
-  detail: z.string(),
-  errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
-});

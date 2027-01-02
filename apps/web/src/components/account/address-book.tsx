@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { deleteAddress, listAddresses, makeDefaultAddress, saveAddress } from "@/app/actions/account";
 import { toBookAddress, type BookAddress } from "@/lib/address-book";
-import { Building2, Home, MapPin, MapPinned, Pencil, Phone, Plus, Trash2 } from "lucide-react";
+import { Building2, Home, MapPin, MapPinned, Pencil, Phone, Plus, Trash2, Undo2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select } from "@/components/ui/input";
+import { IconTile } from "@/components/ui/misc";
 import { Modal, useToast } from "@/components/ui/interactive";
 import { cn, formatPhone } from "@/lib/utils";
 
@@ -16,6 +17,13 @@ const TYPES: { key: BookAddress["type"]; label: string; icon: typeof Home }[] = 
   { key: "home", label: "Home", icon: Home },
   { key: "work", label: "Work", icon: Building2 },
   { key: "other", label: "Other", icon: MapPin },
+];
+
+/** Why to add one: shown until the first address is saved. */
+const USES = [
+  { title: "Quicker checkout", body: "Your default address is already filled in when you order.", icon: Zap },
+  { title: "More than one place", body: "Save home, work and family, and choose between them.", icon: Home },
+  { title: "Return pickups", body: "The courier collects returns from the address you pick.", icon: Undo2 },
 ];
 
 const empty: Draft = { name: "", mobile: "", line1: "", line2: "", landmark: "", city: "", state: "", pincode: "", type: "home", isDefault: false };
@@ -122,9 +130,9 @@ export function AddressBook({
         <button
           type="button"
           onClick={() => edit()}
-          className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-line-strong bg-surface/60 p-6 text-center transition-colors hover:border-brand-400 hover:bg-brand-50/40"
+          className={cn("lit group flex min-h-56 flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-line-strong bg-surface p-6 text-center", !items.length && "col-span-full")}
         >
-          <span className="flex size-11 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+          <span className="flex size-11 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-90">
             <Plus size={20} aria-hidden="true" />
           </span>
           <span className="text-[14px] font-semibold text-ink-900">Add a new address</span>
@@ -134,7 +142,7 @@ export function AddressBook({
         {sorted.map((a) => {
           const T = TYPES.find((t) => t.key === a.type)!;
           return (
-            <article key={a.id} className={cn("flex flex-col rounded-[var(--radius-card)] border bg-surface p-5 shadow-card", a.isDefault ? "border-brand-200 ring-1 ring-brand-100" : "border-line")}>
+            <article key={a.id} className={cn("lit lit-still flex flex-col rounded-[var(--radius-card)] border bg-surface p-5 shadow-card", a.isDefault ? "border-brand-200 ring-1 ring-brand-100" : "border-line")}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-medium text-ink-700">
@@ -190,6 +198,20 @@ export function AddressBook({
           );
         })}
       </div>
+
+      {!items.length && (
+        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+          {USES.map((u) => (
+            <li key={u.title} className="lit lit-still flex items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
+              <IconTile icon={u.icon} size="sm" />
+              <div className="min-w-0">
+                <p className="text-[13.5px] font-semibold text-ink-900">{u.title}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{u.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <Modal
         open={open}

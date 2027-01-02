@@ -1,8 +1,9 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { Logger } from "@nestjs/common";
 import { z } from "zod";
 import { ApiError, conflict } from "../../../common/errors.js";
 import { fetchText, OutboundFailure, parseJson } from "../../../common/outbound.js";
+import { sameSecret } from "../../../common/same-secret.js";
 import { AmbiguousRefundError, type CheckoutDetails, type PaymentProvider, type ProviderEvent, type ProviderRefund, type RefundState } from "./provider.js";
 
 export const RAZORPAY_SIGNATURE_HEADER = "x-razorpay-signature";
@@ -64,8 +65,6 @@ const refundState = (status: RazorpayRefund["status"]): RefundState => (status =
 
 const hmac = (secret: string, data: string | Buffer) => createHmac("sha256", secret).update(data).digest("hex");
 
-const sameHex = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-
 /**
  * Razorpay Standard Checkout. A payment attempt is a Razorpay order (its id is
  * our providerRef); the customer pays in Razorpay's checkout on our pay page,
@@ -103,7 +102,7 @@ export class RazorpayPaymentProvider implements PaymentProvider {
     if (!parsed.success) throw new ApiError(400, "PAYMENT_CONFIRMATION_MALFORMED", "Unrecognised payment confirmation");
     const { razorpayPaymentId, razorpayOrderId, razorpaySignature } = parsed.data;
     if (razorpayOrderId !== providerRef) throw new ApiError(400, "PAYMENT_CONFIRMATION_MISMATCH", "This confirmation is for a different payment");
-    if (!sameHex(razorpaySignature, hmac(this.config.keySecret, `${razorpayOrderId}|${razorpayPaymentId}`))) {
+    if (!sameSecret(razorpaySignature, hmac(this.config.keySecret, `${razorpayOrderId}|${razorpayPaymentId}`))) {
       throw new ApiError(401, "PAYMENT_SIGNATURE_INVALID", "Payment signature does not match");
     }
 
@@ -129,7 +128,7 @@ export class RazorpayPaymentProvider implements PaymentProvider {
 
   parseWebhook(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): ProviderEvent | null {
     const given = String(headers[RAZORPAY_SIGNATURE_HEADER] ?? "");
-    if (!sameHex(given, hmac(this.config.webhookSecret, rawBody))) {
+    if (!sameSecret(given, hmac(this.config.webhookSecret, rawBody))) {
       throw new ApiError(401, "WEBHOOK_SIGNATURE_INVALID", "Webhook signature does not match");
     }
     let body: { event?: string; payload?: { payment?: { entity?: RazorpayPayment } } };

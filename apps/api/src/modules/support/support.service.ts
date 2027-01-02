@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { ApiError, conflict, forbidden, notFound, unprocessable } from "../../common/errors.js";
 import type { Clock } from "../../common/infra.module.js";
@@ -37,6 +37,8 @@ const METHOD_LABEL: Record<string, string> = { UPI: "UPI", CARD: "Credit or debi
 const MB = 1024 * 1024;
 /** How many of a shopper’s tickets one list reply carries, newest activity first. */
 const CUSTOMER_TICKET_PAGE = 100;
+/** How many files a shopper may upload in a week without sending them in a message. */
+const UNSENT_FILE_LIMIT = 25;
 
 /** Care Desk tickets (spec 9.4, 11.11): queue, conversation, audit trail and order actions. */
 @Injectable()
@@ -338,12 +340,13 @@ export class SupportService {
       if (input.kind === "REFUND") {
         if (input.amountPaise > Math.round(order.total * 100)) throw unprocessable("AMOUNT_TOO_LARGE", "The refund is more than the order total");
         const { limitPaise } = agentLevel(me.roles);
-        const needsApproval = input.amountPaise > limitPaise;
+        const earlierPaise = await this.unapprovedRefunds(tx, t.orderId);
+        const needsApproval = earlierPaise + input.amountPaise > limitPaise;
         const [action] = await tx
           .insert(supportActions)
           .values({ ...base, status: needsApproval ? "PENDING_APPROVAL" : "INITIATED", amountPaise: input.amountPaise, details: { destination: input.destination, reason: input.reason, ...(input.destination === "BANK" ? { upi: input.upi } : {}) } })
           .returning();
-        if (needsApproval) note = `Refund of ${rupees(input.amountPaise)} requested by ${me.name}, above their ${rupees(limitPaise)} limit. Waiting for supervisor approval.`;
+        if (needsApproval) note = `Refund of ${rupees(input.amountPaise)} requested by ${me.name}, above their ${rupees(limitPaise)} limit${earlierPaise ? ` with the ${rupees(earlierPaise)} already refunded on this order` : ""}. Waiting for supervisor approval.`;
         else {
           await this.executeRefund(tx, action!, t);
           note = `Refund of ${rupees(input.amountPaise)} initiated by ${me.name}.`;
@@ -369,6 +372,23 @@ export class SupportService {
       await tx.update(supportTickets).set({ updatedAt: now }).where(eq(supportTickets.id, id));
     });
     return this.detail(me, id);
+  }
+
+  /**
+   * What agents have already refunded on an order without a supervisor's
+   * approval, on any ticket. It counts towards an agent's limit: otherwise a
+   * refund above the limit only has to be split into smaller ones. The order is
+   * locked, so two refunds made at the same moment see each other.
+   */
+  private async unapprovedRefunds(tx: Tx, orderId: string) {
+    await tx.select({ id: orders.id }).from(orders).where(eq(orders.id, orderId)).for("update");
+    const rows = await tx
+      .select({ amountPaise: supportActions.amountPaise, refundStatus: refunds.status })
+      .from(supportActions)
+      .leftJoin(refunds, sql`${refunds.id}::text = ${supportActions.details}->>'refundId'`)
+      .where(and(eq(supportActions.orderId, orderId), eq(supportActions.kind, "REFUND"), isNull(supportActions.decidedById), ne(supportActions.status, "PENDING_APPROVAL")));
+    // a refund the gateway refused never reached the customer
+    return rows.reduce((sum, r) => (r.refundStatus === "FAILED" ? sum : sum + (r.amountPaise ?? 0)), 0);
   }
 
   /**
@@ -428,17 +448,33 @@ export class SupportService {
 
   /* ---------------------------- Attachments --------------------------- */
 
-  async attach(ticketId: string, uploader: { id: string }, file: { originalname: string; buffer: Buffer; size: number } | undefined): Promise<Attachment> {
+  async attach(ticketId: string, uploader: { id: string; customer?: boolean }, file: { originalname: string; buffer: Buffer; size: number } | undefined): Promise<Attachment> {
     await this.load(ticketId);
     if (!file?.buffer?.length) throw unprocessable("FILE_REQUIRED", "Choose a file to attach");
     if (file.size > 4 * MB) throw new ApiError(413, "FILE_TOO_LARGE", "Attachments can be up to 4 MB");
     const mime = sniffMime(file.buffer);
     if (!mime) throw unprocessable("FILE_TYPE", "Attach a PDF, PNG or JPG file");
+    if (uploader.customer) await this.assertFewUnsent(uploader.id);
     const fileId = await this.files.put(file.buffer, mime);
     const id = randomUUID();
     const name = basename(file.originalname || "attachment").replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "attachment";
     await this.db.insert(supportAttachments).values({ id, ticketId, fileId, name, mimeType: mime, sizeBytes: file.size, uploadedById: uploader.id });
     return { id, name, mimeType: mime, sizeBytes: file.size };
+  }
+
+  /** Files are kept in the database, so uploading without ever sending a message has to stop somewhere. */
+  private async assertFewUnsent(userId: string) {
+    const [held] = await this.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(supportAttachments)
+      .where(
+        and(
+          eq(supportAttachments.uploadedById, userId),
+          sql`${supportAttachments.createdAt} > now() - interval '7 days'`,
+          sql`not exists (select 1 from support_messages m where m.ticket_id = ${supportAttachments.ticketId} and m.attachments @> jsonb_build_array(jsonb_build_object('id', ${supportAttachments.id}::text)))`,
+        ),
+      );
+    if ((held?.n ?? 0) >= UNSENT_FILE_LIMIT) throw conflict("TOO_MANY_FILES", "You have added a lot of files without sending them. Send your message before adding more.");
   }
 
   private async claimAttachments(tx: Tx, ticketId: string, ids: string[]): Promise<Attachment[]> {

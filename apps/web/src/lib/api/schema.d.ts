@@ -4056,6 +4056,8 @@ export interface operations {
                 "application/json": {
                     /** Format: email */
                     email: string;
+                    /** @description The current password; needed when the email is not the one already on the account */
+                    password?: string;
                 };
             };
         };

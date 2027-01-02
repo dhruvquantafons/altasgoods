@@ -133,8 +133,9 @@ describe("adding staff", () => {
     await t.http.post("/v1/auth/invite/accept").send({ token: second, password: "isha-chosen-1" }).expect(200);
   });
 
-  it("gives an existing shopper a role and keeps their password", async () => {
+  it("gives an existing shopper with a confirmed email a role and keeps their password", async () => {
     const shopper = await signUp(t.http, "turned.staff@example.com", "Turned Staff", "shopper-password-1");
+    await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, shopper.session.user.id));
     const created = await t.http.post(S).set(admin).send({ name: "Someone Else", email: "Turned.Staff@example.com", roles: ["SUPPORT_AGENT"], mode: "invite" }).expect(201);
     expect(created.body.member).toMatchObject({ id: shopper.session.user.id, name: "Turned Staff", roles: ["SUPPORT_AGENT"] });
     const login = await signIn(t.http, "turned.staff@example.com", "shopper-password-1");

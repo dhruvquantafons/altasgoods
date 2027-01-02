@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { API, apiAs, apiSession, deliver, expectNoErrors, paidOrder, ACCOUNTS, signedIn, watchErrors } from "./support";
+import { API, apiAs, apiSession, deliver, expectNoErrors, paidOrder, ACCOUNTS, signedIn, watchErrors, newShopperByApi } from "./support";
 
 /** The main journeys end to end in the browser, against the live API. Setup that is not under test goes through the API. */
 
@@ -9,9 +9,9 @@ type Order = { id: string; items: { id: string; status: string }[] };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
 test("a shopper adds to cart, checks out with UPI and pays", async ({ browser }) => {
-  const shopper = apiAs(await apiSession(ACCOUNTS.shopper));
-  await shopper.put("/v1/cart", { lines: [] });
-  const ctx = await signedIn(browser, ACCOUNTS.shopper);
+  // a shopper of its own: the button crawl may be filling the shared shopper's cart at the same time
+  const { email, shopper } = await newShopperByApi("Meera Nair");
+  const ctx = await signedIn(browser, email);
   const page = await ctx.newPage();
   const errors = watchErrors(page);
 
@@ -20,7 +20,7 @@ test("a shopper adds to cart, checks out with UPI and pays", async ({ browser })
   await expect(page.getByRole("status").filter({ hasText: "Added to your cart" })).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Your cart", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Place order" }).click();
+  await page.getByRole("link", { name: "Proceed to checkout" }).click();
 
   await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
   await page.getByRole("button", { name: "Deliver to this address" }).click();

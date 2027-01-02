@@ -7,14 +7,14 @@ type Variant = "primary" | "secondary" | "outline" | "ghost" | "accent" | "dange
 type Size = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white shadow-xs hover:bg-brand-700 active:bg-brand-800 disabled:bg-brand-300",
-  dark: "bg-ink-900 text-white shadow-xs hover:bg-ink-800 active:bg-ink-950 disabled:bg-ink-400",
-  secondary: "bg-white text-ink-800 border border-line-strong shadow-xs hover:bg-ink-50 active:bg-ink-100 disabled:text-ink-400",
+  primary: "bg-brand-600 text-white shadow-xs hover:bg-brand-700 active:bg-brand-800 disabled:opacity-50",
+  dark: "bg-ink-900 text-white shadow-xs hover:bg-ink-800 active:bg-ink-950 disabled:opacity-50",
+  secondary: "bg-surface text-ink-800 border border-line-strong shadow-xs hover:bg-ink-50 active:bg-ink-100 disabled:text-ink-400",
   outline: "bg-transparent text-brand-700 border border-brand-200 hover:bg-brand-50 active:bg-brand-100 disabled:opacity-50",
   ghost: "bg-transparent text-ink-700 hover:bg-ink-100 active:bg-ink-200 disabled:opacity-50",
   soft: "bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200 disabled:opacity-50",
-  accent: "bg-accent-400 text-ink-950 shadow-xs hover:bg-accent-300 active:bg-accent-500 disabled:bg-accent-200 disabled:text-ink-500",
-  danger: "bg-danger-600 text-white shadow-xs hover:bg-danger-700 disabled:bg-danger-300",
+  accent: "bg-accent-400 text-ink-950 shadow-xs hover:bg-accent-300 active:bg-accent-500 disabled:opacity-50",
+  danger: "bg-danger-600 text-white shadow-xs hover:bg-danger-700 disabled:opacity-50",
   link: "bg-transparent text-brand-700 hover:text-brand-800 hover:underline underline-offset-4 px-0! h-auto!",
 };
 

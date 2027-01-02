@@ -1,7 +1,7 @@
-import { timingSafeEqual } from "node:crypto";
 import { Logger } from "@nestjs/common";
 import { ApiError } from "../../../common/errors.js";
 import { fetchText, OutboundFailure, parseJson } from "../../../common/outbound.js";
+import { sameSecret } from "../../../common/same-secret.js";
 import type { Booking, CourierServiceability, CourierStatus, LogisticsProvider, ShipmentRequest, TrackingUpdate } from "./provider.js";
 
 const API = "https://apiv2.shiprocket.in/v1/external";
@@ -230,7 +230,7 @@ export class ShiprocketLogisticsProvider implements LogisticsProvider {
   parseWebhook(body: unknown, headers: Record<string, string | string[] | undefined>): TrackingUpdate | null {
     const expected = this.config.webhookToken;
     const given = String(headers[SHIPROCKET_TOKEN_HEADER] ?? "");
-    if (!expected || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
+    if (!expected || !sameSecret(given, expected)) {
       throw new ApiError(401, "WEBHOOK_TOKEN_INVALID", "Webhook token does not match");
     }
     const b = (body ?? {}) as { awb?: string | number; current_status?: string; shipment_status?: string };

@@ -151,7 +151,7 @@ export function VariantPicker() {
                       title={x.label}
                       onClick={() => select(v.name, x.label)}
                       className={cn(
-                        "relative flex size-10 items-center justify-center rounded-full ring-offset-2 transition-shadow",
+                        "relative flex size-10 items-center justify-center rounded-full ring-offset-2 ring-offset-backdrop transition-shadow",
                         on ? "ring-2 ring-ink-900" : "ring-1 ring-line-strong hover:ring-ink-400",
                         !x.available && "cursor-not-allowed opacity-40",
                       )}
@@ -174,7 +174,7 @@ export function VariantPicker() {
                     )}
                   >
                     {x.label}
-                    {x.price !== undefined && <span className={cn("mt-0.5 text-[11px] font-normal tabular-nums", on ? "text-white/75" : "text-ink-500")}>{formatINR(x.price)}</span>}
+                    {x.price !== undefined && <span className={cn("mt-0.5 text-xs font-normal tabular-nums", on ? "text-white/75" : "text-ink-500")}>{formatINR(x.price)}</span>}
                   </button>
                 );
               })}
@@ -227,7 +227,13 @@ function DeliveryModule() {
             Deliver to <span className="font-semibold text-ink-900">{pincode}</span>
           </span>
         </span>
-        <button type="button" onClick={() => setEditing((e) => !e)} className="shrink-0 font-semibold text-brand-700 hover:underline" aria-expanded={editing}>
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setEditing((e) => !e);
+          }}
+          className="shrink-0 font-semibold text-brand-700 hover:underline" aria-expanded={editing}>
           {editing ? "Cancel" : "Change"}
         </button>
       </div>
@@ -252,7 +258,7 @@ function DeliveryModule() {
             placeholder="Enter pincode"
             aria-invalid={!!error}
             aria-describedby={error ? "pdp-pin-err" : undefined}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-white px-3 text-sm focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
+            className="h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 text-sm focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
           />
           <button type="submit" className="h-10 rounded-lg bg-ink-900 px-4 text-sm font-medium text-white hover:bg-ink-800">
             Check
@@ -266,7 +272,7 @@ function DeliveryModule() {
       )}
 
       {info && !info.serviceable ? (
-        <div className="mt-3 rounded-lg border border-line bg-white px-3 py-2.5 text-[13px] text-ink-700">
+        <div className="mt-3 rounded-lg border border-line bg-surface px-3 py-2.5 text-[13px] text-ink-700">
           <p className="font-semibold text-ink-900">Not deliverable to {pincode} yet</p>
           <p className="mt-0.5 text-ink-500">Try another pincode or save this item to your wishlist and we will let you know.</p>
         </div>
@@ -337,7 +343,7 @@ export function BuyBox() {
   const inStock = o.stock > 0;
   const saved = has(data.id);
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+    <div className="rounded-2xl border border-line bg-surface p-5 shadow-card">
       <p className="sr-only">Buying options</p>
       <p className="font-display text-[26px] leading-none font-semibold tracking-tight text-ink-900 tabular-nums">{formatINR(price * qty)}</p>
       {qty > 1 && <p className="mt-1 text-xs text-ink-500">{formatINR(price)} each</p>}
@@ -448,7 +454,7 @@ export function MobileBuyBar() {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur transition-transform duration-200 lg:hidden",
+        "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/70 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.18)] backdrop-blur-2xl transition-transform duration-200 lg:hidden",
         show ? "translate-y-0" : "pointer-events-none translate-y-full",
       )}
       aria-hidden={!show}

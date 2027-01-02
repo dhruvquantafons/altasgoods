@@ -34,10 +34,6 @@ export const categories: Category[] = tree.map(([slug, name, icon, commission, i
   })),
 }));
 
-export function getCategory(idOrSlug: string) {
-  return categories.find((c) => c.id === idOrSlug || c.slug === idOrSlug);
-}
-
 /* ------------------------------- Brands ------------------------------- */
 
 const brandNames = [
@@ -55,10 +51,6 @@ export const brands: Brand[] = brandNames.map((name, i) => ({
   slug: slugify(name),
   verified: i % 5 !== 3,
 }));
-
-export function getBrand(id: string) {
-  return brands.find((b) => b.id === id || b.slug === id);
-}
 
 /* ------------------------------ Products ------------------------------ */
 
@@ -248,22 +240,4 @@ export const products: Product[] = seeds.map((s, i) => {
 
 export function getProduct(idOrSlug: string) {
   return products.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
-}
-
-export function productsByCategory(categorySlug: string) {
-  return products.filter((p) => p.categoryId === `cat-${categorySlug}`);
-}
-
-export function productsBySeller(sellerId: string) {
-  return products.filter((p) => p.offers.some((o) => o.sellerId === sellerId));
-}
-
-/** Simple search over title, brand and category for the storefront search page. */
-export function searchProducts(q: string) {
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return products;
-  return products.filter((p) => {
-    const hay = `${p.title} ${getBrand(p.brandId)?.name} ${p.subcategory} ${getCategory(p.categoryId)?.name}`.toLowerCase();
-    return terms.every((t) => hay.includes(t));
-  });
 }

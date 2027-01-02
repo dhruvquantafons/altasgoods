@@ -30,8 +30,7 @@ export function PlaceholderBanner({
         ) : undefined
       }
     >
-      Store details still use placeholders: {fields.join(", ")}. Customers see
-      these on product pages, the footer and policies.
+      {fields.join(", ")}. Customers see these on product pages, the footer and policies.
     </Notice>
   );
 }

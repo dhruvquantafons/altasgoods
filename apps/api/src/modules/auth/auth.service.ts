@@ -6,11 +6,11 @@ import { devToolsEnabled, env } from "../../config/env.js";
 import type { Db, Tx } from "../../db/client.js";
 import { users } from "../../db/schema.js";
 import { ApiError, conflict, forbidden, notFound, RateLimitError } from "../../common/errors.js";
-import { RateLimitService, waitMessage } from "../../common/rate-limit.service.js";
+import { RateLimitService, waitMessage, type Limit } from "../../common/rate-limit.service.js";
 import type { Clock } from "../../common/infra.module.js";
 import { CLOCK, DB, EMAIL_PROVIDER, REDIS } from "../../common/tokens.js";
 import type { EmailProvider } from "./email.provider.js";
-import { emailVerificationEmail, passwordChangedEmail, passwordResetEmail } from "./emails.js";
+import { emailChangedEmail, emailVerificationEmail, passwordChangedEmail, passwordResetEmail } from "./emails.js";
 import { clientKey } from "./client-ip.js";
 import { AccountDeletionService } from "./account-deletion.service.js";
 import { InvitesService } from "./invites.service.js";
@@ -26,7 +26,23 @@ const RESEND_AFTER_SECONDS = 30;
 const PASSWORD_CHANGE_FAILURES_PER_WINDOW = 10;
 
 /**
- * Wrong passwords are counted three ways, all checked before the password is:
+ * Returns a pending code (KEYS[1]) as it was, and adds one to its tries unless
+ * all of them (ARGV[1]) are used. One step, so many guesses sent together still
+ * get that many tries in total, not that many each.
+ */
+const TAKE_CODE_TRY = `
+local raw = redis.call("GET", KEYS[1])
+if not raw then return false end
+local pending = cjson.decode(raw)
+if pending.attempts < tonumber(ARGV[1]) then
+  pending.attempts = pending.attempts + 1
+  redis.call("SET", KEYS[1], cjson.encode(pending), "KEEPTTL")
+end
+return raw`;
+
+/**
+ * Wrong passwords are counted three ways. An attempt is counted before its
+ * password is checked, and given back when the password was right:
  * - per email and client address (10 per 15 minutes): the lock a guesser hits,
  *   which leaves the owner, signing in from anywhere else, alone;
  * - per client address across emails (30 per 15 minutes): one address trying
@@ -39,7 +55,7 @@ const PASSWORD_CHANGE_FAILURES_PER_WINDOW = 10;
  * which emails have accounts. A correct password clears only its own email and
  * address pair.
  */
-const loginLimits = (email: string, ip: string) => [
+const loginLimits = (email: string, ip: string): [Limit, Limit, Limit] => [
   { key: `login:fail:${email}:${ip}`, max: 10, window: WINDOW_SECONDS },
   { key: `login:fail-ip:${ip}`, max: 30, window: WINDOW_SECONDS },
   { key: `login:fail:${email}`, max: 100, window: HOUR_SECONDS },
@@ -78,28 +94,20 @@ export class AuthService {
     return this.rateLimits.limit(key, max, message, code, window);
   }
 
-  /** Adds one and makes sure the key expires, in one step, so a crash in between cannot leave a lock that never lifts. */
-  private count(key: string, window: number) {
-    return this.rateLimits.count(key, window);
-  }
-
-  private secondsLeft(key: string, window: number) {
-    return this.rateLimits.secondsLeft(key, window);
-  }
-
-  /** Reads limit counts, giving any key found without an expiry its window again (self healing). */
-  private peek(limits: { key: string; window: number }[]) {
-    return this.rateLimits.peek(limits);
-  }
-
-  /** Refuses a sign in attempt while any of its failure counts is at its limit. */
-  private async assertLoginAllowed(limits: ReturnType<typeof loginLimits>) {
-    const counts = await this.peek(limits);
-    let wait = 0;
-    for (const [i, l] of limits.entries()) {
-      if (Number(counts[i]) >= l.max) wait = Math.max(wait, await this.secondsLeft(l.key, l.window));
-    }
+  /**
+   * Counts a sign in attempt before the password is looked at, or refuses it
+   * while any of its counts is used up. Attempts sent all at once are counted
+   * one by one, so they cannot slip past together.
+   */
+  private async reserveLogin(limits: Limit[]) {
+    const wait = await this.rateLimits.reserve(limits);
     if (wait) throw new RateLimitError("LOGIN_RATE_LIMITED", `Too many attempts. Please wait ${waitMessage(wait)}, or reset your password.`, wait);
+  }
+
+  /** Reads a pending emailed code and uses up one of its tries, in one step. Null when there is none. */
+  private async takeCodeTry<T extends { hash: string; attempts: number }>(key: string) {
+    const raw = (await this.redis.eval(TAKE_CODE_TRY, 1, key, CODE_MAX_ATTEMPTS)) as string | null;
+    return raw ? (JSON.parse(raw) as T) : null;
   }
 
   private async session(userId: string, meta: Meta, isNewUser: boolean) {
@@ -128,18 +136,19 @@ export class AuthService {
   async login(input: { email: string; password: string }, meta: Meta) {
     const email = normalizeEmail(input.email);
     const limits = loginLimits(email, clientKey(meta.ip));
-    await this.assertLoginAllowed(limits);
+    await this.reserveLogin(limits);
     const [user] = await this.db.select().from(users).where(sameEmail(email));
     // an unknown email costs a full hash too, so timing does not reveal which emails have accounts
     const ok = await verifyPassword(input.password, user?.passwordHash ?? (await decoyHash()));
     // a deleted account answers like a wrong password, so nothing says an account once existed
     if (!user || user.status === "DELETED" || !user.passwordHash || !ok) {
-      for (const l of limits) await this.count(l.key, l.window);
       throw new ApiError(401, "INVALID_CREDENTIALS", "That email and password do not match. Try again, or reset your password.");
     }
+    const [pair, address, everywhere] = limits;
+    await this.rateLimits.release(address.key, everywhere.key);
     if (user.status === "BLOCKED") throw new ApiError(403, "ACCOUNT_BLOCKED", "This account is blocked. Contact AltasGoods support.");
     // only this email and address: a lock another address earned stays
-    await this.redis.del(limits[0]!.key);
+    await this.rateLimits.clear(pair.key);
     return this.session(user.id, meta, false);
   }
 
@@ -171,21 +180,21 @@ export class AuthService {
     const [user] = await this.db.select({ id: users.id, email: users.email, status: users.status }).from(users).where(sameEmail(input.email));
     if (!user || user.status === "DELETED") throw expired();
     const key = `pwreset:${user.id}`;
-    const raw = await this.redis.get(key);
-    if (!raw) throw expired();
-    const pending = JSON.parse(raw) as { hash: string; attempts: number };
+    const pending = await this.takeCodeTry(key);
+    if (!pending) throw expired();
     if (pending.attempts >= CODE_MAX_ATTEMPTS) throw new ApiError(429, "OTP_LOCKED", "Too many wrong attempts. Request a new code.");
     const expected = Buffer.from(pending.hash, "hex");
     const given = Buffer.from(hashCode(`reset:${user.id}`, input.code), "hex");
     if (!timingSafeEqual(expected, given)) {
-      await this.redis.set(key, JSON.stringify({ ...pending, attempts: pending.attempts + 1 }), "KEEPTTL");
       const left = CODE_MAX_ATTEMPTS - pending.attempts - 1;
       throw new ApiError(400, "OTP_INCORRECT", left > 0 ? `That code is not right. ${left} attempts left.` : "Too many wrong attempts. Request a new code.");
     }
     if (user.status === "BLOCKED") throw new ApiError(403, "ACCOUNT_BLOCKED", "This account is blocked. Contact AltasGoods support.");
     // lift the sign in lock on this address, and the per email valve
     const [here, , everywhere] = loginLimits(normalizeEmail(user.email), clientKey(meta.ip));
-    await this.redis.del(key, here!.key, everywhere!.key);
+    // of two requests with the same right code, only the one that removes it goes on
+    if (!(await this.redis.del(key))) throw expired();
+    await this.rateLimits.clear(here.key, everywhere.key);
     // the code proves the address is theirs
     await this.db
       .update(users)
@@ -233,7 +242,7 @@ export class AuthService {
     // any session from before (a shopper made staff, say) ends with the new password
     await this.tokens.revokeAll(user.id);
     const [here, , everywhere] = loginLimits(normalizeEmail(user.email), clientKey(meta.ip));
-    await this.redis.del(here!.key, everywhere!.key);
+    await this.rateLimits.clear(here.key, everywhere.key);
     return this.session(user.id, meta, false);
   }
 
@@ -268,18 +277,17 @@ export class AuthService {
 
   /**
    * Checks a signed-in user's password. Wrong guesses are counted per account
-   * (shared by password change and account deletion), so a stolen session
+   * (shared by password change, email change and account deletion), so a stolen session
    * cannot guess quickly; at the limit the check is refused outright.
    */
   private async passwordMatches(userId: string, hash: string | null, password: string) {
     const failures = `pwchange:fail:${userId}`;
-    const [failed] = await this.peek([{ key: failures, window: WINDOW_SECONDS }]);
-    if (failed! >= PASSWORD_CHANGE_FAILURES_PER_WINDOW) {
-      const wait = await this.secondsLeft(failures, WINDOW_SECONDS);
-      throw new RateLimitError("LOGIN_RATE_LIMITED", `Too many attempts. Please wait ${waitMessage(wait)}, or reset your password.`, wait);
+    const wait = await this.rateLimits.reserve([{ key: failures, max: PASSWORD_CHANGE_FAILURES_PER_WINDOW, window: WINDOW_SECONDS }]);
+    if (wait) throw new RateLimitError("LOGIN_RATE_LIMITED", `Too many attempts. Please wait ${waitMessage(wait)}, or reset your password.`, wait);
+    if (hash && (await verifyPassword(password, hash))) {
+      await this.rateLimits.release(failures);
+      return true;
     }
-    if (hash && (await verifyPassword(password, hash))) return true;
-    await this.count(failures, WINDOW_SECONDS);
     return false;
   }
 
@@ -306,9 +314,20 @@ export class AuthService {
     return this.me(userId);
   }
 
-  /** Sends a code to confirm an email address (the current one, or a new sign in email). One pending code per user. */
-  async requestEmailOtp(userId: string, rawEmail: string) {
+  /**
+   * Sends a code to confirm an email address (the current one, or a new sign in
+   * email). One pending code per user. A new address takes the password: whoever
+   * holds the sign in email can reset the password, so without it a borrowed
+   * session would be enough to take the account over for good.
+   */
+  async requestEmailOtp(userId: string, rawEmail: string, password?: string) {
     const email = normalizeEmail(rawEmail);
+    const [user] = await this.db.select({ email: users.email, passwordHash: users.passwordHash }).from(users).where(eq(users.id, userId));
+    if (!user) throw notFound("User");
+    if (email !== normalizeEmail(user.email)) {
+      if (!password) throw forbidden("Enter your password to change your sign in email.", "PASSWORD_REQUIRED");
+      if (!(await this.passwordMatches(userId, user.passwordHash, password))) throw forbidden("That password is not right.", "PASSWORD_INCORRECT");
+    }
     await this.limit(`email-otp:req:${userId}`, CODE_REQUESTS_PER_WINDOW, "Too many codes requested. Please try again in 15 minutes.", "OTP_RATE_LIMITED");
     await this.assertEmailFree(userId, email);
 
@@ -326,19 +345,19 @@ export class AuthService {
 
   async verifyEmailOtp(userId: string, code: string) {
     const key = `email-otp:${userId}`;
-    const raw = await this.redis.get(key);
-    if (!raw) throw new ApiError(400, "OTP_EXPIRED", "This code has expired. Request a new one.");
-    const pending = JSON.parse(raw) as { email: string; hash: string; attempts: number };
+    const expired = () => new ApiError(400, "OTP_EXPIRED", "This code has expired. Request a new one.");
+    const pending = await this.takeCodeTry<{ email: string; hash: string; attempts: number }>(key);
+    if (!pending) throw expired();
     if (pending.attempts >= CODE_MAX_ATTEMPTS) throw new ApiError(429, "OTP_LOCKED", "Too many wrong attempts. Request a new code.");
     const expected = Buffer.from(pending.hash, "hex");
     const given = Buffer.from(hashCode(`${userId}:${pending.email}`, code), "hex");
     if (!timingSafeEqual(expected, given)) {
-      await this.redis.set(key, JSON.stringify({ ...pending, attempts: pending.attempts + 1 }), "KEEPTTL");
       const left = CODE_MAX_ATTEMPTS - pending.attempts - 1;
       throw new ApiError(400, "OTP_INCORRECT", left > 0 ? `That code is not right. ${left} attempts left.` : "Too many wrong attempts. Request a new code.");
     }
-    await this.redis.del(key);
+    if (!(await this.redis.del(key))) throw expired();
     await this.assertEmailFree(userId, pending.email);
+    const [before] = await this.db.select({ email: users.email }).from(users).where(eq(users.id, userId));
     await this.db
       .update(users)
       .set({ email: pending.email, emailVerifiedAt: this.clock.now() })
@@ -346,6 +365,11 @@ export class AuthService {
       .catch((e: unknown) => {
         throw isUniqueViolation(e) ? conflict("EMAIL_TAKEN", "Another account already uses this email.") : e;
       });
+    if (before && normalizeEmail(before.email) !== pending.email) {
+      // a reset code already sent to the old address must not open the account any more
+      await this.redis.del(`pwreset:${userId}`);
+      await this.email.send(emailChangedEmail(before.email, maskEmail(pending.email))).catch((e: Error) => this.logger.warn(`Email changed notice not sent: ${e.message}`));
+    }
     return this.me(userId);
   }
 

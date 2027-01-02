@@ -29,46 +29,6 @@ const barTone: Record<Tone, string> = {
   danger: "bg-danger-500",
   accent: "bg-accent-500",
 };
-const trackTone: Record<Tone, string> = {
-  neutral: "bg-ink-100",
-  info: "bg-info-100",
-  brand: "bg-brand-100",
-  success: "bg-success-100",
-  warning: "bg-warning-100",
-  danger: "bg-danger-100",
-  accent: "bg-accent-100",
-};
-
-/** Meter: the fill carries the state, the track is a lighter step of the same hue. */
-export function Progress({
-  value,
-  max = 100,
-  tone = "brand",
-  size = "md",
-  className,
-  label,
-}: {
-  value: number;
-  max?: number;
-  tone?: Tone;
-  size?: "sm" | "md";
-  className?: string;
-  label?: string;
-}) {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
-  return (
-    <div
-      role="progressbar"
-      aria-valuenow={Math.round(pct)}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-label={label}
-      className={cn("w-full overflow-hidden rounded-full", size === "sm" ? "h-1.5" : "h-2", trackTone[tone], className)}
-    >
-      <div className={cn("h-full rounded-full transition-[width] duration-500", barTone[tone])} style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
 
 /* ----------------------------- Empty state ---------------------------- */
 
@@ -91,7 +51,7 @@ export function EmptyState({
         <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
       </div>
       <h3 className="text-[15px] font-semibold text-ink-900">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-sm text-ink-500">{description}</p>}
+      {description && <p className="mt-1 max-w-sm text-sm text-pretty text-ink-500">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -170,7 +130,7 @@ export function Price({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-white px-1 font-sans text-[11px] font-medium text-ink-500">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-surface px-1 font-sans text-[11px] font-medium text-ink-500">
       {children}
     </kbd>
   );
@@ -200,8 +160,8 @@ export function Stepper({ steps, current, className }: { steps: Step[]; current:
             )}
             <span
               className={cn(
-                "relative z-10 flex size-7 items-center justify-center rounded-full text-xs font-semibold ring-4 ring-white",
-                done ? "bg-brand-600 text-white" : active ? "bg-white text-brand-700 ring-brand-100 border-2 border-brand-600" : "bg-ink-100 text-ink-500",
+                "relative z-10 flex size-7 items-center justify-center rounded-full text-xs font-semibold ring-4 ring-backdrop glass:ring-transparent",
+                done ? "bg-brand-600 text-white" : active ? "bg-white text-brand-700 ring-brand-100 border-2 border-brand-600" : "bg-ink-100 text-ink-500 glass:bg-white",
               )}
             >
               {done ? <Check size={14} strokeWidth={2.6} aria-hidden="true" /> : i + 1}
@@ -234,7 +194,7 @@ export function Timeline({ items, className }: { items: TimelineItem[]; classNam
           {i < items.length - 1 && <span className="absolute top-5 left-[7px] h-full w-px bg-line-strong" aria-hidden="true" />}
           <span
             className={cn(
-              "relative mt-1 size-[15px] shrink-0 rounded-full border-[3px] border-white ring-1",
+              "relative mt-1 size-[15px] shrink-0 rounded-full border-[3px] border-white ring-1 glass:border-[#1b2338]",
               it.done === false ? "bg-white ring-line-strong" : it.tone ? `${barTone[it.tone]} ring-transparent` : "bg-brand-600 ring-transparent",
             )}
             aria-hidden="true"

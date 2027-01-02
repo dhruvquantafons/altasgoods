@@ -10,7 +10,7 @@ const offer = (price: number, mrp: number, deliveryDays = 2): CartOffer => ({
   stock: 10,
   deliveryDays,
   codAvailable: true,
-  returnWindowDays: 7,
+  returnPolicy: "7 day replacement",
   assured: false,
 });
 const product = (id: string, o: CartOffer, subcategory = "Headphones") => ({

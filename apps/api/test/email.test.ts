@@ -1,5 +1,6 @@
 import { createTransport } from "nodemailer";
-import { describe, expect, it } from "vitest";
+import { Logger } from "@nestjs/common";
+import { describe, expect, it, vi } from "vitest";
 import { SmtpEmailProvider } from "../src/modules/auth/email.provider.js";
 import { passwordResetEmail } from "../src/modules/auth/emails.js";
 
@@ -31,5 +32,18 @@ describe("SMTP email", () => {
       throw new Error("535 Authentication failed");
     }) as typeof transport.sendMail;
     await expect(new SmtpEmailProvider(config, transport).send(passwordResetEmail("a@example.com", "123456", 10))).rejects.toThrow("535");
+  });
+
+  it("keeps a code that did not go out from the log", async () => {
+    const logged = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+    const transport = createTransport({ jsonTransport: true });
+    transport.sendMail = (async () => {
+      throw new Error("421 Try later");
+    }) as typeof transport.sendMail;
+    await expect(new SmtpEmailProvider(config, transport).send(passwordResetEmail("a@example.com", "123456", 10))).rejects.toThrow("421");
+    expect(logged).toHaveBeenCalledOnce();
+    expect(String(logged.mock.calls[0]![0])).toContain("password reset code");
+    expect(String(logged.mock.calls[0]![0])).not.toContain("123456");
+    logged.mockRestore();
   });
 });

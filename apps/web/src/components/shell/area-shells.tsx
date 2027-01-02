@@ -94,10 +94,11 @@ export function AdminShell({
       workspace="admin"
       nav={adminNav(counts, roles)}
       user={user}
+      roles={roles}
       notifications={notifications}
       searchPlaceholder="Search orders, customers, AWB"
       searchAction="/admin/orders"
-      context={<WorkspaceSwitcher current={WORKSPACES.find((w) => w.key === "admin")!} />}
+      context={<WorkspaceSwitcher current={WORKSPACES.find((w) => w.key === "admin")!} roles={roles} />}
     >
       {children}
     </DashboardShell>
@@ -113,15 +114,16 @@ export function logisticsNav(c: Counts = {}): NavGroup[] {
   ];
 }
 
-export function LogisticsShell({ children, counts, user = { name: "AltasGoods staff", role: "Shipping" } }: AreaShellProps & { user?: { name: string; role: string } }) {
+export function LogisticsShell({ children, counts, roles = [], user = { name: "AltasGoods staff", role: "Shipping" } }: AreaShellProps & { roles?: readonly string[]; user?: { name: string; role: string } }) {
   return (
     <DashboardShell
       workspace="logistics"
       nav={logisticsNav(counts)}
       user={user}
+      roles={roles}
       searchPlaceholder="Search AWB, order ID or product"
       searchAction="/logistics/shipments"
-      context={<WorkspaceSwitcher current={WORKSPACES.find((w) => w.key === "logistics")!} />}
+      context={<WorkspaceSwitcher current={WORKSPACES.find((w) => w.key === "logistics")!} roles={roles} />}
     >
       {children}
     </DashboardShell>
@@ -144,16 +146,17 @@ export function supportNav(c: Counts = {}): NavGroup[] {
   ];
 }
 
-export function SupportShell({ children, notifications, counts, user = { name: "Care Desk agent", role: "AltasGoods Care Desk" } }: AreaShellProps & { user?: { name: string; role: string } }) {
+export function SupportShell({ children, notifications, counts, roles = [], user = { name: "Care Desk agent", role: "AltasGoods Care Desk" } }: AreaShellProps & { roles?: readonly string[]; user?: { name: string; role: string } }) {
   return (
     <DashboardShell
       workspace="support"
       nav={supportNav(counts)}
       user={user}
+      roles={roles}
       notifications={notifications}
       searchPlaceholder="Search tickets, customers, orders"
       searchAction="/support/tickets"
-      context={<WorkspaceSwitcher current={WORKSPACES.find((w) => w.key === "support")!} />}
+      context={<WorkspaceSwitcher current={WORKSPACES.find((w) => w.key === "support")!} roles={roles} />}
     >
       {children}
     </DashboardShell>

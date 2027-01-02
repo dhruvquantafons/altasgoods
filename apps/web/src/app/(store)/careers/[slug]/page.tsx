@@ -99,7 +99,7 @@ export default async function RolePage(props: PageProps<"/careers/[slug]">) {
         </div>
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-2xl border border-line bg-white p-6">
+          <div className="rounded-2xl border border-line bg-surface p-6">
             <h2 className="text-lg font-semibold text-ink-900">Apply for this role</h2>
             <p className="mt-1 mb-5 text-sm text-ink-500">No cover letter needed.</p>
             <ApplyForm roleTitle={role.title} email={(await getStoreSettings()).company.email} />

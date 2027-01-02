@@ -1,6 +1,7 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { env } from "../../../config/env.js";
 import { ApiError } from "../../../common/errors.js";
+import { sameSecret } from "../../../common/same-secret.js";
 import type { PaymentProvider, ProviderEvent, ProviderRefund, RefundState } from "./provider.js";
 
 export const SANDBOX_SIGNATURE_HEADER = "x-sandbox-signature";
@@ -22,7 +23,7 @@ export class SandboxPaymentProvider implements PaymentProvider {
   parseWebhook(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): ProviderEvent {
     const given = String(headers[SANDBOX_SIGNATURE_HEADER] ?? "");
     const expected = signSandbox(rawBody.toString("utf8"));
-    if (given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
+    if (!sameSecret(given, expected)) {
       throw new ApiError(401, "WEBHOOK_SIGNATURE_INVALID", "Webhook signature does not match");
     }
     const body = JSON.parse(rawBody.toString("utf8")) as ProviderEvent;

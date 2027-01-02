@@ -51,7 +51,9 @@ export class StaffService {
 
   /**
    * Adds a staff member. An existing shopper account with the email gets the
-   * roles and keeps its password, unless a temporary one is set. Sends no
+   * roles and keeps its password, unless a temporary one is set or the email
+   * was never confirmed: anyone can sign up with an address that is not theirs,
+   * so that password goes and only the invite link sets a new one. Sends no
    * email itself: the caller records the grant in the audit log first, then
    * calls invite(), so a failed email never leaves a grant unrecorded.
    */
@@ -59,19 +61,21 @@ export class StaffService {
     const email = input.email.trim().toLowerCase();
     const temp = input.mode === "password" ? await hashPassword(input.tempPassword) : undefined;
     const taken = () => conflict("STAFF_EXISTS", "This email already belongs to a staff member. Edit their roles instead.");
-    const { id, existing } = await this.locked(actorId, async (tx) => {
+    const { id, existing, unproven } = await this.locked(actorId, async (tx) => {
       const [existing] = await tx.select().from(users).where(sameEmail(email));
       if (existing?.staffRoles.length) throw taken();
       if (existing?.status === "BLOCKED") throw conflict("ACCOUNT_BLOCKED", "This email belongs to a blocked shopper account. Unblock it in Customers first.");
       if (existing) {
+        const unproven = !existing.emailVerifiedAt;
+        const password = temp ? { passwordHash: temp, mustChangePassword: true } : unproven ? { passwordHash: null, mustChangePassword: false } : {};
         const updated = await tx
           .update(users)
-          .set({ staffRoles: input.roles, ...(temp ? { passwordHash: temp, mustChangePassword: true } : {}) })
+          .set({ staffRoles: input.roles, ...password })
           .where(and(eq(users.id, existing.id), sql`cardinality(${users.staffRoles}) = 0`))
           .returning({ id: users.id });
         // promoted a moment ago by someone else (the admin:create script does not take this lock)
         if (!updated.length) throw taken();
-        return { id: existing.id, existing };
+        return { id: existing.id, existing, unproven };
       }
       const [row] = await tx
         .insert(users)
@@ -80,11 +84,11 @@ export class StaffService {
         .catch((e: unknown) => {
           throw isUniqueViolation(e) ? conflict("STAFF_EXISTS", "An account with this email was just created. Refresh and try again.") : e;
         });
-      return { id: row!.id, existing: undefined };
+      return { id: row!.id, existing: undefined, unproven: false };
     });
+    // the old password no longer works, so neither do the sessions it opened
+    if (existing && (temp || unproven)) await this.tokens.revokeAll(id);
     if (existing && temp) {
-      // their old password no longer works, so neither do their sessions
-      await this.tokens.revokeAll(id);
       await this.email.send(passwordChangedEmail(existing.email)).catch((e: Error) => this.logger.warn(`Password changed notice not sent: ${e.message}`));
     }
     return this.member(id);
