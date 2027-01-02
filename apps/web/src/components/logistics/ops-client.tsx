@@ -1,6 +1,6 @@
 "use client";
 
-import Form from "next/form";
+import { QueryForm } from "@/components/ui/query-form";
 import type { ReactNode } from "react";
 
 /**
@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  */
 export function AutoSubmitForm({ action, children, className }: { action: string; children: ReactNode; className?: string }) {
   return (
-    <Form
+    <QueryForm
       action={action}
       scroll={false}
       className={className}
@@ -18,6 +18,6 @@ export function AutoSubmitForm({ action, children, className }: { action: string
       }}
     >
       {children}
-    </Form>
+    </QueryForm>
   );
 }

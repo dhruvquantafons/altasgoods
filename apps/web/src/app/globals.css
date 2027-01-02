@@ -508,6 +508,25 @@
   }
 }
 
+/* A search or filter form (QueryForm) whose results are loading. */
+form[aria-busy="true"] [type="submit"] {
+  pointer-events: none;
+  opacity: 0.7;
+  &::after {
+    content: "";
+    display: inline-block;
+    margin-inline-start: 0.4em;
+    vertical-align: -0.1em;
+    width: 0.85em;
+    height: 0.85em;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+}
+
 /* Charts draw themselves from the left, and bars grow from their start, once. */
 @utility chart-line {
   animation: chart-line 1100ms cubic-bezier(0.3, 0.7, 0.2, 1);

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import Form from "next/form";
 import { ChevronDown, Clock, Headset, LogIn, Mail, MessageCircle, PhoneCall, Scale, Search, ShieldCheck } from "lucide-react";
 import { StatusBadge } from "@/components/ui/badge";
 import { Fact, Placeholder } from "@/components/store/placeholder";
@@ -14,6 +13,7 @@ import { currentUser } from "@/lib/api/server";
 import { getHelpContent, getStorePolicies } from "@/lib/store-content";
 import { getStoreSettings } from "@/lib/store-settings";
 import { ORDER_STATUS } from "@/lib/status";
+import { QueryForm } from "@/components/ui/query-form";
 import { cn, formatINR } from "@/lib/utils";
 
 export const metadata = { title: "Help centre" };
@@ -41,7 +41,7 @@ export default async function HelpPage(props: PageProps<"/help">) {
         <div className={cn(STORE_CONTAINER, "py-10 lg:py-14")}>
           <p className="text-sm font-semibold text-brand-700">AltasGoods help centre</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink-900 lg:text-[40px]">How can we help{first ? `, ${first}` : ""}?</h1>
-          <Form action="/help" scroll={false} className="mt-6 flex max-w-2xl gap-2">
+          <QueryForm action="/help" scroll={false} className="mt-6 flex max-w-2xl gap-2">
             <label htmlFor="help-q" className="sr-only">
               Search help articles
             </label>
@@ -58,7 +58,7 @@ export default async function HelpPage(props: PageProps<"/help">) {
             <button type="submit" className="h-12 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">
               Search
             </button>
-          </Form>
+          </QueryForm>
         </div>
       </div>
 

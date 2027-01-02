@@ -1,9 +1,9 @@
 import Link from "next/link";
-import Form from "next/form";
 import type { ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight, SearchX, Star, X } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { DELIVERY_OPTIONS, DISCOUNT_BANDS, inStock, isBrowsable, PRICE_BANDS, RATING_OPTIONS, SORT_OPTIONS } from "@/lib/mock/store-extra";
+import { QueryForm } from "@/components/ui/query-form";
 import { cn, formatINR, formatNumber } from "@/lib/utils";
 import { Breadcrumbs, type Crumb } from "@/components/ui/page-header";
 import { promiseDays } from "./delivery";
@@ -329,7 +329,7 @@ function FilterPanel({ base, f, basePath, mode }: { base: Product[]; f: Filters;
             })}
           />
         ))}
-        <Form action={basePath} scroll={false} className="mt-3 flex items-end gap-2">
+        <QueryForm action={basePath} scroll={false} className="mt-3 flex items-end gap-2">
           {hidden(["min", "max", "price", "page"])}
           <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-ink-500">
             Min
@@ -342,7 +342,7 @@ function FilterPanel({ base, f, basePath, mode }: { base: Product[]; f: Filters;
           <button type="submit" className="h-9 shrink-0 rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-800 hover:bg-ink-50">
             Go
           </button>
-        </Form>
+        </QueryForm>
       </FilterGroup>
 
       <FilterGroup title="Customer rating">

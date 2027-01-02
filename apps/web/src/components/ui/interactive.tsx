@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { cloneElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -152,7 +152,8 @@ export function Popover({
   align = "end",
   className,
 }: {
-  trigger: (open: boolean) => ReactNode;
+  /** the button that opens it */
+  trigger: (open: boolean) => ReactElement<{ "aria-expanded"?: boolean }>;
   children: ReactNode | ((close: () => void) => ReactNode);
   align?: "start" | "end";
   className?: string;
@@ -173,7 +174,7 @@ export function Popover({
   const close = () => setOpen(false);
   return (
     <div ref={ref} className="relative">
-      <div onClick={() => setOpen((o) => !o)}>{trigger(open)}</div>
+      <div onClick={() => setOpen((o) => !o)}>{cloneElement(trigger(open), { "aria-expanded": open })}</div>
       {open && (
         <div
           className={cn(

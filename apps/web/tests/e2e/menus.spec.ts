@@ -170,3 +170,18 @@ test("admin filters apply without a full reload, and Clear empties the fields", 
   expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
   await staff.close();
 });
+
+test("a search form shows that results are loading", async ({ page }) => {
+  await page.goto("/help");
+  const form = page.getByRole("main").locator("form").first();
+  // hold the results back long enough to look
+  await page.route(/\/help\?q=/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await form.getByLabel("Search help articles").fill("refund");
+  await form.getByRole("button", { name: "Search" }).click();
+  await expect(form).toHaveAttribute("aria-busy", "true");
+  await expect(page).toHaveURL(/\/help\?q=refund/);
+  await expect(form).toHaveAttribute("aria-busy", "false");
+});

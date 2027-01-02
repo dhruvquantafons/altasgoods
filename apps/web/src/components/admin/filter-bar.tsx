@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
+import { QueryForm } from "@/components/ui/query-form";
 import { cn } from "@/lib/utils";
-import { FilterForm } from "./filter-form";
 
 export interface FilterSelect {
   name: string;
@@ -41,19 +42,12 @@ export function FilterBar({
   const keepEntries = Object.entries(keep).filter(([, v]) => v !== undefined && v !== "") as [string, string][];
   const clearHref = keepEntries.length ? `${path}?${new URLSearchParams(keepEntries).toString()}` : path;
   return (
-    <FilterForm
+    <QueryForm
       // new filters start the fields afresh, so Clear also empties what was typed
       key={JSON.stringify([q, ...selects.map((s) => s.value)])}
-      path={path}
+      action={path}
       className={cn("flex flex-wrap items-center gap-2", className)}
-      after={
-        active && (
-          <Link href={clearHref} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800">
-            <X size={14} aria-hidden="true" />
-            Clear
-          </Link>
-        )
-      }
+      role="search"
     >
       {keepEntries.map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
@@ -74,6 +68,15 @@ export function FilterBar({
           </Select>
         </label>
       ))}
-    </FilterForm>
+      <Button type="submit" size="sm" variant="secondary">
+        Apply
+      </Button>
+      {active && (
+        <Link href={clearHref} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800">
+          <X size={14} aria-hidden="true" />
+          Clear
+        </Link>
+      )}
+    </QueryForm>
   );
 }
