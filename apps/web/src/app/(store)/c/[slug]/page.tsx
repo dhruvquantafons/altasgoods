@@ -64,9 +64,9 @@ export default async function CategoryPage(props: PageProps<"/c/[slug]">) {
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7 lg:gap-5">
             {subs.map((s) => (
               <li key={s.id}>
-                <Link href={`${basePath}?sub=${encodeURIComponent(s.name)}`} className="group block text-center">
-                  <span className="relative block aspect-square overflow-hidden rounded-2xl bg-ink-50 ring-1 ring-line ring-inset">
-                    <Image src={s.product!.image} alt="" fill sizes="(min-width: 1024px) 12vw, 30vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                <Link href={`${basePath}?sub=${encodeURIComponent(s.name)}`} className="shot-card group block text-center">
+                  <span className="shot relative block aspect-square overflow-hidden rounded-2xl bg-ink-50 ring-1 ring-line ring-inset">
+                    <Image src={s.product!.image} alt="" fill sizes="(min-width: 1024px) 12vw, 30vw" className="shot-photo object-cover" />
                   </span>
                   <span className="mt-2 block text-[13px] font-medium text-ink-800 group-hover:text-brand-700">{s.name}</span>
                 </Link>

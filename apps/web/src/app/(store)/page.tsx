@@ -190,13 +190,13 @@ export default async function HomePage() {
                 </span>
                 <span className="mt-2 font-display text-xl font-semibold tracking-tight text-ink-900 lg:text-2xl">{b.brand}</span>
                 <span className="mt-1 text-[13px] text-ink-600">{b.tagline}</span>
-                <span className="relative mt-5 aspect-[4/3] overflow-hidden rounded-xl bg-white/60">
+                <span className="shot relative mt-5 aspect-[4/3] overflow-hidden rounded-xl bg-white/60">
                   <Image
                     src={b.image}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 22vw, 45vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    className="shot-photo object-cover"
                   />
                 </span>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-900">

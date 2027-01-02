@@ -14,7 +14,8 @@ const RISE: Keyframe[] = [
  * - blocks marked data-reveal (or the children of data-reveal="each") rise into
  *   place the first time they are scrolled to;
  * - data-drift blocks move a little slower than the page;
- * - .lit cards get the pointer position, for the light that follows it.
+ * - .lit and .shot-card cards get the pointer position, for the light and the
+ *   product photo that follow it: --mx and --my in pixels, --px and --py from -1 to 1.
  *
  * Only blocks still below the screen are ever hidden, and only by a running
  * script, so the page is complete without JavaScript. Nothing runs when the
@@ -85,11 +86,13 @@ export function StoreMotion() {
       if (!frame) frame = requestAnimationFrame(drift);
     };
     const onPointer = (e: PointerEvent) => {
-      const card = e.target instanceof Element ? e.target.closest<HTMLElement>(".lit") : null;
+      const card = e.target instanceof Element ? e.target.closest<HTMLElement>(".lit, .shot-card") : null;
       if (!card) return;
       const box = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${Math.round(e.clientX - box.left)}px`);
       card.style.setProperty("--my", `${Math.round(e.clientY - box.top)}px`);
+      card.style.setProperty("--px", (((e.clientX - box.left) / box.width) * 2 - 1).toFixed(2));
+      card.style.setProperty("--py", (((e.clientY - box.top) / box.height) * 2 - 1).toFixed(2));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointermove", onPointer, { passive: true });

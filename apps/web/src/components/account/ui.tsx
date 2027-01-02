@@ -70,9 +70,9 @@ export function MoreLink({ href, children = "View all" }: { href: string; childr
 /** Product card for recommendation and recently viewed rails. */
 export function ProductTile({ product, note, className }: { product: Product; note?: string; className?: string }) {
   return (
-    <Link href={`/p/${product.slug}`} className={cn("group block min-w-0", className)}>
-      <div className="overflow-hidden rounded-xl">
-        <ProductImage src={product.image} alt={product.title} rounded="xl" sizes="(min-width: 1280px) 170px, (min-width: 640px) 25vw, 42vw" className="transition-transform duration-500 ease-out group-hover:scale-[1.06]" />
+    <Link href={`/p/${product.slug}`} className={cn("shot-card group block min-w-0", className)}>
+      <div className="shot relative overflow-hidden rounded-xl">
+        <ProductImage src={product.image} alt={product.title} rounded="xl" sizes="(min-width: 1280px) 170px, (min-width: 640px) 25vw, 42vw" className="shot-photo" />
       </div>
       <p className="mt-3 line-clamp-2 text-[13px] leading-snug font-medium text-ink-800 group-hover:text-brand-700">{product.title}</p>
       <div className="mt-1.5 flex items-center gap-1.5">
@@ -90,7 +90,7 @@ export function ProductRail({ children, className }: { children: ReactNode; clas
   return (
     <div
       className={cn(
-        "relative -mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-1 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6",
+        "relative -mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pt-2 pb-1 -mt-2 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6",
         "[&>*]:w-[42%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-[28%] md:[&>*]:w-[22%] xl:grid xl:grid-cols-6 xl:overflow-visible xl:[&>*]:w-auto",
         className,
       )}

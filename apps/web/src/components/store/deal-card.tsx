@@ -15,10 +15,10 @@ export function DealCard({ product: p, showTimer = true, className }: { product:
   const brand = p.brandName;
   return (
     <article className={cn("group lit flex flex-col rounded-[20px] border border-line bg-surface p-2 sm:p-2.5", className)}>
-      <div className="relative aspect-square overflow-hidden rounded-[13px] bg-ink-50">
-        <Image src={p.image} alt={p.title} fill sizes="(min-width: 1024px) 16vw, 45vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.07]" />
-        {off > 0 && <span className="absolute top-2.5 left-2.5 rounded-md bg-accent-400 px-2 py-0.5 text-xs font-bold text-ink-950 tabular-nums">{off}% off</span>}
-        <WishlistButton productId={p.id} title={p.title} size="sm" className="absolute top-2 right-2" />
+      <div className="shot relative aspect-square overflow-hidden rounded-[13px] bg-ink-50">
+        <Image src={p.image} alt={p.title} fill sizes="(min-width: 1024px) 16vw, 45vw" className="shot-photo object-cover" />
+        {off > 0 && <span className="shot-float absolute top-2.5 left-2.5 rounded-md bg-accent-400 px-2 py-0.5 text-xs font-bold text-ink-950 tabular-nums">{off}% off</span>}
+        <WishlistButton productId={p.id} title={p.title} size="sm" className="shot-float pointer-events-auto absolute top-2 right-2" />
       </div>
       <div className="mt-3 flex flex-1 flex-col px-1 pb-1.5">
         <p className="truncate text-xs font-semibold text-ink-500">{brand}</p>

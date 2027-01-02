@@ -62,19 +62,19 @@ export function ProductCard({
 
   return (
     <article className={cn("group lit flex flex-col rounded-[20px] border border-line bg-surface p-2 sm:p-2.5", className)}>
-      <div className="relative aspect-square overflow-hidden rounded-[13px] bg-ink-50">
+      <div className="shot relative aspect-square overflow-hidden rounded-[13px] bg-ink-50">
         <Image
           src={p.image}
           alt={p.title}
           fill
           sizes={sizes}
           loading={priority ? "eager" : undefined}
-          className={cn("object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]", !available && "opacity-60 grayscale-[30%]")}
+          className={cn("shot-photo object-cover", !available && "opacity-60 grayscale-[30%]")}
         />
         {badge && (
-          <span className={cn("absolute top-2.5 left-2.5 rounded-md px-2 py-0.5 text-xs font-semibold tracking-wide", badge.className)}>{badge.label}</span>
+          <span className={cn("shot-float absolute top-2.5 left-2.5 rounded-md px-2 py-0.5 text-xs font-semibold tracking-wide", badge.className)}>{badge.label}</span>
         )}
-        <WishlistButton productId={p.id} title={p.title} className="absolute top-2 right-2" />
+        <WishlistButton productId={p.id} title={p.title} className="shot-float pointer-events-auto absolute top-2 right-2" />
         {!available && (
           <span className="absolute inset-x-2.5 bottom-2.5 rounded-lg bg-white/95 py-1.5 text-center text-xs font-semibold text-ink-700 shadow-xs">Currently unavailable</span>
         )}
