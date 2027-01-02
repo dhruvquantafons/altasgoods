@@ -19,13 +19,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   return (
     <div data-theme="glass" className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <StoreBackdrop />
-      <aside className="relative hidden overflow-hidden border-r border-line bg-ink-950/50 text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+      <aside className="relative hidden overflow-hidden border-r border-line bg-ink-950/50 text-white lg:flex lg:flex-col lg:justify-between lg:gap-8 lg:p-12 xl:p-16 [@media(max-height:860px)]:xl:py-10">
         <div className="ribbon pointer-events-none absolute -bottom-[14%] left-[-30%] h-[48%] w-[160%] opacity-55" aria-hidden="true" />
         <Logo inverted className="relative" />
         <div className="relative">
-          <div className="grid max-w-md grid-cols-3 gap-3" aria-hidden="true">
+          <div className="grid max-w-md grid-cols-3 gap-3 [@media(max-height:860px)]:max-w-xs" aria-hidden="true">
             {TILES.map((t, i) => (
-              <span key={t} className={`relative aspect-square overflow-hidden rounded-2xl ring-1 ring-white/10 ${i % 2 ? "translate-y-5" : ""}`}>
+              <span key={t} className={`relative aspect-square overflow-hidden rounded-2xl ring-1 ring-white/10 ${i % 3 === 1 ? "translate-y-5" : ""}`}>
                 <Image src={`/images/products/${t}.jpg`} alt="" fill sizes="160px" className="object-cover" />
               </span>
             ))}

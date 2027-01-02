@@ -55,6 +55,9 @@ The store, checkout, sign-in and the not-found page are dark and frosted; staff 
 | `dock` | The category row that magnifies like the macOS Dock |
 | `ribbon` | The blue to marigold light in the hero and behind pages |
 | `data-reveal`, `data-reveal="each"`, `data-drift` | Scroll motion, run by `StoreMotion` in the store layout |
+| `lit-still` | With `lit` on a large panel such as the footer: the light follows the pointer, the panel does not lift |
+| `link-slide` | Text link that steps aside and draws its underline on hover |
+| `rise-in` | The direct children of a page wrapper rise into place one after another as the page opens (account pages). |
 | `SelectMenu` | Mounted once per layout; shows the glass list for every `<select>` in the store. Keep using `Select` or a plain `<select>` |
 | `glass:` variant | A one-off difference for the store only |
 

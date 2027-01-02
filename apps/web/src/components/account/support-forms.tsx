@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Headset, Loader2, Paperclip, PhoneCall, Send, ShieldCheck, Ticket, X } from "lucide-react";
 import { loadConversation, replyToConversation, startConversation, uploadTicketAttachment } from "@/app/actions/support";
@@ -24,14 +24,28 @@ type Category = "Delivery" | "Return and refund" | "Payment" | "Product quality"
 const CATEGORIES: Category[] = ["Delivery", "Return and refund", "Payment", "Product quality", "Account", "Other"];
 const MB = 1024 * 1024;
 
-function useAutoOpen(flag: boolean | undefined, open: () => void) {
+/**
+ * Opens a dialog when a link asks for it (?topic= or ?chat=1). Returns what to
+ * call on close: it takes the request out of the address, so the same link
+ * works again and a reload does not reopen the dialog.
+ */
+function useAutoOpen(flag: string | boolean | undefined, open: () => void) {
+  const router = useRouter();
+  const pathname = usePathname();
   useEffect(() => {
     if (!flag) return;
     const id = requestAnimationFrame(open);
     return () => cancelAnimationFrame(id);
-    // open is stable enough for a one-time auto open
+    // runs once for each request, whatever "open" closes over
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flag]);
+  return () => {
+    if (!flag) return;
+    const query = new URLSearchParams(window.location.search);
+    query.delete("topic");
+    query.delete("chat");
+    router.replace(query.size ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 }
 
 const subjectFrom = (body: string, fallback: string) => {
@@ -136,7 +150,17 @@ export function RaiseTicketButton({
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useAutoOpen(autoOpen, () => setOpen(true));
+  const clearRequest = useAutoOpen(autoOpen && `${defaultCategory} ${defaultOrderId}`, () => {
+    if ((CATEGORIES as string[]).includes(defaultCategory ?? "")) setCategory(defaultCategory as Category);
+    if (defaultOrderId) setOrderId(defaultOrderId);
+    setOpen(true);
+  });
+  const close = () => {
+    setOpen(false);
+    setDone(null);
+    setTouched(false);
+    clearRequest();
+  };
   const err = body.trim().length < 15 ? "Describe the problem in a sentence or two." : "";
 
   async function submit() {
@@ -166,20 +190,16 @@ export function RaiseTicketButton({
       </Button>
       <Modal
         open={open}
-        onClose={() => {
-          setOpen(false);
-          setDone(null);
-          setTouched(false);
-        }}
+        onClose={close}
         size="lg"
         title={done ? "Ticket raised" : "Raise a ticket"}
         description={done ? undefined : "Tell us what happened. Most tickets are answered within 4 hours."}
         footer={
           done ? (
-            <Button onClick={() => setOpen(false)}>Done</Button>
+            <Button onClick={close}>Done</Button>
           ) : (
             <>
-              <Button variant="secondary" onClick={() => setOpen(false)}>
+              <Button variant="secondary" onClick={close}>
                 Cancel
               </Button>
               <Button icon={busy ? undefined : Send} disabled={busy} onClick={submit}>
@@ -259,7 +279,15 @@ export function GuaranteeClaimButton({ orders, defaultOrderId, autoOpen, classNa
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useAutoOpen(autoOpen, () => setOpen(true));
+  const clearRequest = useAutoOpen(autoOpen && orders.length > 0 && `claim ${defaultOrderId}`, () => {
+    if (defaultOrderId) setOrderId(defaultOrderId);
+    setOpen(true);
+  });
+  const close = () => {
+    setOpen(false);
+    setDone(null);
+    clearRequest();
+  };
 
   async function file() {
     const r0 = CLAIM_REASONS.find((r) => r.key === reason)!;
@@ -274,6 +302,7 @@ export function GuaranteeClaimButton({ orders, defaultOrderId, autoOpen, classNa
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setDone(r.data.id);
+    setBody("");
     router.refresh();
   }
 
@@ -284,19 +313,16 @@ export function GuaranteeClaimButton({ orders, defaultOrderId, autoOpen, classNa
       </Button>
       <Modal
         open={open}
-        onClose={() => {
-          setOpen(false);
-          setDone(null);
-        }}
+        onClose={close}
         size="lg"
         title={done ? "Claim received" : "File an AltasGoods Guarantee claim"}
         description={done ? undefined : "For any order, within 90 days of the latest promised delivery date."}
         footer={
           done ? (
-            <Button onClick={() => setOpen(false)}>Done</Button>
+            <Button onClick={close}>Done</Button>
           ) : (
             <>
-              <Button variant="secondary" onClick={() => setOpen(false)}>
+              <Button variant="secondary" onClick={close}>
                 Cancel
               </Button>
               <Button disabled={body.trim().length < 15 || !orderId || busy} onClick={file}>
@@ -372,7 +398,11 @@ export function ChatButton({
   const [chat, setChat] = useState<CustomerTicket | undefined>(conversation);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useAutoOpen(autoOpen, () => setOpen(true));
+  const clearRequest = useAutoOpen(autoOpen && `chat ${orderLabel}`, () => setOpen(true));
+  const close = () => {
+    setOpen(false);
+    clearRequest();
+  };
 
   // agents answer from Care Desk; check for their replies while the chat is open
   useEffect(() => {
@@ -403,7 +433,7 @@ export function ChatButton({
       <Button variant={variant} icon={Headset} className={className} onClick={() => setOpen(true)}>
         Chat with us
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} side="right" title="AltasGoods Care" description={chat ? `Conversation ${chat.id}` : "An agent picks up within a few minutes"}>
+      <Modal open={open} onClose={close} side="right" title="AltasGoods Care" description={chat ? `Conversation ${chat.id}` : "An agent picks up within a few minutes"}>
         <div className="flex min-h-full flex-col gap-3">
           <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-ink-100 px-3.5 py-2.5 text-[13.5px] text-ink-800">
             Hi{firstName ? ` ${firstName}` : ""}. {orderLabel ? `I can see your order ${orderLabel}. ` : ""}What can I help you with today?

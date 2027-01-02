@@ -70,7 +70,16 @@ async function buttonNames(page: Page, within?: string) {
   return names.slice(0, MAX_BUTTONS);
 }
 
-const button = (page: Page, name: string, within?: string) => (within ? page.locator(within).last() : page.locator("body")).getByRole("button", { name, exact: true }).first();
+/**
+ * A wishlist heart is renamed when it is pressed, and also just after the page
+ * loads, when what this browser saved earlier is read. So it is found under
+ * either name; otherwise one saved on a page before would vanish mid-click.
+ */
+const accessibleName = (name: string) => {
+  const title = /^(?:Save|Remove) (.+) (?:to|from) wishlist$/.exec(name)?.[1];
+  return title ? new RegExp(`^(Save|Remove) ${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} (to|from) wishlist$`) : name;
+};
+const button = (page: Page, name: string, within?: string) => (within ? page.locator(within).last() : page.locator("body")).getByRole("button", { name: accessibleName(name), exact: true }).first();
 
 for (const area of AREAS) {
   test(`every button responds: ${area.name}`, async ({ browser }) => {

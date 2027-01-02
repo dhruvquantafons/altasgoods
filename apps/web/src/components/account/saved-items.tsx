@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Heart, ShoppingCart, Trash2 } from "lucide-react";
 import { ProductImage } from "@/components/commerce/product-image";
+import { Panel } from "@/components/account/ui";
 import { useCart, useWishlist } from "@/components/store/cart-context";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
@@ -19,7 +21,7 @@ export interface SavedProduct {
 }
 
 /** The products saved with the heart buttons, which this browser keeps (like the cart). */
-export function SavedItems({ products }: { products: SavedProduct[] }) {
+export function SavedItems({ products, whenEmpty }: { products: SavedProduct[]; whenEmpty?: ReactNode }) {
   const { ids, toggle } = useWishlist();
   const { add, notify } = useCart();
   const byId = new Map(products.map((p) => [p.id, p]));
@@ -28,12 +30,18 @@ export function SavedItems({ products }: { products: SavedProduct[] }) {
 
   if (!saved.length) {
     return (
-      <EmptyState
-        icon={Heart}
-        title="Your wishlist is empty"
-        description="Tap the heart on any product to save it here for later."
-        action={<ButtonLink href="/s">Browse products</ButtonLink>}
-      />
+      <>
+        <Panel>
+          <EmptyState
+            icon={Heart}
+            title="Your wishlist is empty"
+            description="Tap the heart on any product to save it here for later."
+            action={<ButtonLink href="/s">Browse products</ButtonLink>}
+            className="py-8"
+          />
+        </Panel>
+        {whenEmpty}
+      </>
     );
   }
 
@@ -44,7 +52,7 @@ export function SavedItems({ products }: { products: SavedProduct[] }) {
       </p>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {saved.map((p) => (
-          <li key={p.id} className="flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
+          <li key={p.id} className="lit flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
             <Link href={`/p/${p.slug}`} className="shrink-0">
               <ProductImage src={p.image} alt="" size={88} rounded="lg" />
             </Link>

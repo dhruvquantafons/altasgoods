@@ -36,7 +36,7 @@ function Meta({ label, children, className }: { label: string; children: React.R
 /** One order on the orders list: summary strip plus a row per item with state-specific actions. */
 export function OrderCard({ order }: { order: Order }) {
   return (
-    <article className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
+    <article data-reveal="" className="lit lit-still overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
       <header className="flex flex-col gap-3 border-b border-line bg-ink-50/70 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:flex sm:flex-wrap sm:gap-x-10">
           <Meta label="Order placed">{dateLabel(order.placedAt)}</Meta>

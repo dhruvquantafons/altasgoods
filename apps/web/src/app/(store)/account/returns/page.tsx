@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CircleAlert, Clock, MapPin, RefreshCcw, Undo2, Wallet } from "lucide-react";
 import { CUSTOMER_REFUND_STATUS, CUSTOMER_RETURN_STATUS, dateLabel, dateTimeLabel, dayLabel, relativeDay, shortDate } from "@/components/account/lib";
+import { PopularProducts } from "@/components/account/popular";
 import { ReturnActions } from "@/components/account/return-actions";
 import { Notice, Panel, StepList } from "@/components/account/ui";
 import { ProductImage } from "@/components/commerce/product-image";
@@ -38,10 +39,10 @@ export default async function ReturnsPage(props: PageProps<"/account/returns">) 
         {[
           { label: "Open requests", value: String(open.length), hint: "Pickups, replacements and refunds", icon: Undo2, tone: "info" as const },
           { label: "Refunds on the way", value: formatINR(inProgress.reduce((a, r) => a + r.amount, 0)), hint: `${inProgress.length} refund${inProgress.length === 1 ? "" : "s"} processing`, icon: Clock, tone: "brand" as const },
-          { label: "Refunded, last 90 days", value: formatINR(refunded90.reduce((a, r) => a + r.amount, 0)), hint: `${refunded90.length} refunds completed`, icon: Wallet, tone: "success" as const },
+          { label: "Refunded, last 90 days", value: formatINR(refunded90.reduce((a, r) => a + r.amount, 0)), hint: `${refunded90.length} refund${refunded90.length === 1 ? "" : "s"} completed`, icon: Wallet, tone: "success" as const },
         ].map((t) => (
-          <div key={t.label} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
-            <IconTile icon={t.icon} tone={t.tone} />
+          <div key={t.label} className="lit group flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
+            <IconTile icon={t.icon} tone={t.tone} className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
             <div className="min-w-0">
               <p className="text-[13px] text-ink-500">{t.label}</p>
               <p className="text-lg font-semibold tracking-tight text-ink-900 tabular-nums">{t.value}</p>
@@ -63,7 +64,7 @@ export default async function ReturnsPage(props: PageProps<"/account/returns">) 
       {tab === "returns" ? (
         accountReturns.length === 0 ? (
           <Panel>
-            <EmptyState icon={Undo2} title="No returns yet" description="When you return or replace an item, you can follow it here." />
+            <EmptyState icon={Undo2} title="No returns yet" description="When you return or replace an item, you can follow it here." className="py-8" />
           </Panel>
         ) : (
           <div className="flex flex-col gap-5">
@@ -72,6 +73,10 @@ export default async function ReturnsPage(props: PageProps<"/account/returns">) 
             ))}
           </div>
         )
+      ) : accountRefunds.length === 0 ? (
+        <Panel>
+          <EmptyState icon={Wallet} title="No refunds yet" description="Refunds for cancelled and returned items show here, with the date to expect the money." className="py-8" />
+        </Panel>
       ) : (
         <Panel title="All refunds" description="Cancellations and returns. Bank posting can take a day after a refund shows as completed." bodyClassName="px-0 pb-1 sm:px-0">
           <ul className="divide-y divide-line">
@@ -108,6 +113,8 @@ export default async function ReturnsPage(props: PageProps<"/account/returns">) 
           </ul>
         </Panel>
       )}
+
+      {(tab === "returns" ? accountReturns : accountRefunds).length === 0 && <PopularProducts className="mt-6" />}
     </>
   );
 }
@@ -116,7 +123,7 @@ function ReturnCard({ r, slots }: { r: AccountReturn; slots: { key: string; labe
   const meta = CUSTOMER_RETURN_STATUS[r.status];
   const beforePickup = ["requested", "approved", "pickup_scheduled"].includes(r.status);
   return (
-    <article id={r.id} className="scroll-mt-28 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
+    <article id={r.id} data-reveal="" className="lit lit-still scroll-mt-28 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
       <header className="flex flex-col gap-4 border-b border-line px-5 py-5 sm:flex-row sm:items-start sm:px-6">
         <div className="flex min-w-0 flex-1 gap-4">
           <ProductImage src={r.image} alt="" size={64} rounded="lg" />

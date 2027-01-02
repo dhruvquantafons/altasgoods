@@ -55,7 +55,7 @@ export function Rail({ children, label, className }: { children: ReactNode; labe
             aria-label={d === "prev" ? `Scroll ${label} back` : `Scroll ${label} forward`}
             disabled={hidden}
             className={cn(
-              "absolute top-[34%] z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full glass text-ink-800 transition-all hover:scale-110 lg:flex",
+              "absolute top-[34%] z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-white/90 text-ink-800 shadow-raised transition-all hover:scale-110 lg:flex",
               d === "prev" ? "-left-5" : "-right-5",
               // invisible at the ends, so it is out of the way for pointers and screen readers alike
               hidden ? "invisible opacity-0" : "opacity-100",

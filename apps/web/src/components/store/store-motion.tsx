@@ -25,18 +25,19 @@ export function StoreMotion() {
 
   useEffect(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) return;
-    const waiting = new Map<Element, Animation>();
+    const waiting = new Map<HTMLElement, number>();
+    const running = new Set<Animation>();
     let frame = 0;
     /** Plays every waiting block whose top has come onto the screen, including any that a fast scroll has already passed. */
     const play = () => {
       frame = 0;
-      for (const [el, animation] of waiting) {
+      for (const [el, delay] of waiting) {
         if (el.getBoundingClientRect().top > window.innerHeight * 0.94) continue;
         waiting.delete(el);
         observer.unobserve(el);
-        animation.play();
-        // drop the effect when done, so no stray transform is left behind
-        animation.finished.then(() => animation.cancel(), () => undefined);
+        el.style.opacity = "";
+        // no forwards fill, so no stray transform is left behind
+        running.add(el.animate(RISE, { duration: 750, delay, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" }));
       }
     };
     const onScroll = () => {
@@ -47,18 +48,19 @@ export function StoreMotion() {
 
     for (const block of document.querySelectorAll<HTMLElement>("[data-reveal]")) {
       const each = block.dataset.reveal === "each";
-      const items = each ? [...block.children] : [block];
+      const items = each ? ([...block.children] as HTMLElement[]) : [block];
       items.forEach((el, i) => {
         if (el.getBoundingClientRect().top < window.innerHeight) return;
-        const animation = el.animate(RISE, { duration: 750, delay: each ? (i % 6) * 70 : 0, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "both" });
-        animation.pause();
-        waiting.set(el, animation);
+        // hidden by style, not by a paused animation: the browser keeps a layer for each of those
+        el.style.opacity = "0";
+        waiting.set(el, each ? (i % 6) * 70 : 0);
         observer.observe(el);
       });
     }
 
     const showAll = () => {
-      for (const animation of waiting.values()) animation.cancel();
+      for (const el of waiting.keys()) el.style.opacity = "";
+      for (const animation of running) animation.cancel();
       waiting.clear();
       observer.disconnect();
     };
