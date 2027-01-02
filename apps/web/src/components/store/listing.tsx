@@ -564,6 +564,7 @@ export function ListingView({
               <Link
                 href={href({ page: page - 1 })}
                 aria-disabled={page === 1}
+                tabIndex={page === 1 ? -1 : undefined}
                 className={cn("flex h-9 items-center gap-1 rounded-lg border border-line-strong px-3 text-sm", page === 1 && "pointer-events-none opacity-40")}
               >
                 <ChevronLeft size={16} aria-hidden="true" /> Previous
@@ -581,6 +582,7 @@ export function ListingView({
               <Link
                 href={href({ page: page + 1 })}
                 aria-disabled={page === pages}
+                tabIndex={page === pages ? -1 : undefined}
                 className={cn("flex h-9 items-center gap-1 rounded-lg border border-line-strong px-3 text-sm", page === pages && "pointer-events-none opacity-40")}
               >
                 Next <ChevronRight size={16} aria-hidden="true" />

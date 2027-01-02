@@ -21,6 +21,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { followsLink } from "@/components/ui/follow-link";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { useCart, usePincode, useWishlist } from "./cart-context";
@@ -134,7 +135,6 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const listId = useId();
-  const wrapRef = useRef<HTMLDivElement>(null);
 
   const matches = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -150,13 +150,6 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
       .sort((a, b) => a.score - b.score || (a.s.kind === "category" ? -1 : 1));
     return scored.slice(0, 8).map((x) => x.s);
   }, [q, suggestions]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => wrapRef.current && !wrapRef.current.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [open]);
 
   const go = (href: string) => {
     setOpen(false);
@@ -188,7 +181,7 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
   const showList = open && matches.length > 0;
 
   return (
-    <div ref={wrapRef} className={cn("relative", className)}>
+    <div className={cn("relative", className)}>
       <SearchShell
         categories={categories}
         q={q}
@@ -207,6 +200,9 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
           "aria-autocomplete": "list",
           "aria-activedescendant": active >= 0 ? `${listId}-${active}` : undefined,
           onFocus: () => setOpen(true),
+          // a click when the box already has the focus, as after choosing a suggestion
+          onClick: () => setOpen(true),
+          onBlur: () => setOpen(false),
           onKeyDown: (e) => {
             if (!matches.length) return;
             if (e.key === "ArrowDown") {
@@ -216,7 +212,9 @@ function SearchBoxInner({ categories, suggestions, className, initialQ, initialC
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActive((a) => (a <= 0 ? matches.length - 1 : a - 1));
-            } else if (e.key === "Escape") {
+            } else if (e.key === "Escape" && open) {
+              // the browser would also empty the box; the first Escape only closes the list
+              e.preventDefault();
               setOpen(false);
             }
           },
@@ -327,7 +325,7 @@ const STAFF_LINK_META: Record<StaffLink["key"], { name: string; icon: Workspace[
 };
 
 /** Links to AltasGoods Control, Shipping, Care Desk and the launcher, for staff only. */
-function StaffLinks({ links, onNavigate, compact }: { links: StaffLink[]; onNavigate?: () => void; compact?: boolean }) {
+function StaffLinks({ links, compact }: { links: StaffLink[]; compact?: boolean }) {
   if (!links.length) return null;
   return (
     <div className={cn("border-t border-line", compact ? "mt-1.5 pt-1.5" : "px-2 py-3")}>
@@ -338,7 +336,6 @@ function StaffLinks({ links, onNavigate, compact }: { links: StaffLink[]; onNavi
           <Link
             key={l.key}
             href={l.href}
-            onClick={onNavigate}
             className={cn(
               "flex items-center gap-3 rounded-lg text-sm text-ink-700 hover:bg-ink-50 hover:text-ink-900",
               compact ? "px-3 py-2" : "px-2 py-2.5 font-medium text-ink-800",
@@ -357,6 +354,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ref = useRef<HTMLDivElement>(null);
+  const hoveredOpenAt = useRef(-Infinity);
   const menuId = useId();
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
@@ -377,13 +375,24 @@ export function AccountMenu({ customer }: { customer: Customer }) {
     };
   }, [open]);
 
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   const enter = () => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(true), 150);
+    if (open) return;
+    timer.current = setTimeout(() => {
+      hoveredOpenAt.current = performance.now();
+      setOpen(true);
+    }, 150);
   };
   const leave = () => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(false), 300);
+  };
+
+  const closeNow = () => {
+    clearTimeout(timer.current);
+    setOpen(false);
   };
 
   const links = [
@@ -399,7 +408,12 @@ export function AccountMenu({ customer }: { customer: Customer }) {
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          clearTimeout(timer.current);
+          // hovering opens the menu just before most clicks land: that click means "open", not "close"
+          const justOpened = performance.now() - hoveredOpenAt.current < 600;
+          setOpen((o) => !o || justOpened);
+        }}
         className="flex h-11 items-center gap-2 rounded-lg px-2.5 text-left transition-colors hover:bg-ink-50"
       >
         <UserRound size={21} strokeWidth={1.8} className="text-ink-800 lg:hidden" aria-hidden="true" />
@@ -412,7 +426,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
         <span className="sr-only lg:hidden">Account</span>
       </button>
       {open && (
-        <div id={menuId} className="absolute top-full right-0 z-50 mt-1.5 w-72 rounded-2xl border border-line bg-surface p-2 shadow-pop animate-fade-in">
+        <div id={menuId} onClick={(e) => followsLink(e) && closeNow()} className="absolute top-full right-0 z-50 mt-1.5 w-72 rounded-2xl border border-line bg-surface p-2 shadow-pop animate-fade-in">
           {!customer.signedIn ? (
             <div className="rounded-xl bg-ink-50 p-3">
               <Link href="/login" className="flex h-10 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">
@@ -445,7 +459,7 @@ export function AccountMenu({ customer }: { customer: Customer }) {
               </li>
             ))}
           </ul>
-          <StaffLinks links={customer.workspaces ?? []} compact onNavigate={() => setOpen(false)} />
+          <StaffLinks links={customer.workspaces ?? []} compact />
           {customer.signedIn && (
             <form action={signOut.bind(null, "/")} className="mt-1.5 border-t border-line pt-1.5">
               <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-ink-600 hover:bg-ink-50 hover:text-ink-900">
@@ -497,7 +511,10 @@ export function DeliverTo({ addresses, name, variant = "bar" }: { addresses: Add
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setError(null);
+          setOpen((o) => !o);
+        }}
         className={cn(
           "flex items-center gap-1.5 rounded-md text-left transition-colors",
           variant === "bar" ? "h-7 px-1.5 text-[13px] text-ink-600 hover:bg-ink-100 hover:text-ink-900" : "w-full py-2 text-[13px] text-ink-700",
@@ -598,7 +615,7 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
         createPortal(
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px] animate-fade-in" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-surface shadow-pop animate-slide-in">
+          <div className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-surface shadow-pop animate-slide-in" onClick={(e) => followsLink(e) && setOpen(false)}>
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <Logo size="sm" />
               <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100">
@@ -657,7 +674,7 @@ export function MobileNav({ categories, customer }: { categories: NavCategory[];
                   </Link>
                 ))}
               </div>
-              <StaffLinks links={customer.workspaces ?? []} onNavigate={() => setOpen(false)} />
+              <StaffLinks links={customer.workspaces ?? []} />
               <div className="border-t border-line px-2 py-3 empty:hidden">
                 {customer.signedIn && (
                   <form action={signOut.bind(null, "/")}>

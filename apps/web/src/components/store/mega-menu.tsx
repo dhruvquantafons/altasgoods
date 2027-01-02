@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, LayoutGrid, Timer } from "lucide-react";
+import { followsLink } from "@/components/ui/follow-link";
 import { cn, formatINR } from "@/lib/utils";
 import { NamedIcon } from "./icons";
 import type { NavCategory } from "./types";
@@ -61,9 +62,7 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
     timer.current = setTimeout(() => setOpen(false), CLOSE_DELAY);
   };
   const stay = () => clearTimeout(timer.current);
-  // following a link closes the menu even when only the query changes (one search to another), which the path check above cannot see
-  const closeOnLink = (e: ReactMouseEvent<HTMLElement>) => {
-    if (!(e.target as Element).closest("a")) return;
+  const closeNow = () => {
     clearTimeout(timer.current);
     setOpen(false);
   };
@@ -101,6 +100,7 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
                   title={c.name}
                   onMouseEnter={() => intent(c.slug)}
                   onFocus={() => open && setActive(c.slug)}
+                  onClick={closeNow}
                   className={cn(
                     "flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-2.5",
                     open && active === c.slug ? "bg-ink-100 text-ink-900" : "text-ink-700 hover:bg-ink-50 hover:text-ink-900",
@@ -128,7 +128,7 @@ export function MegaMenu({ categories, dealLabel }: { categories: NavCategory[];
           id="mega-menu-panel"
           className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-[22px] border border-line bg-surface shadow-pop animate-fade-in"
           onMouseEnter={stay}
-          onClick={closeOnLink}
+          onClick={(e) => followsLink(e) && closeNow()}
         >
           <div className="grid grid-cols-[15rem_1fr]">
             <ul className="border-r border-line bg-ink-25 py-3" role="list">

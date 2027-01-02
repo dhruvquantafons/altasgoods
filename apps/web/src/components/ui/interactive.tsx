@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------- Modal -------------------------------- */
 
-/** Centered dialog (or right-side sheet with side="right"). Controlled. */
+/**
+ * Centered dialog (or right-side sheet with side="right"). Controlled.
+ * Drawn in <body>: inside a sticky or moving block it would sit under the page header.
+ */
 export function Modal({
   open,
   onClose,
@@ -41,7 +45,7 @@ export function Modal({
   }, [open, onClose]);
   if (!open) return null;
   const width = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" }[size];
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px] animate-fade-in" onClick={onClose} aria-hidden="true" />
       <div
@@ -72,7 +76,8 @@ export function Modal({
           {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-6 py-3.5">{footer}</div>}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

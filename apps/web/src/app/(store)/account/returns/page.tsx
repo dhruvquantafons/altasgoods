@@ -41,7 +41,7 @@ export default async function ReturnsPage(props: PageProps<"/account/returns">) 
           { label: "Refunds on the way", value: formatINR(inProgress.reduce((a, r) => a + r.amount, 0)), hint: `${inProgress.length} refund${inProgress.length === 1 ? "" : "s"} processing`, icon: Clock, tone: "brand" as const },
           { label: "Refunded, last 90 days", value: formatINR(refunded90.reduce((a, r) => a + r.amount, 0)), hint: `${refunded90.length} refund${refunded90.length === 1 ? "" : "s"} completed`, icon: Wallet, tone: "success" as const },
         ].map((t) => (
-          <div key={t.label} className="lit group flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
+          <div key={t.label} className="lit lit-still group flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
             <IconTile icon={t.icon} tone={t.tone} className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
             <div className="min-w-0">
               <p className="text-[13px] text-ink-500">{t.label}</p>

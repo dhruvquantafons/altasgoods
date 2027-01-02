@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Heart, ShoppingCart, Zap } from "lucide-react";
+import { useTransition } from "react";
+import { Heart, Loader2, ShoppingCart, Zap } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCart, useWishlist } from "./cart-context";
@@ -90,19 +91,22 @@ export function BuyNowButton({
   className?: string;
 }) {
   const router = useRouter();
+  const [opening, startTransition] = useTransition();
+  const Icon = opening ? Loader2 : Zap;
   return (
     <button
       type="button"
-      disabled={disabled}
+      disabled={disabled || opening}
+      aria-busy={opening}
       onClick={() => {
         // Buy now checks out just this item; the cart is left untouched.
         const sp = new URLSearchParams({ buy: productId, qty: String(qty) });
         if (variant) sp.set("variant", variant);
-        router.push(`/checkout?${sp}`);
+        startTransition(() => router.push(`/checkout?${sp}`));
       }}
       className={cn(buttonClasses({ variant: "accent", size }), "disabled:opacity-60", className)}
     >
-      <Zap size={size === "lg" ? 18 : 15} strokeWidth={2} aria-hidden="true" />
+      <Icon size={size === "lg" ? 18 : 15} strokeWidth={2} className={cn(opening && "animate-spin")} aria-hidden="true" />
       Buy now
     </button>
   );

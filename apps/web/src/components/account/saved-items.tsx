@@ -57,7 +57,7 @@ export function SavedItems({ products, whenEmpty }: { products: SavedProduct[]; 
               <ProductImage src={p.image} alt="" size={88} rounded="lg" />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
-              <Link href={`/p/${p.slug}`} className="line-clamp-2 text-[13.5px] font-medium text-ink-900 hover:text-brand-700">
+              <Link href={`/p/${p.slug}`} className="line-clamp-2 text-[13.5px] font-medium text-ink-900 after:absolute after:inset-0 after:rounded-[inherit] hover:text-brand-700">
                 {p.title}
               </Link>
               <p className="mt-1.5 flex items-baseline gap-2">
@@ -65,7 +65,7 @@ export function SavedItems({ products, whenEmpty }: { products: SavedProduct[]; 
                 {p.mrp > p.price && <span className="text-xs text-ink-400 line-through tabular-nums">{formatINR(p.mrp)}</span>}
               </p>
               {!p.inStock && <p className="mt-1 text-xs font-medium text-danger-600">Out of stock</p>}
-              <div className="mt-auto flex flex-wrap items-center gap-1 pt-3">
+              <div className="relative z-10 mt-auto flex flex-wrap items-center gap-1 self-start pt-3">
                 <Button
                   size="sm"
                   icon={ShoppingCart}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { ArrowUpDown, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils";
 export function SortSelect({ options, value, className }: { options: { key: string; label: string; href: string }[]; value: string; className?: string }) {
   const router = useRouter();
   const id = useId();
+  // shows the choice at once, while the sorted list is still loading
+  const [shown, setShown] = useOptimistic(value);
+  const [, startTransition] = useTransition();
   return (
     <div className={cn("relative flex items-center gap-2", className)}>
       <label htmlFor={id} className="hidden text-[13px] whitespace-nowrap text-ink-500 sm:block">
@@ -19,10 +22,14 @@ export function SortSelect({ options, value, className }: { options: { key: stri
         <ArrowUpDown size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-500" aria-hidden="true" />
         <select
           id={id}
-          value={value}
+          value={shown}
           onChange={(e) => {
             const o = options.find((x) => x.key === e.target.value);
-            if (o) router.push(o.href, { scroll: false });
+            if (!o) return;
+            startTransition(() => {
+              setShown(o.key);
+              router.push(o.href, { scroll: false });
+            });
           }}
           className="h-9 cursor-pointer appearance-none rounded-lg border border-line-strong bg-surface pr-8 pl-8 text-[13px] font-medium text-ink-800 shadow-xs transition-colors duration-200 hover:border-ink-400 hover:bg-ink-100 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
         >
@@ -85,7 +92,7 @@ export function FilterSheet({ children, activeCount, resultCount, stateKey, clea
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-2 scrollbar-thin">{children}</div>
             <div className="flex items-center gap-3 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              <Link href={clearHref} scroll={false} className="flex h-11 flex-1 items-center justify-center rounded-xl border border-line-strong text-sm font-medium text-ink-800">
+              <Link href={clearHref} scroll={false} onClick={() => setOpen(false)} className="flex h-11 flex-1 items-center justify-center rounded-xl border border-line-strong text-sm font-medium text-ink-800">
                 Clear all
               </Link>
               <button type="button" onClick={() => setOpen(false)} className="flex h-11 flex-[2] items-center justify-center rounded-xl bg-brand-600 text-sm font-semibold text-white">

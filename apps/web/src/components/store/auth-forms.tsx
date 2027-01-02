@@ -28,7 +28,7 @@ function passwordProblem(v: string) {
 }
 
 const primaryButton =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:bg-brand-400";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-50";
 
 function Submit({ busy, idle, working }: { busy: boolean; idle: string; working: string }) {
   return (

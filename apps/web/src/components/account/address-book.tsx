@@ -142,7 +142,7 @@ export function AddressBook({
         {sorted.map((a) => {
           const T = TYPES.find((t) => t.key === a.type)!;
           return (
-            <article key={a.id} className={cn("lit flex flex-col rounded-[var(--radius-card)] border bg-surface p-5 shadow-card", a.isDefault ? "border-brand-200 ring-1 ring-brand-100" : "border-line")}>
+            <article key={a.id} className={cn("lit lit-still flex flex-col rounded-[var(--radius-card)] border bg-surface p-5 shadow-card", a.isDefault ? "border-brand-200 ring-1 ring-brand-100" : "border-line")}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-medium text-ink-700">
@@ -202,7 +202,7 @@ export function AddressBook({
       {!items.length && (
         <ul className="mt-4 grid gap-4 sm:grid-cols-3">
           {USES.map((u) => (
-            <li key={u.title} className="lit flex items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
+            <li key={u.title} className="lit lit-still flex items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card">
               <IconTile icon={u.icon} size="sm" />
               <div className="min-w-0">
                 <p className="text-[13.5px] font-semibold text-ink-900">{u.title}</p>

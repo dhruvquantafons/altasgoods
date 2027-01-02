@@ -210,29 +210,32 @@ export function AreaChart({
         )}
       </div>
 
-      <table className="sr-only">
-        <caption>{ariaLabel ?? "Chart data"}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Period</th>
-            {series.map((s) => (
-              <th key={s.key} scope="col">
-                {s.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((d, i) => (
-            <tr key={i}>
-              <th scope="row">{d.label}</th>
+      {/* on a wrapper: a table ignores the one pixel width and would widen a phone page */}
+      <div className="sr-only">
+        <table>
+          <caption>{ariaLabel ?? "Chart data"}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Period</th>
               {series.map((s) => (
-                <td key={s.key}>{numeric(d[s.key]) === null ? "No data" : formatValue(numeric(d[s.key])!, format)}</td>
+                <th key={s.key} scope="col">
+                  {s.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((d, i) => (
+              <tr key={i}>
+                <th scope="row">{d.label}</th>
+                {series.map((s) => (
+                  <td key={s.key}>{numeric(d[s.key]) === null ? "No data" : formatValue(numeric(d[s.key])!, format)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

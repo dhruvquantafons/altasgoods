@@ -227,7 +227,13 @@ function DeliveryModule() {
             Deliver to <span className="font-semibold text-ink-900">{pincode}</span>
           </span>
         </span>
-        <button type="button" onClick={() => setEditing((e) => !e)} className="shrink-0 font-semibold text-brand-700 hover:underline" aria-expanded={editing}>
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setEditing((e) => !e);
+          }}
+          className="shrink-0 font-semibold text-brand-700 hover:underline" aria-expanded={editing}>
           {editing ? "Cancel" : "Change"}
         </button>
       </div>

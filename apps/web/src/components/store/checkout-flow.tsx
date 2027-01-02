@@ -317,7 +317,7 @@ export function CheckoutFlow({
                 type="button"
                 disabled={addressBlocked}
                 onClick={confirmAddress}
-                className="h-11 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 disabled:bg-brand-300"
+                className="h-11 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {addressLabel}
               </button>
@@ -492,7 +492,7 @@ export function CheckoutFlow({
                 type="button"
                 onClick={place}
                 disabled={placing}
-                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-8 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:bg-brand-400"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-8 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {placing ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
                 {placing ? "Processing payment" : ctaLabel}
@@ -522,7 +522,7 @@ export function CheckoutFlow({
           type="button"
           disabled={placing || (step === 1 && addressBlocked)}
           onClick={step === 4 ? place : step === 1 ? confirmAddress : next}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white disabled:bg-brand-400"
+          className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white disabled:opacity-50"
         >
           {placing && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
           {placing ? "Processing" : ctaLabel}
@@ -749,7 +749,7 @@ function AddressForm({
           type="button"
           onClick={save}
           disabled={saving}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:bg-brand-300"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
         >
           {saving && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
           Save and use this address

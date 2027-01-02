@@ -7,6 +7,7 @@ import type { LucideIcon } from "lucide-react";
 import { Bell, ChevronsUpDown, CircleHelp, LayoutGrid, LogOut, Menu, Search, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Avatar, Kbd } from "@/components/ui/misc";
+import { followsLink } from "@/components/ui/follow-link";
 import { Popover } from "@/components/ui/interactive";
 import type { Notification } from "@/lib/types";
 import { useNow } from "@/components/now-provider";
@@ -51,7 +52,7 @@ function isActive(pathname: string, item: NavItem) {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-function SidebarNav({ nav, pathname, onNavigate }: { nav: NavGroup[]; pathname: string; onNavigate?: () => void }) {
+function SidebarNav({ nav, pathname }: { nav: NavGroup[]; pathname: string }) {
   const marker = useSlidingMarker(pathname);
   // on a short screen the open page's link can be below the fold of the menu
   useEffect(() => {
@@ -70,7 +71,6 @@ function SidebarNav({ nav, pathname, onNavigate }: { nav: NavGroup[]; pathname: 
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "group relative flex h-9 items-center gap-3 rounded-[10px] px-3 text-[13.5px] font-medium transition-colors",
@@ -171,7 +171,8 @@ function Notifications({ items }: { items: Notification[] }) {
   const unread = items.filter((n) => !n.read).length;
   return (
     <Popover
-      className="w-[22rem] p-0"
+      // wider than the room beside the bell on a phone, so there it spans the screen
+      className="w-[22rem] p-0 max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto"
       trigger={() => (
         <button className="relative flex size-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-800" aria-label={`Notifications, ${unread} unread`}>
           <Bell size={18} strokeWidth={1.8} />
@@ -185,6 +186,7 @@ function Notifications({ items }: { items: Notification[] }) {
             <p className="text-sm font-semibold text-ink-900">Notifications</p>
             {unread > 0 && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{unread} new</span>}
           </div>
+          {items.length === 0 && <p className="px-4 py-8 text-center text-[13px] text-ink-500">Nothing needs your attention right now.</p>}
           <ul className="max-h-96 divide-y divide-line overflow-y-auto scrollbar-thin">
             {items.map((n) => {
               const body = (
@@ -231,7 +233,15 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
   const searchHref = searchAction ?? current.href;
 
   useEffect(() => {
-    document.body.style.overflow = drawer ? "hidden" : "";
+    if (!drawer) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      // also runs when the drawer's link leads out of this workspace; the next page must still scroll
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
+    };
   }, [drawer]);
 
   // Ctrl+K or Cmd+K focuses the search box from anywhere
@@ -246,14 +256,14 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const sidebar = (onNavigate?: () => void) => (
+  const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center px-5">
         <Logo href={current.href} label={current.name} size="sm" />
       </div>
       <div className="flex-1 overflow-y-auto px-3 pt-2 pb-6 [mask-image:linear-gradient(#000_calc(100%-1.75rem),transparent)] scrollbar-thin">
         <div className="mb-5 px-0.5">{context ?? <WorkspaceSwitcher current={current} />}</div>
-        <SidebarNav nav={nav} pathname={pathname} onNavigate={onNavigate} />
+        <SidebarNav nav={nav} pathname={pathname} />
       </div>
       {sidebarFooter && <div className="px-3 pb-3">{sidebarFooter}</div>}
       <div className="border-t border-line p-3">
@@ -278,16 +288,16 @@ export function DashboardShell({ workspace, nav, user, notifications = [], searc
       <DaylightBackdrop />
       <SelectMenu />
       <StoreMotion />
-      <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-62 overflow-hidden rounded-[22px] lg:block">{sidebar()}</aside>
+      <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-62 overflow-hidden rounded-[22px] lg:block">{sidebar}</aside>
 
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink-950/40 animate-fade-in" onClick={() => setDrawer(false)} aria-hidden="true" />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-pop animate-slide-in">
+          <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-pop animate-slide-in" onClick={(e) => followsLink(e) && setDrawer(false)}>
             <button onClick={() => setDrawer(false)} className="absolute top-4 right-3 rounded-lg p-1.5 text-ink-500 hover:bg-ink-100" aria-label="Close menu">
               <X size={18} />
             </button>
-            {sidebar(() => setDrawer(false))}
+            {sidebar}
           </aside>
         </div>
       )}

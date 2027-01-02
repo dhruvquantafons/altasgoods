@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
  * Table primitives. Wrap in <TableContainer> inside a Card for the standard
  * look: hairline row dividers, quiet header, tabular numbers.
  */
+// relative: otherwise hidden text for screen readers in a far column escapes the scrolling box and widens the page
 export function TableContainer({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("w-full overflow-x-auto scrollbar-thin", className)} {...props} />;
+  return <div className={cn("relative w-full overflow-x-auto scrollbar-thin", className)} {...props} />;
 }
 
 export function Table({ className, ...props }: ComponentProps<"table">) {

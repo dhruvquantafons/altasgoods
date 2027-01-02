@@ -83,7 +83,7 @@ export default async function PortalsPage() {
               <ul className="mt-5 flex flex-1 flex-col border-t border-line pt-3">
                 {keyPages[w.key]?.map((p) => (
                   <li key={p.href}>
-                    <Link href={p.href} className="flex items-center justify-between rounded-lg py-1.5 text-[13px] text-ink-700 hover:text-brand-700">
+                    <Link href={p.href} className="relative z-10 flex items-center justify-between rounded-lg py-1.5 text-[13px] text-ink-700 hover:text-brand-700">
                       {p.label}
                       <ArrowRight size={14} className="text-ink-300" aria-hidden="true" />
                     </Link>
@@ -92,7 +92,7 @@ export default async function PortalsPage() {
               </ul>
               <Link
                 href={w.href}
-                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink-900 text-sm font-medium text-white transition-colors hover:bg-ink-800"
+                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink-900 text-sm font-medium text-white transition-colors after:absolute after:inset-0 hover:bg-ink-800"
               >
                 Open {w.name}
                 <ArrowRight size={16} aria-hidden="true" />
