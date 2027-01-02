@@ -6,7 +6,7 @@ import { PenLine, Star } from "lucide-react";
 import { createReview, updateReview } from "@/app/actions/account";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
-import { Modal, useToast } from "@/components/ui/interactive";
+import { Modal, pageToast } from "@/components/ui/interactive";
 import { cn } from "@/lib/utils";
 
 const WORDS = ["", "Poor", "Not great", "Okay", "Good", "Excellent"];
@@ -39,7 +39,6 @@ export function ReviewButton({
   const [body, setBody] = useState(existing?.body ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const toast = useToast();
 
   const save = async () => {
     if (!rating) return setError("Choose a star rating");
@@ -51,7 +50,7 @@ export function ReviewButton({
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setOpen(false);
-    toast.show(r.data.status === "PUBLISHED" ? "Thank you, your review is live" : "Thank you, your review will appear once it is checked");
+    pageToast(r.data.status === "PUBLISHED" ? "Thank you, your review is live" : "Thank you, your review will appear once it is checked");
     router.refresh();
   };
 
@@ -106,7 +105,6 @@ export function ReviewButton({
           {error && <p className="text-sm text-danger-600">{error}</p>}
         </div>
       </Modal>
-      {toast.node}
     </>
   );
 }

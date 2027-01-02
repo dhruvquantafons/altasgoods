@@ -1,15 +1,20 @@
 "use client";
 
-import { cloneElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------- Modal -------------------------------- */
 
+const never = () => () => {};
+/** False on the server and while its page is taken over, then true. */
+const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);
+
 /**
  * Centered dialog (or right-side sheet with side="right"). Controlled.
  * Drawn in <body>: inside a sticky or moving block it would sit under the page header.
+ * The server has no <body> to draw in, so a dialog that starts open appears once the page loads.
  */
 export function Modal({
   open,
@@ -31,8 +36,9 @@ export function Modal({
   side?: "center" | "right";
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const shown = useInBrowser() && open;
   useEffect(() => {
-    if (!open) return;
+    if (!shown) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -42,8 +48,8 @@ export function Modal({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
-  if (!open) return null;
+  }, [shown, onClose]);
+  if (!shown) return null;
   const width = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" }[size];
   return createPortal(
     <div className="fixed inset-0 z-50">
@@ -225,4 +231,21 @@ export function useToast() {
     </div>
   ) : null;
   return { show: setMsg, node };
+}
+
+let showOnPage: ((msg: string) => void) | null = null;
+
+/** Shows a message in the page's <PageToast>, for a button that may be gone once its action is done. */
+export const pageToast = (msg: string) => showOnPage?.(msg);
+
+/** Put once in a layout: it outlives the buttons that call pageToast(). */
+export function PageToast() {
+  const { show, node } = useToast();
+  useEffect(() => {
+    showOnPage = show;
+    return () => {
+      if (showOnPage === show) showOnPage = null;
+    };
+  }, [show]);
+  return node;
 }

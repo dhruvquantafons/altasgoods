@@ -6,6 +6,7 @@ import { StoreHeader } from "@/components/store/store-header";
 import { api, currentUser } from "@/lib/api/server";
 import { toAddressLite } from "@/lib/api/store-adapters";
 import { SelectMenu } from "@/components/store/select-menu";
+import { PageToast } from "@/components/ui/interactive";
 import { StoreSettingsProvider } from "@/components/store/store-settings";
 import { navCategories, searchSuggestions } from "@/lib/mock/store-extra";
 import { getStoreCatalog } from "@/lib/store-catalog";
@@ -62,6 +63,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             {children}
           </main>
           <StoreFooter company={settings.company} grievance={settings.grievance} codEnabled={settings.cod.enabled} />
+          <PageToast />
         </div>
       </CartProvider>
     </StoreSettingsProvider>
